@@ -25,6 +25,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - run: python -m pip install pytest
+      - run: python -m pytest -q tests/test_help_web.py
       - run: python tools/export_help.py build/help-web
       - uses: actions/upload-pages-artifact@v3
         with:

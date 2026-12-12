@@ -1,4 +1,7 @@
-# Gioco delle 27 carte — 4.1.0
+# Gioco delle 27 carte
+
+Versione pubblica [4.1.0](https://github.com/maberlanda/27-card-trick-explorer/releases/tag/v4.1.0) ·
+Sviluppo [4.1.1](docs/release/NOTE_VERSIONE_4.1.1.md)
 
 Programma didattico e di ricerca sul trucco delle 27 carte: simula il gioco
 fisico carta per carta, ne descrive la matematica (base 3, prodotti di

@@ -331,6 +331,19 @@ def test_esempio_8_4_composizione_per_livelli():
 
 # ═══════════════════════════════ grafi ═══════════════════════════════════════
 
+def test_conversione_tavole_e_vicini_di_h():
+    dati = get_group_data()
+    adatt = lab._legacy()
+    g = lab.grafo("cayley_h")
+    assert sorted(adatt.a_legacy) == list(range(216))
+    for n, i in enumerate(adatt.a_legacy):
+        assert adatt.da_legacy[i] == n
+        assert tuple(dati.kron_arr[i]) == tuple(gr.riga_tavola(n)["T"])
+        assert set(g.adiacenza[n]) == {
+            adatt.da_legacy[dati.compose(adatt.a_legacy[z], i)] for z in g.adiacenza[0]
+        }
+
+
 def test_grafi_dichiarati():
     g = {x.id: x for x in lab.grafi()}
     assert set(g) == {"cayley_s3", "cayley_h", "raccolte"}

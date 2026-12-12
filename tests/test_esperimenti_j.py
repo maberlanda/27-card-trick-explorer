@@ -364,6 +364,51 @@ def test_confronto_strutturato(doc):
 
 # ═══════════════════════════ salvataggio atomico ═════════════════════════════
 
+@pytest.mark.parametrize("esistente", [False, True])
+@pytest.mark.parametrize("fase", ["csv", "manifesto", "fsync"])
+def test_recupero_coppia_csv(tmp_path, monkeypatch, esistente, fase):
+    p = tmp_path / "test.csv"
+    m = tmp_path / "test.csv.manifest.json"
+    if esistente:
+        archivio.scrivi_csv(p, "mapping", *archivio.righe_mapping(IDENTITA))
+    prima = {f.name: f.read_bytes() for f in tmp_path.iterdir()}
+    replace = os.replace
+
+    def guasto(src, dst):
+        if Path(dst) == (p if fase == "csv" else m):
+            raise PermissionError(fase)
+        replace(src, dst)
+
+    def disco_pieno(fd):
+        raise OSError("fsync")
+
+    if fase == "fsync":
+        monkeypatch.setattr(os, "fsync", disco_pieno)
+    else:
+        monkeypatch.setattr(os, "replace", guasto)
+    with pytest.raises(OSError, match=fase):
+        archivio.scrivi_csv(p, "mapping", *archivio.righe_mapping(IDENTITA[::-1]))
+    assert {f.name: f.read_bytes() for f in tmp_path.iterdir()} == prima
+    if esistente:
+        assert json.loads(m.read_bytes())["sha256"] == E.sha256(p.read_bytes())
+
+
+def test_recupero_csv_fallito_conserva_copia(tmp_path, monkeypatch):
+    p = tmp_path / "test.csv"
+    p.write_bytes(b"precedente")
+    replace = os.replace
+
+    def guasto(src, dst):
+        if p.read_bytes() != b"precedente":
+            raise PermissionError()
+        replace(src, dst)
+
+    monkeypatch.setattr(os, "replace", guasto)
+    with pytest.raises(archivio.RipristinoFallito) as exc:
+        archivio.scrivi_csv(p, "mapping", *archivio.righe_mapping(IDENTITA))
+    assert Path(exc.value.copia).read_bytes() == b"precedente"
+
+
 def _temporanei(cartella):
     return list(Path(cartella).glob(".gioco27-*"))
 

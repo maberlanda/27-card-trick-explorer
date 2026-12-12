@@ -5,6 +5,7 @@ import numpy as np
 from .constants import PERM3, _MSC_PERM
 from .dominio import PermutazioneNonValida, valida_indice, valida_permutazione
 from .log import get_logger
+from .kronecker import _build_cayley
 
 _log = get_logger(__name__)
 
@@ -197,20 +198,6 @@ def _build_kron_table_27():
     return K, msc
 
 
-def _build_cayley216(K):
-    """
-    Tabella di Cayley del gruppo dei 216 Kronecker: cayley[a, b] = indice di
-    K[a] ∘ K[b]. Costruita una volta per processo (46.656 lookup, ~50 ms).
-    """
-    lookup = {K[i].tobytes(): i for i in range(216)}
-    cayley = np.empty((216, 216), dtype=np.int32)
-    for a in range(216):
-        rows = K[a][K]                    # (216, 27): K[a] ∘ K[b] per ogni b
-        for b in range(216):
-            cayley[a, b] = lookup[rows[b].tobytes()]
-    return cayley, lookup
-
-
 #: cache per-processo di (K, msc, cayley, lookup)
 _G216 = None
 
@@ -219,7 +206,7 @@ def _get_g216():
     global _G216
     if _G216 is None:
         K, msc = _build_kron_table_27()
-        cayley, lookup = _build_cayley216(K)
+        cayley, lookup = _build_cayley(K)
         _G216 = (K, msc, cayley, lookup)
     return _G216
 

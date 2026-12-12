@@ -16,7 +16,7 @@ import pytest
 import gioco27
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSIONE = "4.1.0"
+VERSIONE = "4.1.1"
 PDF_FONTE = ("LIBRO_MAIN.pdf", "Articolo.pdf")
 FIXTURE_313 = ROOT / "tests" / "fixtures" / "esperimento_j1_programma_3.1.3.json"
 
@@ -183,6 +183,7 @@ def test_ogni_import_esterno_e_dichiarato():
     std.add("tomllib")                       # stdlib da 3.11; su 3.10 si usa tomli
     importati = set()
     sorgenti = list((ROOT / "gioco27").rglob("*.py")) + list((ROOT / "tests").glob("*.py"))
+    sorgenti.extend((ROOT / "tools").glob("*.py"))
     for p in sorgenti:
         for n in ast.walk(ast.parse(p.read_text(encoding="utf-8"))):
             if isinstance(n, ast.Import):
@@ -192,7 +193,7 @@ def test_ogni_import_esterno_e_dichiarato():
             elif (isinstance(n, ast.Call) and getattr(n.func, "attr", "") == "importorskip"
                   and n.args and isinstance(n.args[0], ast.Constant)):
                 importati.add(n.args[0].value.split(".")[0])
-    esterni = importati - std - {"gioco27", "conftest"}
+    esterni = importati - std - {"gioco27", "conftest", "tools"}
     assert esterni - dichiarate == set(), esterni - dichiarate
     # 'build' e PyInstaller servono agli strumenti, non al codice
     assert dichiarate - esterni <= {"build", "PyInstaller", "PIL"}, dichiarate - esterni

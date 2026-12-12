@@ -89,6 +89,18 @@ _KRON_NAMES  = None
 _KRON_LOOKUP = None
 
 
+def _build_cayley(K):
+    """Tabella e indice delle permutazioni di K, con prodotto K[a] ∘ K[b]."""
+    n = len(K)
+    lookup = {K[i].tobytes(): i for i in range(n)}
+    cayley = np.empty((n, n), dtype=np.int32)
+    for a in range(n):
+        rows = K[a][K]
+        for b in range(n):
+            cayley[a, b] = lookup[rows[b].tobytes()]
+    return cayley, lookup
+
+
 def _get_kron_table():
     global _KRON_ARR, _KRON_NAMES, _KRON_LOOKUP
     if _KRON_ARR is None:

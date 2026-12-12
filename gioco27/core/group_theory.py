@@ -20,7 +20,7 @@ from typing import List
 
 import numpy as np
 
-from .kronecker import _get_kron_table
+from .kronecker import _build_cayley, _get_kron_table
 from .parallel import atomic_write
 
 
@@ -51,26 +51,8 @@ class GroupData:
     @property
     def cayley(self) -> np.ndarray:
         if self._cayley is None:
-            self._cayley = self._build_cayley()
+            self._cayley, _ = _build_cayley(self.kron_arr)
         return self._cayley
-
-    def _build_cayley(self) -> np.ndarray:
-        """
-        Tabella di Cayley vectorizzata.
-        cayley[i,j] = indice di (kron_arr[i] o kron_arr[j])
-        """
-        arr = self.kron_arr
-        n   = len(arr)
-        # Per ogni i: arr[i][arr[j]] per tutti j
-        # arr[i] ha shape (27,); arr ha shape (n, 27)
-        # arr[i][arr] -> shape (n, 27) -> tabella composizioni riga i
-        lookup = {arr[k].tobytes(): k for k in range(n)}
-        cayley = np.empty((n, n), dtype=np.int32)
-        for i in range(n):
-            row = arr[i][arr]          # (n, 27): arr[i] composto con tutti
-            for j in range(n):
-                cayley[i, j] = lookup[row[j].tobytes()]
-        return cayley
 
     # -------------------------------------------------------------- inverse --
 

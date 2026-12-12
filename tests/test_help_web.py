@@ -46,6 +46,9 @@ def test_export_bilingue_con_indici_e_collegamenti(tmp_path):
         assert set(SEZIONI) == documenti[guida].ids - {"content"}
         assert set(TOPICS) <= documenti[aiuto].ids
         assert novita in guida.read_text(encoding="utf-8")
+        esempio = "dati.csv.manifest.json" if lingua == "it" else "data.csv.manifest.json"
+        for pagina in (guida, aiuto):
+            assert esempio in pagina.read_text(encoding="utf-8")
     for file, documento in documenti.items():
         for link in documento.links:
             if file == indice and link == readme:

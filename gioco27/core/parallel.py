@@ -468,7 +468,7 @@ def cronometro(nome, soglia_s=0.05):
 
 
 @contextlib.contextmanager
-def atomic_write(path, mode="wb", *, annullato=None, **kwargs):
+def atomic_write(path, mode="wb", *, annullato=None, sincronizza=False, **kwargs):
     """
     Scrive su un file temporaneo accanto alla destinazione e lo rinomina solo
     a scrittura conclusa.
@@ -482,6 +482,22 @@ def atomic_write(path, mode="wb", *, annullato=None, **kwargs):
         with atomic_write(path) as f:
             writer.write(f)
     """
+    with staged_write(path, mode, annullato=annullato, sincronizza=sincronizza,
+                      **kwargs) as (f, tmp):
+        yield f
+    # La sostituzione avviene solo dopo la chiusura del file.
+    try:
+        _check_cancelled(annullato)
+        os.replace(tmp, path)
+    except BaseException:
+        with contextlib.suppress(OSError):
+            os.unlink(tmp)
+        raise
+
+
+@contextlib.contextmanager
+def staged_write(path, mode="wb", *, annullato=None, sincronizza=False, **kwargs):
+    """Prepara un file chiuso. In caso di successo il chiamante gestisce il temporaneo."""
     _check_cancelled(annullato)
     path = os.fspath(path)
     fd, tmp = tempfile.mkstemp(prefix=".gioco27-", suffix=".parziale",
@@ -489,10 +505,11 @@ def atomic_write(path, mode="wb", *, annullato=None, **kwargs):
     f = None
     try:
         f = open(fd, mode, **kwargs)
-        yield f
+        yield f, tmp
+        if sincronizza:
+            f.flush()
+            os.fsync(f.fileno())
         f.close()
-        _check_cancelled(annullato)
-        os.replace(tmp, path)
     except BaseException:
         try:
             if f is None:

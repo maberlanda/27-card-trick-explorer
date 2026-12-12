@@ -1140,7 +1140,8 @@ def _apertura_menu_osservabile(applicazione):
         (str(pulsante), str(menu))))
     tcl.call("auto_load", "::tk::PostMenubuttonMenu")
     tcl.call("rename", "::tk::PostMenubuttonMenu", "::tk::_PostMenubuttonMenu_vero")
-    tcl.eval("proc ::tk::PostMenubuttonMenu {button menu} "
+    # Alcune versioni di Tk passano anche le coordinate del menu.
+    tcl.eval("proc ::tk::PostMenubuttonMenu {button menu args} "
              f"{{ {comando} $button $menu }}")
     try:
         yield lambda mb, menu: (str(mb), str(menu)) in registro

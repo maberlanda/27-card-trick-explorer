@@ -97,6 +97,23 @@ def test_recognize_e_property(tmp_path):
     assert manifesto["convenzioni"]["versione"] == E.CONVENTION_VERSION
 
 
+def test_csv_ripristino_fallito_segnala_copia(tmp_path, monkeypatch):
+    from io import StringIO
+    from gioco27 import cli
+    from gioco27.services import archivio
+
+    def errore(percorso, *args):
+        raise archivio.RipristinoFallito(percorso, "precedente.parziale")
+
+    monkeypatch.setattr(archivio, "scrivi_csv", errore)
+    flusso = StringIO()
+    rc = cli.main(["sequence", "--random", "1", "--seed", "7",
+                   "--csv", str(tmp_path / "test.csv"), "--json"], flusso)
+    assert rc == 7
+    assert json.loads(flusso.getvalue())["result"] == {
+        "error": "CSV_ROLLBACK_FAILED", "backup": "precedente.parziale"}
+
+
 def test_sequence_export_e_compare(esperimento, tmp_path):
     for cosa in ("successione", "replay", "mapping"):
         out = tmp_path / f"{cosa}.csv"

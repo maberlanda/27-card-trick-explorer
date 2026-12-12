@@ -35,7 +35,7 @@ from __future__ import annotations
 from collections import Counter, deque
 from dataclasses import dataclass
 from enum import Enum
-from functools import lru_cache
+from functools import cached_property, lru_cache
 from itertools import islice, permutations, product
 from typing import Callable, Dict, Optional, Tuple
 
@@ -265,7 +265,11 @@ class _Adattatore:
         self.classi = tuple(tuple(sorted(self.da_legacy[i] for i in c))
                             for c in g.classes)
         self.centro = tuple(sorted(self.da_legacy[i] for i in g.center))
-        self.ordini = tuple(int(g.orders[self.da_legacy.index(n)]) for n in range(216))
+        inversa = [0] * len(self.da_legacy)
+        for i, n in enumerate(self.da_legacy):
+            inversa[n] = i
+        self.a_legacy = tuple(inversa)
+        self.ordini = tuple(int(g.orders[i]) for i in self.a_legacy)
 
 
 @lru_cache(maxsize=None)
@@ -946,7 +950,7 @@ class Grafo:
     archi: Tuple[Tuple[int, int], ...]           # indici di vertici, i < k
     radice: int                                  # vertice di partenza delle distanze
 
-    @property
+    @cached_property
     def adiacenza(self) -> Tuple[Tuple[int, ...], ...]:
         adj = [[] for _ in self.vertici]
         for a, b in self.archi:
@@ -978,7 +982,7 @@ class Grafo:
         c = Counter(self.distanze())
         return tuple(c[k] for k in range(max(c) + 1))
 
-    @property
+    @cached_property
     def diametro(self) -> int:
         return max(max(self.distanze(v)) for v in range(len(self.vertici)))
 

@@ -67,6 +67,10 @@ gioco27 = "gioco27.__main__:main"
 # CLI batch del compartimento J (niente Tk); stessa funzione di `python -m gioco27 <comando>`.
 gioco27-cli = "gioco27.cli:main_console"
 
+[tool.setuptools]
+# I dati della wheel sono elencati in package-data. MANIFEST.in governa la sdist.
+include-package-data = false
+
 [tool.setuptools.dynamic]
 # `gioco27.__init__` e non `gioco27`: nella radice c'e' anche il launcher gioco27.py, che
 # setuptools troverebbe per primo cercando il modulo `gioco27`.

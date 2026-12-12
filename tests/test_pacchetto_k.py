@@ -69,6 +69,7 @@ def artefatti(tmp_path_factory):
     r = _esegui([sys.executable, "-m", "build", "--outdir", dist, sorgente], cwd=base,
                 env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))
     assert r.returncode == 0, r.stdout[-3000:] + r.stderr[-3000:]
+    assert "Package 'gioco27.assets' is absent" not in r.stdout + r.stderr
     assert (dist / WHEEL).is_file() and (dist / SDIST).is_file(), os.listdir(dist)
     return dist
 

@@ -6,6 +6,9 @@ Questa cartella raccoglie la documentazione **di progetto e di sviluppo**.
 
 ## Riprendere lo sviluppo
 
+Il [bilancio dopo la 4.1.0](audits/BILANCIO_4.1.0.md) descrive i problemi iniziali.
+Le [note interne della 4.1.1](release/NOTE_VERSIONE_4.1.1.md) registrano gli interventi.
+
 1. Le [note della 4.1.0](release/NOTE_VERSIONE_4.1.0.md) descrivono le nuove viste strutturali.
 2. La [roadmap 4.x](release/ROADMAP_4.x.md) raccoglie gli sviluppi pianificati.
    La Vista Gruppo è una tappa successiva della serie 4.1.x.
@@ -36,6 +39,11 @@ Il codice applicativo è in `gioco27/`, i test e le fixture sono in `tests/`
 e il benchmark manuale è in [tools/](../tools/benchmark_k.py).
 
 ## Guida e aiuto sul web
+
+Per ogni modifica visibile all'utente, aggiornare insieme l'Aiuto contestuale
+e la Guida (How-to) in italiano e inglese. Riutilizzare i testi comuni in
+`gioco27/i18n.py`. Verificare le finestre interessate e le quattro pagine
+generate con `python -m pytest -q tests/test_help_web.py tests/test_guida_allineata.py tests/test_i18n_guida.py tests/test_ux4_guidance.py`.
 
 `python tools/export_help.py` genera le quattro pagine HTML in
 `build/help-web/`. Apri `build/help-web/index.html` per consultarle anche

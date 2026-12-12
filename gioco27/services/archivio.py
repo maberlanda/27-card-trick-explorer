@@ -20,9 +20,11 @@ from __future__ import annotations
 import csv
 import io
 import os
+import shutil
+from contextlib import ExitStack, suppress
 from pathlib import Path
 
-from ..core.parallel import atomic_write
+from ..core.parallel import atomic_write, staged_write
 from . import esperimento as E
 
 __all__ = [
@@ -38,7 +40,7 @@ def salva_documento(doc: dict, percorso) -> str:
     """Scrive il documento (valido) in modo atomico; restituisce il digest del file."""
     E.valida_documento(doc)
     dati = E.json_canonico(doc)                  # serializza PRIMA di toccare il disco
-    with atomic_write(percorso, "wb") as f:
+    with atomic_write(percorso, "wb", sincronizza=True) as f:
         f.write(dati)
     return E.sha256(dati)
 
@@ -119,16 +121,62 @@ def manifesto_export(contenuto: str, dati_csv: bytes, righe: int, fonti=()) -> d
     }
 
 
+class RipristinoFallito(OSError):
+    """Il CSV è stato sostituito ma il manifesto non è aggiornato."""
+
+    def __init__(self, percorso, copia):
+        self.copia = copia
+        super().__init__(str(percorso))
+
+
+def _elimina_temporaneo(nome):
+    with suppress(OSError):
+        os.unlink(nome)
+
+
+def _pubblica_coppia(csv_path, dati, metadati):
+    """Ripristina il CSV se fallisce il secondo replace. Richiede un solo scrittore."""
+    manifest_path = csv_path.with_name(csv_path.name + ".manifest.json")
+    with ExitStack() as pulizia:
+        with staged_write(csv_path, sincronizza=True) as (f, nuovo):
+            f.write(dati)
+        pulizia.callback(_elimina_temporaneo, nuovo)
+        with staged_write(manifest_path, sincronizza=True) as (f, meta):
+            f.write(metadati)
+        pulizia.callback(_elimina_temporaneo, meta)
+        copia = None
+        if csv_path.is_symlink() or (csv_path.exists() and not csv_path.is_file()):
+            raise OSError(str(csv_path))
+        if csv_path.exists():
+            with csv_path.open("rb") as prima, staged_write(csv_path) as (f, copia):
+                shutil.copyfileobj(prima, f)
+        try:
+            os.replace(nuovo, csv_path)
+            try:
+                os.replace(meta, manifest_path)
+            except BaseException:
+                try:
+                    if copia is None:
+                        csv_path.unlink()
+                    else:
+                        os.replace(copia, csv_path)
+                except OSError as errore:
+                    # Conserva la copia per il recupero manuale.
+                    residuo, copia = copia, None
+                    raise RipristinoFallito(csv_path, residuo) from errore
+                raise
+        finally:
+            if copia is not None:
+                _elimina_temporaneo(copia)
+
+
 def scrivi_csv(percorso, contenuto: str, intestazione, righe, fonti=()) -> dict:
-    """Scrive CSV e manifesto (entrambi atomici); restituisce il manifesto."""
+    """Prepara entrambi i file prima di sostituirli. Restituisce il manifesto."""
     buf = io.StringIO(newline="")
     w = csv.writer(buf, delimiter=";", lineterminator="\n")
     w.writerow(intestazione)
     w.writerows(righe)
     dati = buf.getvalue().encode("utf-8")
     manifesto = manifesto_export(contenuto, dati, len(righe), fonti)
-    with atomic_write(percorso, "wb") as f:
-        f.write(dati)
-    with atomic_write(os.fspath(percorso) + ".manifest.json", "wb") as f:
-        f.write(E.json_canonico(manifesto))
+    _pubblica_coppia(Path(percorso), dati, E.json_canonico(manifesto))
     return manifesto

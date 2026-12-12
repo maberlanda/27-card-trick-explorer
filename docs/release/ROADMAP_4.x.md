@@ -1,5 +1,14 @@
 # Roadmap della serie 4.x
 
+## Stato dopo la 4.1.0
+
+- **4.1.0 pubblica** — M0, Posizioni e Fibre completate. Guida e Aiuto
+  bilingui sono disponibili anche sul Web dopo il rilascio.
+- **[4.1.1 interna](NOTE_VERSIONE_4.1.1.md)** — consolidamento degli export,
+  salvataggi, grafi e controlli di build. Solo commit, senza tag.
+- **4.1.2 prevista** — Vista Gruppo sul Cayley di H. Decidere a fine tappa
+  se distribuire l'eseguibile o attendere l'estensione a Γ.
+
 Questo documento raccoglie gli sviluppi pianificati dopo la
 [4.0.3](../archive/releases/NOTE_VERSIONE_4.0.3.md) di *Gioco delle 27 carte*.
 
@@ -648,11 +657,9 @@ widget viene distrutto. I nuovi lavori grafici possono usare lo stesso schema.
 
 ## 4.2 `atomic_write` e `fsync`
 
-Valutare:
-
-- flush esplicito;
-- `fsync`;
-- eventuale sincronizzazione della directory dopo rename atomico.
+Dalla 4.1.1 gli esperimenti e le coppie CSV/manifesto usano flush e
+`fsync` prima della sostituzione. Resta da valutare la sincronizzazione
+della directory sui sistemi che la supportano.
 
 Obiettivo: aumentare la robustezza del salvataggio in caso di crash o perdita improvvisa di alimentazione.
 
@@ -678,17 +685,8 @@ Politica:
 
 ## 4.5 Warning setuptools su `gioco27.assets`
 
-La build 4.0.0 segnala che `gioco27.assets` è riconosciuta come directory importabile ma non è esplicitamente presente nella configurazione dei package.
-
-Gli asset sono comunque inclusi correttamente:
-
-- `DejaVuSans.ttf`;
-- `DejaVuSans-Bold.ttf`;
-- `LICENSE-DejaVu.txt`.
-
-Il warning non è un blocker, ma va eliminato in una revisione del packaging.
-
-Qualunque soluzione deve mantenere verdi i test della wheel e della sdist.
+Risolto nella 4.1.1. La wheel include i font e la licenza tramite
+`package-data`. I test controllano sia gli asset sia l'assenza dell'avviso.
 
 ## 4.6 Verifica automatica del bundle Windows
 
@@ -858,12 +856,11 @@ Le versioni successive devono, per quanto possibile:
 
 Priorità alta:
 
-- warning setuptools;
 - automazione build/release.
 
 Priorità media:
 
-- `fsync`;
+- valutare la sincronizzazione della directory dopo il salvataggio;
 - test più completi del bundle Windows.
 
 ---

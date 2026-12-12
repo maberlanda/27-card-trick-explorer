@@ -502,7 +502,10 @@ class SessioneDialog(tk.Toplevel):
             m = archivio.scrivi_csv(percorso, contenuto, intest, righe, fonti_disponibili())
         except OSError as e:
             self.app._sessione.registra_export("csv", Path(percorso).name, None, False)
-            self._scrivi(self._esito, [tr("session.error.save", error=str(e))])
+            messaggio = (tr("csv.rollback", path=percorso, backup=e.copia or "—")
+                         if isinstance(e, archivio.RipristinoFallito)
+                         else tr("session.error.save", error=str(e)))
+            self._scrivi(self._esito, [messaggio])
             return None
         self.app._sessione.registra_export("csv", Path(percorso).name, m["sha256"], True)
         self.aggiorna()

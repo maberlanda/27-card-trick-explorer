@@ -62,6 +62,16 @@ class _Uscita:
         return codice
 
 
+def _errore_csv(out, percorso, errore):
+    from .services.archivio import RipristinoFallito
+    if isinstance(errore, RipristinoFallito):
+        return out.fine(USCITA["WRITE_ERROR"], "WRITE_ERROR",
+                        {"error": "CSV_ROLLBACK_FAILED", "backup": errore.copia},
+                        tr("csv.rollback", path=percorso, backup=errore.copia or "—"))
+    return out.fine(USCITA["WRITE_ERROR"], "WRITE_ERROR",
+                    messaggio=tr("cli.error.write", path=percorso))
+
+
 def _parser():
     p = argparse.ArgumentParser(prog="python -m gioco27",
                                 description=tr("cli.description"))
@@ -179,9 +189,8 @@ def _cmd_property(a, out):
         if a.csv:
             try:
                 archivio.scrivi_csv(a.csv, "verifiche_i6", *archivio.righe_proprieta(voci))
-            except OSError:
-                return out.fine(USCITA["WRITE_ERROR"], "WRITE_ERROR",
-                                messaggio=tr("cli.error.write", path=a.csv))
+            except OSError as errore:
+                return _errore_csv(out, a.csv, errore)
         righe = [f"{v['input']['proprieta']:32} {v['input']['dominio']:9} "
                  f"{v['risultato']['esito']:6} {v['risultato']['metodo']}" for v in voci]
         return out.fine(0, "OK", [{"input": v["input"], "risultato": v["risultato"],
@@ -199,9 +208,8 @@ def _cmd_property(a, out):
     if a.csv:
         try:
             archivio.scrivi_csv(a.csv, "verifiche_i6", *archivio.righe_proprieta([voce]))
-        except OSError:
-            return out.fine(USCITA["WRITE_ERROR"], "WRITE_ERROR",
-                            messaggio=tr("cli.error.write", path=a.csv))
+        except OSError as errore:
+            return _errore_csv(out, a.csv, errore)
     r = voce["risultato"]
     msg = tr("cli.property", id=a.id, domain=dominio, outcome=r["esito"], method=r["metodo"],
              checked=r["controllati"])
@@ -236,9 +244,8 @@ def _cmd_sequence(a, out):
         s = E._successione_da_input(inp, seed)
         try:
             archivio.scrivi_csv(a.csv, "successione", *archivio.righe_successione(s))
-        except OSError:
-            return out.fine(USCITA["WRITE_ERROR"], "WRITE_ERROR",
-                            messaggio=tr("cli.error.write", path=a.csv))
+        except OSError as errore:
+            return _errore_csv(out, a.csv, errore)
     r = doc["voci"][0]["risultato"]
     rit = r["ritorno"]
     msg = tr("cli.sequence", n=len(procedure), row=r["numero_cumulativo"],
@@ -273,9 +280,8 @@ def _cmd_export(a, out):
         return out.fine(USCITA["INVALID"], "INVALID", messaggio=tr("cli.error.export"))
     try:
         m = archivio.scrivi_csv(a.csv, a.what, *dati, fonti=doc["fonti"])
-    except OSError:
-        return out.fine(USCITA["WRITE_ERROR"], "WRITE_ERROR",
-                        messaggio=tr("cli.error.write", path=a.csv))
+    except OSError as errore:
+        return _errore_csv(out, a.csv, errore)
     return out.fine(0, "OK", m, tr("cli.export", path=a.csv, rows=m["righe"]))
 
 
