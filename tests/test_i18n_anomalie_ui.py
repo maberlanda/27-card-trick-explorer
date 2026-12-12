@@ -48,7 +48,7 @@ def test_nuove_chiavi_simmetriche_con_placeholder_coerenti():
 
     it, en = CATALOGS["it"], CATALOGS["en"]
     assert set(it) == set(en)
-    assert len(it) == 2609  # Aggiunto il messaggio di recupero CSV.
+    assert len(it) == 2629  # Vista Gruppo H.
     new = {k for k in it if k.startswith(NEW_KEYS_PREFIXES)}
     assert len(new) == 32
     fields = lambda s: sorted(n for _, n, _, _ in Formatter().parse(s) if n)

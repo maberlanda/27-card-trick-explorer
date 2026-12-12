@@ -151,9 +151,6 @@ def _aiuto(lingua):
             corpo.append("<ul>")
             for nome, testo in sotto:
                 corpo.append(f"<li><strong>{escape(tr(nome))}</strong> — {escape(tr(testo))}</li>")
-            if chiave == "cicli":
-                for key in ("positions.tab", "fibres.tab"):
-                    corpo.append(f"<li>{_link(f'howto.html#{sezione}', tr(key))}</li>")
             corpo.append("</ul>")
         corpo.append(f"<p>{_link(f'howto.html#{sezione}', guida)}</p>")
     indice.append(f"</ul><h2>{argomenti}</h2><ul>")

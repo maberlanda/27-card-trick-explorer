@@ -100,6 +100,9 @@ SOTTOSCHEDE_HELP = {
     "cicli": (
         ("cycles.tab.disjoint", "help.sub.cicli_disgiunti"),
         ("cycles.tab.orbits", "help.sub.orbite"),
+        ("positions.tab", "h.positions"),
+        ("fibres.tab", "h.fibres"),
+        ("h.tab", "h.help"),
     ),
 }
 

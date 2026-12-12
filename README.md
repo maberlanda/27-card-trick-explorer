@@ -1,7 +1,7 @@
 # Gioco delle 27 carte
 
 Versione pubblica [4.1.0](https://github.com/maberlanda/27-card-trick-explorer/releases/tag/v4.1.0) ·
-Sviluppo [4.1.1](docs/release/NOTE_VERSIONE_4.1.1.md)
+Sviluppo [4.1.2](docs/release/NOTE_VERSIONE_4.1.2.md)
 
 Programma didattico e di ricerca sul trucco delle 27 carte: simula il gioco
 fisico carta per carta, ne descrive la matematica (base 3, prodotti di
@@ -9,8 +9,10 @@ Kronecker, il mescolamento MSC) e permette di verificarla, esplorarla e
 riprodurla. Interfaccia grafica in italiano e inglese, con una **Guida
 integrata** organizzata come percorso (scheda «Inizia qui»).
 
-> **4.1.0** aggiunge i diagrammi e le tabelle di **Cicli → Posizioni**
-> e **Cicli → Fibre**. Vedi le [note della 4.1.0](docs/release/NOTE_VERSIONE_4.1.0.md).
+> Nei sorgenti della **4.1.2**, apri **Cicli → Gruppo H** per esplorare
+> il grafo di Cayley delle 216 trasformazioni. **Espandi** apre una finestra
+> con zoom e schermo intero anche per Posizioni e Fibre.
+> Per l'eseguibile pubblico vedi le [note della 4.1.0](docs/release/NOTE_VERSIONE_4.1.0.md).
 
 **Documentazione web** · [Guida](https://maberlanda.github.io/27-card-trick-explorer/it/howto.html)
 · [Aiuto](https://maberlanda.github.io/27-card-trick-explorer/it/help.html)

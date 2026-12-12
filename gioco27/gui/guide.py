@@ -386,6 +386,7 @@ def _s20(ins, sep):
     ins("body", _t("guide.s20.subtabs_intro"))
     ins("bullet", _t("guide.s20.subtabs"))
     ins("bullet", _t("guide.s20.fibres"))
+    ins("bullet", _t("guide.s20.group"))
     ins("note", _t("guide.s20.note"))
     sep()
 

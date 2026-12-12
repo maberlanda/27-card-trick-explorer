@@ -49,6 +49,7 @@ def test_export_bilingue_con_indici_e_collegamenti(tmp_path):
         esempio = "dati.csv.manifest.json" if lingua == "it" else "data.csv.manifest.json"
         for pagina in (guida, aiuto):
             assert esempio in pagina.read_text(encoding="utf-8")
+            assert ("Gruppo H" if lingua == "it" else "Group H") in pagina.read_text(encoding="utf-8")
     for file, documento in documenti.items():
         for link in documento.links:
             if file == indice and link == readme:

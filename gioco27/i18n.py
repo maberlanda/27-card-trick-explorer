@@ -1081,7 +1081,7 @@ _ITALIAN = {
     "guide.s19.errors.body": "Ogni volta che fai clic sulla colonna sbagliata o scegli l'impilamento errato, il contatore in alto aumenta. Un conteggio pari a zero indica un'esecuzione senza errori.\n",
     "guide.s20.intro": "Analizza l'ultima trasformazione T pubblicata da Anteprima o Explorer. Il riepilogo mostra:\n\n",
     "guide.s20.summary": "  •  Ordine di T: minimo comune multiplo delle lunghezze dei cicli.\n  •  N° cicli: quanti cicli disgiunti compongono T (punti fissi inclusi).\n  •  Tipo: il tipo ciclico, cioè quanti cicli per ciascuna lunghezza.\n\n",
-    "guide.s20.subtabs_intro": "Sotto il riepilogo ci sono quattro schede:\n\n",
+    "guide.s20.subtabs_intro": "Sotto il riepilogo ci sono cinque schede:\n\n",
     "guide.s20.subtabs": "  •  Cicli disgiunti  —  l'elenco dei cicli (a₁ a₂ … aₖ), colorati per lunghezza, con i punti fissi segnalati.\n  •  Orbite carte     —  scelta una carta, la sequenza completa delle posizioni che occupa applicando T ripetutamente, fino al ritorno all'origine.\n  •  Posizioni — diagramma delle orbite di T. Seleziona una posizione con il mouse o con le frecce per seguirne il percorso. L’equivalente testuale elenca le posizioni in una tabella. Seleziona una riga per vedere il dettaglio. Puoi esportare il diagramma in SVG.\n\n",
     "guide.s20.fibres": "  •  Fibre — nove gruppi di posizioni con una cifra ternaria fissata, tre per livello. Seleziona una fibra per vedere elementi, somma e immagine. Le frecce indicano gli arrivi esatti, anche a un altro livello con MSC. Σ somma le immagini e Λ somma le preimmagini della fibra selezionata. Il dettaglio mostra i candidati ottenuti con (somma − Cᵢ)/3^(2+i) e il fattore locale quando esiste. Vedi il ⟦rif:ricostruzione_fibre⟧ del libro e il criterio delle somme nella sezione Riconoscimento. L’equivalente testuale è una tabella: scorri le colonne con la barra orizzontale o con Maiusc e le frecce sinistra e destra. Puoi anche esportare il diagramma in SVG.\n\n",
     "guide.s20.note": "Il tab Cicli si aggiorna ogni volta che si calcola una nuova T, sia nell'Explorer sia nel tab Anteprima.\n",
@@ -3246,7 +3246,7 @@ _ENGLISH = {
     "guide.s19.errors.body": "Each time you click the wrong column or choose the wrong stacking, the counter at the top increases. Zero errors means a perfect performance.\n",
     "guide.s20.intro": "Analyzes the latest transformation T published by Preview or Explorer. The summary shows:\n\n",
     "guide.s20.summary": "  •  Order of T: least common multiple of the cycle lengths.\n  •  No. of cycles: how many disjoint cycles make up T (fixed points included).\n  •  Type: the cycle type, that is, how many cycles of each length.\n\n",
-    "guide.s20.subtabs_intro": "There are four tabs below the summary:\n\n",
+    "guide.s20.subtabs_intro": "There are five tabs below the summary:\n\n",
     "guide.s20.subtabs": "  •  Disjoint cycles  —  the list of cycles (a₁ a₂ … aₖ), colored by length, with fixed points marked.\n  •  Card orbits      —  for a chosen card, the complete sequence of positions it occupies as T is applied repeatedly, until it returns to its origin.\n  •  Positions — diagram of the orbits of T. Select a position with the mouse or arrow keys to follow its orbit. The text equivalent lists positions in a table. Select a row to see its details. You can export the diagram as SVG.\n\n",
     "guide.s20.fibres": "  •  Fibres — nine groups of positions with a fixed ternary digit, three per level. Select a fibre to see its members, sum and image. Arrows show exact targets, including changes of level under MSC. Σ adds the images and Λ adds the preimages of the selected fibre. The details show the candidates from (sum − Cᵢ)/3^(2+i) and the local factor when available. See book ⟦rif:ricostruzione_fibre⟧ and the sum criterion in the Recognition section. The text equivalent is a table: scroll across columns with the horizontal scrollbar or Shift and the left and right arrows. You can also export the diagram as SVG.\n\n",
     "guide.s20.note": "The Cycles tab updates every time a new T is calculated, both in Explorer and in the Preview tab.\n",
@@ -5124,6 +5124,56 @@ _ENGLISH.update({
     "fibres.no_factor": "unavailable at this level",
     "fibres.detail": "Fixed digit n{level} = {digit} · Free levels {free}\nMembers ({members}) · Sum of members {total}\nImage T(F) = ({image}) · Target: {target}\nΣ for T = {sigma} · Λ for T⁻¹ = {lam} (sum of preimages)\nCandidates from (sum − Cᵢ)/3^(2+i), with Cᵢ = {constant}: {forward} for T, {backward} for T⁻¹\nLocal factor M{level} on (0, 1, 2): {factor}",
 })
+
+_ITALIAN.update({
+    "h.tab": "Gruppo H",
+    "graph.expand": "Espandi",
+    "graph.fullscreen": "Schermo intero (F11)",
+    "graph.fit": "Adatta",
+    "graph.instructions": "Espandi apre Posizioni, Fibre o Gruppo H in una finestra ridimensionabile. Usa + e − o Ctrl e la rotellina per lo zoom, Adatta per vedere tutto e F11 per passare a schermo intero. Puoi nascondere il dettaglio. Esc torna alla scheda con la selezione corrente.",
+    "h.generators": "Generatori",
+    "h.choices": "SDC, CSD, DCS|SDC, CSD|SDC, DCS|CSD, DCS",
+    "h.search": "Cerca #",
+    "h.current": "Vai a T",
+    "h.table": "Apri in Tavola",
+    "h.invalid": "Inserisci il numero di Tavola da 0 a 215.",
+    "h.columns": "Tavola|M0 · M1 · M2|Distanza|Ordine|Cammino minimo|Passi|Vicini|T",
+    "h.layers": "Per distanza",
+    "h.all": "Tutti gli archi",
+    "h.legend": "216 vertici · {edges} archi · diametro {diameter}   |   tratteggio = vicini · linea spessa = cammino · tasti 1–{degree} per avanzare",
+    "h.detail": "Tavola {number}   ·   {factors}   ·   ordine {order}   ·   distanza da #0 = {distance}\nCammino minimo   {path}\nPassi   {steps}\nT   ({perm})",
+    "h.help": "Esplora le 216 trasformazioni di H anche senza una T. Cerca una riga da 0 a 215. Ogni pulsante applica un generatore e indica la riga di arrivo. Per distanza raggruppa i vertici in colonne. Tutti gli archi mostra anche lo sfondo. Cambia generatori per confrontare i cammini minimi da #0. Esporta il grafo in SVG o la tabella in CSV.",
+    "h.positions": "Le 27 posizioni, le orbite e i punti fissi di T.",
+    "h.fibres": "Trasporto delle nove fibre, somme e fattori locali.",
+    "guide.s20.group": "  •  Gruppo H — ogni vertice è una trasformazione della Tavola 216. Puoi iniziare senza T. Vai a T seleziona la trasformazione corrente se appartiene a H. Apri in Tavola mostra la riga selezionata. Il riepilogo sopra le schede continua a descrivere la T corrente.\n\nCerca #5 e premi Invio. Con tutte le trasposizioni basta un passo da #0, l’identità. Scegli SDC, CSD e osserva che ora ne servono tre. I generatori agiscono a sinistra su un livello per volta (M0, M1 o M2). Ogni trasposizione è la propria inversa, quindi gli archi si percorrono in entrambi i versi.\n\nI sei blocchi corrispondono a M2. In ciascuno, M0 cambia per colonna e M1 per riga. Attiva Per distanza per raggruppare i vertici per distanza da #0. Tutti gli archi aggiunge i collegamenti di sfondo. La linea spessa indica un cammino minimo, le linee tratteggiate gli altri vicini. Usa le frecce o scegli una riga della tabella. Nel diagramma i tasti numerici attivano i pulsanti dei generatori da sinistra a destra. Home torna a #0.\n\nEsporta SVG conserva tutto il grafo con il cammino selezionato. Esporta CSV salva le 216 righe con i cammini e i vicini. Ogni colonna g_N dà la destinazione applicando il generatore di Tavola #N. Conserva con il CSV il file .manifest.json.\n\n",
+})
+
+_ENGLISH.update({
+    "h.tab": "Group H",
+    "graph.expand": "Expand",
+    "graph.fullscreen": "Full screen (F11)",
+    "graph.fit": "Fit",
+    "graph.instructions": "Expand opens Positions, Fibres or Group H in a resizable window. Use + and − or Ctrl and the mouse wheel to zoom, Fit to see the entire graph and F11 to toggle full screen. You can hide the details. Esc returns to the tab with your selection.",
+    "h.generators": "Generators",
+    "h.choices": "SDC, CSD, DCS|SDC, CSD|SDC, DCS|CSD, DCS",
+    "h.search": "Find #",
+    "h.current": "Go to T",
+    "h.table": "Open in Table",
+    "h.invalid": "Enter a Table number from 0 to 215.",
+    "h.columns": "Table|M0 · M1 · M2|Distance|Order|Shortest path|Steps|Neighbors|T",
+    "h.layers": "By distance",
+    "h.all": "All edges",
+    "h.legend": "216 vertices · {edges} edges · diameter {diameter}   |   dashed = neighbors · thick = path · keys 1–{degree} to step",
+    "h.detail": "Table {number}   ·   {factors}   ·   order {order}   ·   distance from #0 = {distance}\nShortest path   {path}\nSteps   {steps}\nT   ({perm})",
+    "h.help": "Explore all 216 transformations of H even without T. Find a row from 0 to 215. Each button applies a generator and shows the destination row. By distance groups vertices in columns. All edges shows background connections. Switch generators to compare shortest paths from #0. Export the graph as SVG or the table as CSV.",
+    "h.positions": "The 27 positions, orbits and fixed points of T.",
+    "h.fibres": "Transport of the nine fibres, sums and local factors.",
+    "guide.s20.group": "  •  Group H — each vertex is a transformation from Table 216. You can start without T. Go to T selects the current transformation if it belongs to H. Open in Table shows the selected row. The summary above the tabs still describes the current T.\n\nFind #5 and press Enter. With all transpositions it takes one step from #0, the identity. Choose SDC, CSD and see how it now takes three steps. Generators act by left composition on one level at a time (M0, M1 or M2). Each transposition is its own inverse, so edges can be followed in both directions.\n\nThe six blocks correspond to M2. Within each block, M0 varies by column and M1 by row. Select By distance to group vertices by distance from #0. All edges adds the background connections. The thick line shows a shortest path and dashed lines show the other neighbors. Use the arrow keys or select a table row. In the diagram, number keys activate generator buttons from left to right. Home returns to #0.\n\nExport SVG keeps the entire graph and the selected path. Export CSV saves all 216 rows with paths and neighbors. Each g_N column gives the destination under the generator in Table row #N. Keep the .manifest.json file with the CSV.\n\n",
+})
+
+for _catalogo in (_ITALIAN, _ENGLISH):
+    _catalogo["ux4.help.A09.body"] += " " + _catalogo["h.help"] + " " + _catalogo["graph.instructions"]
+    _catalogo["guide.s20.note"] += "\n" + _catalogo["graph.instructions"] + "\n"
 
 CATALOGS: Mapping[str, Mapping[str, str]] = {
     "it": _ITALIAN,

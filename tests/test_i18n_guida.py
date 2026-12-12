@@ -21,8 +21,8 @@ GUIDE = ROOT / "gioco27" / "gui" / "guide.py"
 # I7: 33 sezioni storiche + 8 nuove (i1, i2m, i2t, i3, i4, i5, i6, storia),
 # raccolte in 13 parti; il numero di sezione e' la posizione nel percorso.
 N_SECTIONS = 41
-N_SEGMENTS = 752      # Vista Fibre: +1 voce nella sezione Cicli
-N_GUIDE_KEYS = 459    # Vista Fibre: +1 (guide.s20.fibres)
+N_SEGMENTS = 753      # Vista Gruppo H nella sezione Cicli
+N_GUIDE_KEYS = 460    # guide.s20.group
 
 # Chiavi il cui valore è legittimamente identico nelle due lingue.
 SAME_IN_BOTH = {

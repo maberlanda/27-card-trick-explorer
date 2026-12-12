@@ -6,8 +6,9 @@
   bilingui sono disponibili anche sul Web dopo il rilascio.
 - **[4.1.1 interna](NOTE_VERSIONE_4.1.1.md)** — consolidamento degli export,
   salvataggi, grafi e controlli di build. Solo commit, senza tag.
-- **4.1.2 prevista** — Vista Gruppo sul Cayley di H. Decidere a fine tappa
-  se distribuire l'eseguibile o attendere l'estensione a Γ.
+- **[4.1.2 interna](NOTE_VERSIONE_4.1.2.md)** — Vista Gruppo sul Cayley di H,
+  quattro scelte di generatori, cammini, SVG e CSV. Finestre espanse per le tre viste.
+- **Prossima tappa** — §1.4, le tre classi laterali di H in Γ.
 
 Questo documento raccoglie gli sviluppi pianificati dopo la
 [4.0.3](../archive/releases/NOTE_VERSIONE_4.0.3.md) di *Gioco delle 27 carte*.

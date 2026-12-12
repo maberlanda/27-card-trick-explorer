@@ -17,6 +17,68 @@ _RAGGIO = 20
 _MARGINE = 40
 
 
+def finestra_grafo(parent, titolo, costruisci, chiudi):
+    """Vista separata con zoom locale. Riporta la selezione alla scheda alla chiusura."""
+    finestra = tk.Toplevel(parent)
+    finestra.title(titolo)
+    finestra.geometry(f"{int(.94*finestra.winfo_screenwidth())}x{int(.86*finestra.winfo_screenheight())}+12+12")
+    barra = ttk.Frame(finestra, padding=4)
+    barra.pack(fill="x")
+    vista = costruisci(finestra)
+    canvas = vista._canvas
+    percentuale = tk.StringVar(finestra, "100%")
+
+    def termina(_evento=None):
+        chiudi(vista)
+        finestra.destroy()
+        return "break"
+
+    automatico = False
+
+    def zoom(fattore, auto=False):
+        nonlocal automatico
+        automatico = auto
+        vista.zoom(fattore)
+        percentuale.set(f"{vista._scala:.0%}")
+        return "break"
+
+    def adatta():
+        w, h = vista._dimensioni
+        zoom(min((canvas.winfo_width()-8)/w, (canvas.winfo_height()-8)/h), True)
+
+    ttk.Label(barra, text=titolo).pack(side="left", padx=8)
+    for nome, comando in (("−", lambda: zoom(vista._scala/1.25)),
+                          ("+", lambda: zoom(vista._scala*1.25)),
+                          ("100%", lambda: zoom(1)), (tr("graph.fit"), adatta)):
+        ttk.Button(barra, text=nome, command=comando, width=9).pack(side="left", padx=2)
+    ttk.Label(barra, textvariable=percentuale).pack(side="left", padx=8)
+    ttk.Button(barra, text=tr("button.close"), command=termina).pack(side="right")
+    dettaglio = vista._dettaglio.master
+    visibile = tk.BooleanVar(finestra, True)
+    ttk.Checkbutton(barra, text=tr("graph.detail"), variable=visibile,
+                    command=lambda: dettaglio.grid() if visibile.get() else dettaglio.grid_remove()
+                    ).pack(side="right", padx=8)
+    finestra.protocol("WM_DELETE_WINDOW", termina)
+    finestra.bind("<Escape>", termina)
+
+    def schermo_intero(_evento=None):
+        finestra.attributes("-fullscreen", not finestra.attributes("-fullscreen"))
+        return "break"
+
+    ttk.Button(barra, text=tr("graph.fullscreen"), command=schermo_intero).pack(side="left")
+    finestra.bind("<F11>", schermo_intero)
+    canvas.bind("<Control-MouseWheel>", lambda e: zoom(vista._scala * (1.25 if e.delta > 0 else .8)))
+    finestra.update_idletasks()
+    if getattr(vista, "compatto", True):
+        adatta()
+    canvas.bind("<Configure>", lambda e: adatta() if automatico else None, add="+")
+    canvas.bind("<<GrafoAggiornato>>", lambda e: adatta() if automatico else None)
+    finestra.grab_set()
+    canvas.focus_set()
+    vista._mostra_selezione(vista._contorni[vista._indice])
+    return finestra
+
+
 def _tracciato_arco(arco, coordinate, reciproco, r=_RAGGIO):
     """Punti per una freccia con estremi sul bordo dei vertici."""
     x, y = coordinate[arco.origine]
@@ -71,6 +133,7 @@ class VistaGrafo(ttk.Frame):
         self._parti = {}
         self._font = font_vertice or tkfont.nametofont("TkDefaultFont", root=self)
         self._raggio = raggio
+        self._scala = 1
         self.columnconfigure(0, weight=1)
         self.rowconfigure(0, weight=1)
 
@@ -82,11 +145,13 @@ class VistaGrafo(ttk.Frame):
         schede.add(grafica, text=tr("graph.diagram"))
         schede.add(testuale, text=tr("graph.text"))
         grafica.rowconfigure(1, weight=1)
-        ttk.Label(grafica, text=tr("graph.keys")).grid(row=0, column=0, sticky="w", padx=6)
-        self._canvas = tk.Canvas(grafica, background=_SFONDO, takefocus=True,
+        self._legenda = ttk.Label(grafica, text=tr("graph.keys"))
+        self._legenda.grid(row=0, column=0, sticky="w", padx=6)
+        self._canvas = tk.Canvas(grafica, background=_SFONDO, takefocus=True, height=116,
                                  highlightthickness=2, highlightbackground=_TRATTO,
                                  highlightcolor=_SELEZIONE)
         self._area_scorribile(grafica, self._canvas, riga=1, orizzontale=True)
+        self._canvas.bind("<Configure>", self._centra_area)
         self._canvas.bind("<Button-1>", self._clic)
         self._canvas.bind("<Left>", lambda event: self._sposta(-1))
         self._canvas.bind("<Up>", lambda event: self._sposta(-1))
@@ -160,6 +225,8 @@ class VistaGrafo(ttk.Frame):
             alto = min(y for _, y in punti) - margine
             coordinate = {chiave: (x - sinistra, y - alto)
                           for chiave, (x, y) in coordinate.items()}
+        self._scala = 1
+        self._coordinate = coordinate
         self._grafo = grafo
         self._parti = {id_vertice: (numero, parte.etichetta)
                        for numero, parte in enumerate(grafo.partizione, 1)
@@ -168,17 +235,14 @@ class VistaGrafo(ttk.Frame):
         self._contorni.clear()
         canvas = self._canvas
         canvas.delete("all")
-        archi = set(grafo.archi)
-        for arco in grafo.archi:
-            reciproco = Arco(arco.destinazione, arco.origine) in archi
-            canvas.create_line(*_tracciato_arco(arco, coordinate, reciproco, self._raggio),
-                               arrow=tk.LAST, width=2, fill=_TRATTO, tags=("arco",))
+        self._disegna_archi(coordinate)
         for indice, vertice in enumerate(grafo.vertici):
             self._disegna_vertice(indice, vertice, *coordinate[vertice.id])
         if not grafo.vertici:
             canvas.create_text(8, 8, text=tr("graph.empty"), anchor="nw", fill=_TESTO)
         _, _, destra, basso = canvas.bbox("all")
-        canvas.configure(scrollregion=(0, 0, destra + 8, basso + 8))
+        self._dimensioni = (destra + 8, basso + 8)
+        self._centra_area()
         canvas.xview_moveto(0)
         canvas.yview_moveto(0)
         self._aggiorna_equivalente()
@@ -187,12 +251,50 @@ class VistaGrafo(ttk.Frame):
         else:
             self._scrivi(self._dettaglio, tr("graph.empty"))
 
+    def _centra_area(self, _evento=None):
+        """Centra gli assi che entrano nel canvas senza spostare i dati dell'SVG."""
+        c = self._canvas
+        bordo = 2 * (int(c.cget("highlightthickness")) + int(c.cget("borderwidth")))
+        w, h = c.winfo_width() - bordo, c.winfo_height() - bordo
+        dx, dy = (round(x*self._scala) for x in self._dimensioni)
+        sx, alto, dx_reale, fondo = c.bbox("all")
+        x = round((sx + dx_reale - w)/2) if w >= dx else 0
+        y = round((alto + fondo - h)/2) if h >= dy else 0
+        c.configure(scrollregion=(x, y, x + max(w, dx), y + max(h, dy)))
+        if w >= dx:
+            c.xview_moveto(0)
+        if h >= dy:
+            c.yview_moveto(0)
+
+    def zoom(self, scala):
+        scala = min(3, max(.05, scala))
+        rapporto = scala / self._scala
+        self._scala = scala
+        c = self._canvas
+        c.scale("all", 0, 0, rapporto, rapporto)
+        dimensione = self._font.cget("size")
+        if not hasattr(self, "_font_zoom"):
+            self._font_zoom = self._font.copy()
+        self._font_zoom.configure(size=round(dimensione * scala) or -1)
+        c.itemconfigure("etichetta", font=self._font_zoom)
+        c.itemconfigure("blocco", font=self._font_zoom)
+        c.itemconfigure("parte", state="hidden" if scala < .6 else "normal")
+        self._centra_area()
+        self._mostra_selezione(self._contorni[self._indice])
+
+    def _disegna_archi(self, coordinate):
+        archi = set(self._grafo.archi)
+        for arco in self._grafo.archi:
+            reciproco = Arco(arco.destinazione, arco.origine) in archi
+            self._canvas.create_line(*_tracciato_arco(arco, coordinate, reciproco, self._raggio),
+                                     arrow=tk.LAST, width=2, fill=_TRATTO, tags=("arco",))
+
     def esporta_svg(self, titolo):
         """Serializza il diagramma completo, anche oltre l'area visibile."""
         from xml.etree import ElementTree as xml
 
         canvas = self._canvas
-        _, _, larghezza, altezza = canvas.cget("scrollregion").split()
+        larghezza, altezza = map(str, self._dimensioni)
         radice = xml.Element("svg", xmlns="http://www.w3.org/2000/svg",
                              width=larghezza, height=altezza,
                              viewBox=f"0 0 {larghezza} {altezza}", role="img",
@@ -241,11 +343,11 @@ class VistaGrafo(ttk.Frame):
             while etichetta and self._font.measure(etichetta + "…") > 2 * r - 8:
                 etichetta = etichetta[:-1]
             etichetta += "…"
-        canvas.create_text(x, y, text=etichetta, fill=_TESTO, font=self._font, tags=(tag,))
+        canvas.create_text(x, y, text=etichetta, fill=_TESTO, font=self._font, tags=(tag, "etichetta"))
         if vertice.id in self._parti:
             numero, _ = self._parti[vertice.id]
             canvas.create_text(x + r - 3, y + r - 4, text=str(numero), font="TkSmallCaptionFont",
-                               fill=_TESTO, anchor="nw", tags=(tag,))
+                               fill=_TESTO, anchor="nw", tags=(tag, "parte"))
         self._contorni.append(contorno)
 
     def _clic(self, event):
@@ -286,12 +388,12 @@ class VistaGrafo(ttk.Frame):
     def _mostra_selezione(self, contorno):
         canvas = self._canvas
         x1, y1, x2, y2 = canvas.bbox(contorno)
-        _, _, destra, basso = map(int, canvas.cget("scrollregion").split())
+        destra, basso = (round(x*self._scala) for x in self._dimensioni)
         for inizio, fine, estensione, visibile, offset, muovi in (
             (x1, x2, destra, canvas.winfo_width(), canvas.canvasx(0), canvas.xview_moveto),
             (y1, y2, basso, canvas.winfo_height(), canvas.canvasy(0), canvas.yview_moveto),
         ):
-            if visibile > 1 and not (offset <= inizio and fine <= offset + visibile):
+            if 1 < visibile < estensione and not (offset <= inizio and fine <= offset + visibile):
                 centro = (inizio + fine - visibile) / 2
                 muovi(max(0, centro) / estensione)
 

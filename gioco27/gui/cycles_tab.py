@@ -18,6 +18,8 @@ from ..services.riconoscimento import analizza_fibre
 from .errori import per_file
 from .i18n import tr
 from .vista_fibre import VistaFibre, didascalia_fibre
+from .vista_gruppo import SchedaGruppo
+from .vista_grafo import finestra_grafo
 from .vista_posizioni import VistaPosizioni, prepara_posizioni
 
 # Palette colori per i cicli (fino a 27 colori distinti)
@@ -100,7 +102,7 @@ class CyclesFrame(ttk.Frame):
                   font=("Courier New", 10),
                   foreground="#555").grid(row=0, column=5, sticky="w", padx=4)
 
-        # ── Notebook interno: Cicli | Orbite | Posizioni | Fibre ───────────────
+        # ── Notebook interno: Cicli | Orbite | Posizioni | Fibre | Gruppo H ───
         nb = ttk.Notebook(self)
         nb.grid(row=2, column=0, sticky="nsew", padx=10, pady=(0, 8))
 
@@ -118,6 +120,8 @@ class CyclesFrame(ttk.Frame):
             nb, "positions", tr("positions.scope"), "T.svg", VistaPosizioni)
         self._vista_fibre, self._btn_fibre_svg = self._build_graph_tab(
             nb, "fibres", didascalia_fibre(), "fibre.svg", classe_vista=VistaFibre)
+        self._gruppo = SchedaGruppo(nb, self._on_mostra_nella_tavola)
+        nb.add(self._gruppo, text=f"  {tr('h.tab')}  ")
 
     def _build_graph_tab(self, nb, chiave, didascalia, nome_file, classe_vista):
         scheda = ttk.Frame(nb)
@@ -129,6 +133,23 @@ class CyclesFrame(ttk.Frame):
             comandi, text=tr("positions.export"), state="disabled",
             command=lambda: self._esporta_grafo(vista, tr(f"{chiave}.svg_title"), nome_file))
         pulsante.pack(side="right", padx=(8, 0))
+
+        def espandi():
+            def costruisci(parent):
+                copia = classe_vista(parent)
+                copia.pack(fill="both", expand=True)
+                if isinstance(vista, VistaFibre):
+                    copia.mostra_analisi(vista._analisi)
+                else:
+                    copia.mostra(vista._grafo, vista._coordinate)
+                copia._seleziona(vista._indice)
+                return copia
+
+            return finestra_grafo(vista, tr(f"{chiave}.tab"), costruisci,
+                                  lambda copia: vista._seleziona(copia._indice))
+
+        vista.espandi = ttk.Button(comandi, text=tr("graph.expand"), command=espandi, state="disabled")
+        vista.espandi.pack(side="right")
         ttk.Label(comandi, text=didascalia, wraplength=540).pack(side="left")
         vista.pack(fill="both", expand=True)
         return vista, pulsante
@@ -164,7 +185,7 @@ class CyclesFrame(ttk.Frame):
         cf.rowconfigure(0, weight=1)
 
         self._cycles_txt = tk.Text(
-            cf, font=("Courier New", 10), state="disabled",
+            cf, font=("Courier New", 10), state="disabled", height=12,
             wrap="none", background="#FAFBFC", relief="flat")
         vsb = ttk.Scrollbar(cf, orient="vertical",   command=self._cycles_txt.yview)
         hsb = ttk.Scrollbar(cf, orient="horizontal", command=self._cycles_txt.xview)
@@ -214,7 +235,7 @@ class CyclesFrame(ttk.Frame):
         of.rowconfigure(0, weight=1)
 
         self._orbits_txt = tk.Text(
-            of, font=("Courier New", 10), state="disabled",
+            of, font=("Courier New", 10), state="disabled", height=12,
             wrap="none", background="#FAFBFC", relief="flat")
         vsb2 = ttk.Scrollbar(of, orient="vertical",   command=self._orbits_txt.yview)
         hsb2 = ttk.Scrollbar(of, orient="horizontal", command=self._orbits_txt.xview)
@@ -238,6 +259,8 @@ class CyclesFrame(ttk.Frame):
         self._vista_fibre.mostra_analisi(analizza_fibre(self._perm))
         self._btn_svg.state(["!disabled"])
         self._btn_fibre_svg.state(["!disabled"])
+        self._vista_posizioni.espandi.state(["!disabled"])
+        self._vista_fibre.espandi.state(["!disabled"])
 
     def reset(self):
         """Riporta il tab allo stato iniziale (nessuna T caricata)."""
@@ -256,6 +279,8 @@ class CyclesFrame(ttk.Frame):
         self._vista_fibre.mostra_analisi(None)
         self._btn_svg.state(["disabled"])
         self._btn_fibre_svg.state(["disabled"])
+        self._vista_posizioni.espandi.state(["disabled"])
+        self._vista_fibre.espandi.state(["disabled"])
 
     # ─── I2d: verso la Tavola ─────────────────────────────────────────────────
 
@@ -269,6 +294,7 @@ class CyclesFrame(ttk.Frame):
             except ValueError:
                 numero = None
         self._numero_tavola = numero
+        self._gruppo.imposta_t(numero)
         if numero is None:
             self._btn_tavola.state(["disabled"])
             self._motivo_tavola.configure(

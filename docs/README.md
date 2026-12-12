@@ -7,11 +7,12 @@ Questa cartella raccoglie la documentazione **di progetto e di sviluppo**.
 ## Riprendere lo sviluppo
 
 Il [bilancio dopo la 4.1.0](audits/BILANCIO_4.1.0.md) descrive i problemi iniziali.
-Le [note interne della 4.1.1](release/NOTE_VERSIONE_4.1.1.md) registrano gli interventi.
+Le [note della 4.1.1](release/NOTE_VERSIONE_4.1.1.md) registrano il consolidamento.
+La [4.1.2 interna](release/NOTE_VERSIONE_4.1.2.md) aggiunge il Cayley di H e le finestre espanse.
 
 1. Le [note della 4.1.0](release/NOTE_VERSIONE_4.1.0.md) descrivono le nuove viste strutturali.
 2. La [roadmap 4.x](release/ROADMAP_4.x.md) raccoglie gli sviluppi pianificati.
-   La Vista Gruppo è una tappa successiva della serie 4.1.x.
+   La prossima estensione della Vista Gruppo riguarda le classi laterali di H in Γ.
 3. L'[audit della roadmap](audits/AUDIT_ROADMAP_4x.md) censisce le capacità
    disponibili al 5 ottobre 2026 e propone un diverso raggruppamento di alcune attività.
    Per le decisioni recepite vale la roadmap corrente. Prima di aprire una voce, confrontare
