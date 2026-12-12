@@ -140,6 +140,13 @@ def digits3(n):
     """n → (n2, n1, n0) in base 3."""
     return (n // 9, (n // 3) % 3, n % 3)
 
+
+def indirizzo_ternario(n: int) -> str:
+    """Tre cifre della posizione, inclusi gli zeri iniziali (1 → 001)."""
+    n = valida_indice(n, 27, nome="posizione")
+    return "".join(map(str, digits3(n)))
+
+
 def parola(n) -> str:
     """Parola-indirizzo della posizione n (0..26) nell'alfabeto S, C, D.
 

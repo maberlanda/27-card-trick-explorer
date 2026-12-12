@@ -1081,7 +1081,7 @@ _ITALIAN = {
     "guide.s19.errors.body": "Ogni volta che fai clic sulla colonna sbagliata o scegli l'impilamento errato, il contatore in alto aumenta. Un conteggio pari a zero indica un'esecuzione senza errori.\n",
     "guide.s20.intro": "Analizza l'ultima trasformazione T pubblicata da Anteprima o Explorer. Il riepilogo mostra:\n\n",
     "guide.s20.summary": "  •  Ordine di T: minimo comune multiplo delle lunghezze dei cicli.\n  •  N° cicli: quanti cicli disgiunti compongono T (punti fissi inclusi).\n  •  Tipo: il tipo ciclico, cioè quanti cicli per ciascuna lunghezza.\n\n",
-    "guide.s20.subtabs_intro": "Sotto il riepilogo ci sono cinque schede:\n\n",
+    "guide.s20.subtabs_intro": "Sotto il riepilogo ci sono sei schede:\n\n",
     "guide.s20.subtabs": "  •  Cicli disgiunti  —  l'elenco dei cicli (a₁ a₂ … aₖ), colorati per lunghezza, con i punti fissi segnalati.\n  •  Orbite carte     —  scelta una carta, la sequenza completa delle posizioni che occupa applicando T ripetutamente, fino al ritorno all'origine.\n  •  Posizioni — diagramma delle orbite di T. Seleziona una posizione con il mouse o con le frecce per seguirne il percorso. L’equivalente testuale elenca le posizioni in una tabella. Seleziona una riga per vedere il dettaglio. Puoi esportare il diagramma in SVG.\n\n",
     "guide.s20.fibres": "  •  Fibre — nove gruppi di posizioni con una cifra ternaria fissata, tre per livello. Seleziona una fibra per vedere elementi, somma e immagine. Le frecce indicano gli arrivi esatti, anche a un altro livello con MSC. Σ somma le immagini e Λ somma le preimmagini della fibra selezionata. Il dettaglio mostra i candidati ottenuti con (somma − Cᵢ)/3^(2+i) e il fattore locale quando esiste. Vedi il ⟦rif:ricostruzione_fibre⟧ del libro e il criterio delle somme nella sezione Riconoscimento. L’equivalente testuale è una tabella: scorri le colonne con la barra orizzontale o con Maiusc e le frecce sinistra e destra. Puoi anche esportare il diagramma in SVG.\n\n",
     "guide.s20.note": "Il tab Cicli si aggiorna ogni volta che si calcola una nuova T, sia nell'Explorer sia nel tab Anteprima.\n",
@@ -3246,7 +3246,7 @@ _ENGLISH = {
     "guide.s19.errors.body": "Each time you click the wrong column or choose the wrong stacking, the counter at the top increases. Zero errors means a perfect performance.\n",
     "guide.s20.intro": "Analyzes the latest transformation T published by Preview or Explorer. The summary shows:\n\n",
     "guide.s20.summary": "  •  Order of T: least common multiple of the cycle lengths.\n  •  No. of cycles: how many disjoint cycles make up T (fixed points included).\n  •  Type: the cycle type, that is, how many cycles of each length.\n\n",
-    "guide.s20.subtabs_intro": "There are five tabs below the summary:\n\n",
+    "guide.s20.subtabs_intro": "There are six tabs below the summary:\n\n",
     "guide.s20.subtabs": "  •  Disjoint cycles  —  the list of cycles (a₁ a₂ … aₖ), colored by length, with fixed points marked.\n  •  Card orbits      —  for a chosen card, the complete sequence of positions it occupies as T is applied repeatedly, until it returns to its origin.\n  •  Positions — diagram of the orbits of T. Select a position with the mouse or arrow keys to follow its orbit. The text equivalent lists positions in a table. Select a row to see its details. You can export the diagram as SVG.\n\n",
     "guide.s20.fibres": "  •  Fibres — nine groups of positions with a fixed ternary digit, three per level. Select a fibre to see its members, sum and image. Arrows show exact targets, including changes of level under MSC. Σ adds the images and Λ adds the preimages of the selected fibre. The details show the candidates from (sum − Cᵢ)/3^(2+i) and the local factor when available. See book ⟦rif:ricostruzione_fibre⟧ and the sum criterion in the Recognition section. The text equivalent is a table: scroll across columns with the horizontal scrollbar or Shift and the left and right arrows. You can also export the diagram as SVG.\n\n",
     "guide.s20.note": "The Cycles tab updates every time a new T is calculated, both in Explorer and in the Preview tab.\n",
@@ -5106,7 +5106,7 @@ _ENGLISH.update({
 _ITALIAN.update({
     "fibres.tab": "Fibre",
     "fibres.table_headers": "Fibra|Arrivo|Σ di T|Λ di T⁻¹|Candidato T|Candidato T⁻¹|Fattore locale|Livello|Cifra fissata|Livelli liberi|Elementi|Somma|Immagine T(F)|Cᵢ",
-    "fibres.scope": "Gli archi mostrano dove T manda una fibra intera. Ricostruzione mediante le fibre digitali ({theorem} del libro).",
+    "fibres.scope": "F significa fibra. F(i,t) raggruppa le 9 posizioni con cifra i uguale a t. In F(0,1) tutte terminano in 1 in base tre. Vedi {theorem}.",
     "fibres.svg_title": "Trasporto delle fibre digitali sotto T",
     "fibres.level": "Livello {level}",
     "fibres.split": "immagine distribuita fra più fibre",
@@ -5117,7 +5117,7 @@ _ITALIAN.update({
 _ENGLISH.update({
     "fibres.tab": "Fibres",
     "fibres.table_headers": "Fibre|Target|Σ for T|Λ for T⁻¹|T candidate|T⁻¹ candidate|Local factor|Level|Fixed digit|Free levels|Members|Sum|Image T(F)|Cᵢ",
-    "fibres.scope": "Arrows show where T sends an entire fibre. Reconstruction from digital fibres (book {theorem}).",
+    "fibres.scope": "F stands for fibre. F(i,t) groups the 9 positions with digit i equal to t. In F(0,1) all end in 1 in base three. See {theorem}.",
     "fibres.svg_title": "Transport of digital fibres under T",
     "fibres.level": "Level {level}",
     "fibres.split": "image spread across several fibres",
@@ -5130,7 +5130,7 @@ _ITALIAN.update({
     "graph.expand": "Espandi",
     "graph.fullscreen": "Schermo intero (F11)",
     "graph.fit": "Adatta",
-    "graph.instructions": "Espandi apre Posizioni, Fibre o Gruppo H in una finestra ridimensionabile. Usa + e − o Ctrl e la rotellina per lo zoom, Adatta per vedere tutto e F11 per passare a schermo intero. Puoi nascondere il dettaglio. Esc torna alla scheda con la selezione corrente.",
+    "graph.instructions": "Espandi apre Posizioni, Fibre, Gruppo H o Classi di Γ in una finestra ridimensionabile. Usa + e − o Ctrl e la rotellina per lo zoom, Adatta per vedere tutto e F11 per passare a schermo intero. Puoi nascondere il dettaglio. Esc torna alla scheda con la selezione corrente.",
     "h.generators": "Generatori",
     "h.choices": "SDC, CSD, DCS|SDC, CSD|SDC, DCS|CSD, DCS",
     "h.search": "Cerca #",
@@ -5153,7 +5153,7 @@ _ENGLISH.update({
     "graph.expand": "Expand",
     "graph.fullscreen": "Full screen (F11)",
     "graph.fit": "Fit",
-    "graph.instructions": "Expand opens Positions, Fibres or Group H in a resizable window. Use + and − or Ctrl and the mouse wheel to zoom, Fit to see the entire graph and F11 to toggle full screen. You can hide the details. Esc returns to the tab with your selection.",
+    "graph.instructions": "Expand opens Positions, Fibres, Group H or Γ cosets in a resizable window. Use + and − or Ctrl and the mouse wheel to zoom, Fit to see the entire graph and F11 to toggle full screen. You can hide the details. Esc returns to the tab with your selection.",
     "h.generators": "Generators",
     "h.choices": "SDC, CSD, DCS|SDC, CSD|SDC, DCS|CSD, DCS",
     "h.search": "Find #",
@@ -5171,7 +5171,250 @@ _ENGLISH.update({
     "guide.s20.group": "  •  Group H — each vertex is a transformation from Table 216. You can start without T. Go to T selects the current transformation if it belongs to H. Open in Table shows the selected row. The summary above the tabs still describes the current T.\n\nFind #5 and press Enter. With all transpositions it takes one step from #0, the identity. Choose SDC, CSD and see how it now takes three steps. Generators act by left composition on one level at a time (M0, M1 or M2). Each transposition is its own inverse, so edges can be followed in both directions.\n\nThe six blocks correspond to M2. Within each block, M0 varies by column and M1 by row. Select By distance to group vertices by distance from #0. All edges adds the background connections. The thick line shows a shortest path and dashed lines show the other neighbors. Use the arrow keys or select a table row. In the diagram, number keys activate generator buttons from left to right. Home returns to #0.\n\nExport SVG keeps the entire graph and the selected path. Export CSV saves all 216 rows with paths and neighbors. Each g_N column gives the destination under the generator in Table row #N. Keep the .manifest.json file with the CSV.\n\n",
 })
 
+_ITALIAN.update({
+    "gamma.tab": "Classi di Γ",
+    "gamma.full": "completa",
+    "gamma.partial": "intermedia",
+    "gamma.open": "Apri h in Gruppo H",
+    "gamma.legend": "Γ = 3 × 216 · Ogni casella indica h in Tavola. Invio nel diagramma applica T ∘ MSC. Il bordo spesso indica la selezione.",
+    "gamma.columns": "Indice Γ|Classe|Tavola h|r|Forma normale|Tipo|Ordine|T ∘ MSC (indice Γ)|M0 · M1 · M2|T",
+    "gamma.detail": "h = #{factor}   ·   M0, M1, M2 = {factors}   ·   ordine di T = {order}\nT ∘ MSC → Γ[{target}]\nT = ({perm})",
+    "gamma.help": "Le tre classi laterali di H in Γ contengono 216 trasformazioni ciascuna. Scegli la classe e cerca il fattore h per numero di Tavola. T ∘ MSC evidenzia lo stesso h nella classe successiva. Vai a T è disponibile se la trasformazione corrente appartiene a Γ.",
+    "guide.s20.gamma": "  •  Classi di Γ — le 648 trasformazioni hanno forma unica T = h ∘ MSCʳ. I tre pannelli mostrano H (r = 0, completa), H ∘ MSC (r = 1) e H ∘ MSC² (r = 2), entrambe intermedie. Ogni casella riporta il numero di h nella Tavola 216. L’indice Γ è 216r + numero di h.\n\nProva #5 in H. Premi Invio nel diagramma oppure T ∘ MSC per passare da Γ[5] a Γ[221], poi a Γ[437] e di nuovo a Γ[5]. La composizione a destra mantiene h e cambia solo r. Non simula l’aggiunta di uno stadio. Apri h in Gruppo H mostra il fattore nel grafo di Cayley.\n\nUsa le frecce nel diagramma oppure seleziona una delle 648 righe della tabella. Espandi e F11 ingrandiscono la vista. L’SVG conserva i tre pannelli e la selezione. Il CSV comprende tutte le trasformazioni e l’indice di arrivo sotto T ∘ MSC. Conserva anche il manifesto.\n\n",
+})
+
+_ENGLISH.update({
+    "gamma.tab": "Γ cosets",
+    "gamma.full": "complete",
+    "gamma.partial": "intermediate",
+    "gamma.open": "Open h in Group H",
+    "gamma.legend": "Γ = 3 × 216 · Each cell shows h in the Table. Enter in the diagram applies T ∘ MSC. A thick border marks the selection.",
+    "gamma.columns": "Γ index|Coset|Table h|r|Normal form|Type|Order|T ∘ MSC (Γ index)|M0 · M1 · M2|T",
+    "gamma.detail": "h = #{factor}   ·   M0, M1, M2 = {factors}   ·   order of T = {order}\nT ∘ MSC → Γ[{target}]\nT = ({perm})",
+    "gamma.help": "The three cosets of H in Γ each contain 216 transformations. Choose a coset and find the factor h by Table number. T ∘ MSC highlights the same h in the next coset. Go to T is available when the current transformation belongs to Γ.",
+    "guide.s20.gamma": "  •  Γ cosets — each of the 648 transformations has a unique form T = h ∘ MSCʳ. The panels show H (r = 0, complete), H ∘ MSC (r = 1) and H ∘ MSC² (r = 2), both intermediate. Each cell gives the Table 216 number of h. The Γ index is 216r + the number of h.\n\nTry #5 in H. Press Enter in the diagram or T ∘ MSC to move from Γ[5] to Γ[221], then Γ[437] and back to Γ[5]. Right composition preserves h and only changes r. It does not simulate adding a stage. Open h in Group H shows the factor in the Cayley graph.\n\nUse the arrow keys in the diagram or select one of the 648 table rows. Expand and F11 enlarge the view. SVG preserves all three panels and the selection. CSV includes every transformation and its target index under T ∘ MSC. Keep the manifest too.\n\n",
+})
+
+_ITALIAN.update({
+    "read.tab": "Come si legge",
+    "read.board": "Tabellone delle fibre",
+    "read.before": "Prima · 9 posizioni di partenza",
+    "read.after": "Dopo · le loro 9 immagini",
+    "read.pair": "Segui la carta da {x} a {y}. Fra parentesi leggi le cifre ternarie n₂ n₁ n₀.",
+    "read.recognition": "Dopo l’analisi apri Criterio delle somme → Tabellone delle fibre. Il tabellone segue il verso scelto. Prova n₂ = 1 e cerca la cifra comune alle nove posizioni di arrivo.",
+    "read.intro": "Sosta su un vertice o un collegamento per leggerne il significato. Il clic e le frecce cambiano la selezione. Come si legge (F1 nel diagramma) spiega i simboli e propone una prova sulla selezione.",
+    "read.arrow": "Questa freccia indica un’applicazione di T. Parti da {src} e arrivi a {dst}.",
+    "read.fixed": "T({src}) = {src}. Il cappio indica un punto fisso. La carta resta qui a ogni ripetizione.",
+    "read.move": "Da {src} la carta va a {dst}. Torna a {src} dopo {steps} applicazioni di T.",
+    "read.positions": "Che cosa si muove?\nOgni cerchio è una posizione del mazzo, numerata da 0 a 26. T è la regola che sposta le carte. T(i) è la nuova posizione della carta che parte da i. La freccia indica il verso del movimento. Il piccolo numero accanto al cerchio identifica il ciclo.\n\nProva a seguire una carta\nScegli una posizione e segui le frecce fino a tornare al punto di partenza. La sequenza visitata è l’orbita. Conta i passi e confrontali con la lunghezza del ciclo. Per ritrovare tutto il mazzo, tutti i cicli devono chiudersi insieme. Il primo istante in cui succede è l’ordine di T.\n\nEsempio con due cicli\n(0 1 2) manda 0 in 1, 1 in 2 e 2 in 0. (3 4) scambia due carte. Se le altre sono ferme (punti fissi), il primo ritorno comune avviene dopo 6 passi, il minimo comune multiplo di 3 e 2. Il tipo di ciclo elenca le lunghezze. La parità dipende dal numero di scambi. Il primo ciclo richiede due scambi e il secondo uno, quindi la permutazione è dispari.",
+    "read.identity": "#0 è l’identità. Lascia ferme tutte le carte. Puoi raggiungere {degree} vicini con un solo passo.",
+    "read.vertex": "Per arrivare a #{n} da #0 servono almeno {steps} passi. L’ultimo applica {generator} a #{src}.",
+    "read.edge": "{generator} collega #{a} e #{b}. La stessa trasposizione permette di tornare indietro.",
+    "read.group": "Che cosa rappresenta un cerchio?\nUn’intera trasformazione delle 27 posizioni. Il numero rimanda alla Tavola 216. H raccoglie le trasformazioni in cui ogni cifra ternaria cambia indipendentemente dalle altre due.\n\nCome si fa un passo?\nUn generatore è una mossa consentita. Il grafo di Cayley collega due trasformazioni quando una sola mossa porta dall’una all’altra. M0, M1 e M2 agiscono sulle cifre di peso 1, 3 e 9. S, C e D indicano 0, 1 e 2. M0·SDC lascia 0 invariato e scambia 1 con 2 sulla cifra delle unità. Ogni pulsante mostra dove si arriva. I vicini sono a un passo. La linea spessa segue un cammino minimo da #0.\n\nProva #5\nCon tutti i generatori basta un passo. Togli DCS scegliendo SDC, CSD. Adesso ne servono tre. Il numero di passi dipende dalle mosse disponibili. L’ordine invece conta quante ripetizioni della stessa trasformazione ripristinano il mazzo.",
+    "read.coset": "Γ[{i}] = {form}. Le tre celle #{n} hanno lo stesso fattore h. Qui r = {r}. Invio porta a Γ[{dst}].",
+    "read.gamma": "Perché lo stesso numero compare tre volte?\nIl numero nella casella identifica h, una trasformazione della Tavola 216. Il pannello indica quante volte si applica MSC prima di h. MSC ruota le tre cifre ternarie. In h ∘ MSCʳ si legge da destra a sinistra. Con r = 0 si applica solo h.\n\nIl bordo spesso indica la scelta corrente. Gli altri due bordi mostrano dove ritrovare h nelle altre classi. Le tre classi, ciascuna con 216 elementi, formano Γ.\n\nProva a premere Invio tre volte. Quale numero rimane uguale? Il fattore h resta lo stesso. L’indice Γ cambia di 216 e riparte da zero dopo 647.",
+    "read.same": "Fibra {name} con n{i} = {t}. Tutte e nove le immagini hanno n{i} = {u}, quindi arrivano in {target}.",
+    "read.shift": "Fibra {name} con n{i} = {t}. Le nove immagini formano {target}. La cifra comune si sposta al livello {j}.",
+    "read.split": "Fibra {name} con n{i} = {t}. Le nove immagini non hanno una cifra comune. Da questa fibra non parte alcuna freccia.",
+    "read.separable": "T è separabile. A ogni livello, la cifra di arrivo dipende solo dalla cifra di partenza dello stesso livello.",
+    "read.conflict": "T non è separabile. {a} e {b} hanno n{i} = {t}. Le immagini {x} e {y} hanno invece n{i} = {u} e {v}.",
+    "read.ternary": "Perché tre cifre?\nUna posizione è un posto nel mazzo, da 0 a 26. In base tre usiamo solo 0, 1 e 2. Da destra verso sinistra contiamo unità (n₀), gruppi di tre (n₁) e gruppi di nove (n₂). Per esempio 16 si scrive 121 perché 1 × 9 + 2 × 3 + 1 = 16. Anche gli zeri iniziali contano per leggere le tre colonne. La posizione 1 si scrive 001.",
+    "read.definition": "F significa fibra. In F(i,t) il primo numero indica quale cifra guardare, contando da destra a partire da 0. Il secondo indica il valore da tenere fisso. F(0,1) raccoglie tutte le posizioni che finiscono in 1 in base tre. In ··1 ogni punto è una cifra libera. Ci sono 3 × 3 = 9 possibilità.",
+    "read.pattern": "{name} · {pattern}   Ogni punto vale 0, 1 o 2. La cifra evidenziata ha peso {weight}.",
+    "read.columns": "Prima\tBase 3\tDopo T\tBase 3",
+    "read.experiment": "Quali posizioni appartengono a F(0,1)?\n1, 4, 7, 10, 13, 16, 19, 22, 25. Aggiungere 3 lascia invariata la cifra delle unità. Sul Tabellone delle fibre scegli 1 sulla riga n₀. Poi prova n₁ (·1·) e n₂ (1··). Con n₂ = 1 ottieni tutte le posizioni da 9 a 17. Passa su una carta per seguirla da una griglia all’altra.\n\nQuando compare una freccia?\nT sposta le carte. Le nove posizioni di arrivo sono le immagini. Se condividono una cifra nella stessa colonna fra loro, formano una fibra e la freccia indica quale. Se nessuna colonna è costante, le immagini si disperdono.\n\nChe cosa significa separabilità digitale?\nLa cifra di arrivo in ciascuna colonna deve dipendere solo dalla cifra di partenza in quella colonna. Il valore può cambiare. Se tutte le nove fibre conservano il proprio livello, T è separabile. Basta una coppia che parte con la stessa cifra e arriva con cifre diverse a quel livello per escluderlo. Prova MSC. Trasporta ··1 in 1··, quindi conserva la fibra intera ma cambia livello.\n\nCome si leggono le somme?\nΣ somma le immagini, Λ le posizioni che T porta nella fibra. In F(0,1) la somma è 117. Le cifre libere contribuiscono per C₀ = 108 e le nove unità per 9. Se Σ = 126, la cifra candidata è (126 − 108) / 9 = 2. In generale sottrai Cᵢ e dividi per 3^(2+i). Una sola somma non prova la separabilità.",
+    "read.algebra": "Come si legge una formula?\nUna permutazione assegna a ogni partenza un arrivo diverso. T⁻¹ rifà il percorso all’indietro. In B ∘ A esegui prima A, poi B. T² significa applicare T due volte. L’identità lascia ogni carta al suo posto.\n\nMSC ruota le cifre portando l’ultima davanti. Segui 001 → 100 → 010 → 001. Un fattore locale ρᵢ è una regola per una sola cifra. In K = ρ₂ ⊗ ρ₁ ⊗ ρ₀ le tre regole lavorano in parallelo. Se solo ρ₀ scambia 1 e 2, 121 diventa 122. La forma canonica K ∘ MSCʳ separa la rotazione iniziale dalle tre regole locali.",
+    "read.sets": "Perché 216 e 648?\nUn gruppo contiene l’identità e permette di concatenare e invertire le sue mosse senza uscirne. S₂₇ contiene tutte le permutazioni delle 27 posizioni. In H le tre cifre cambiano indipendentemente. Ciascuna ha 3 × 2 × 1 = 6 riordinamenti, quindi H ne ha 6³ = 216. H è un sottogruppo di Γ. In Γ si può anche iniziare con zero, una o due rotazioni MSC. Ogni scelta dà una classe laterale di 216 trasformazioni, in tutto 648.\n\nDue mosse commutano se scambiarne l’ordine dà lo stesso risultato su tutte le carte. Prova due scambi su cifre diverse. Il centro raccoglie le mosse che commutano con tutte quelle del gruppo. Coniugare T con g significa rinominare le posizioni tramite g. I cicli cambiano etichette, conservando le lunghezze.",
+})
+
+_ENGLISH.update({
+    "read.tab": "How to read it",
+    "read.board": "Fibre board",
+    "read.before": "Before · 9 starting positions",
+    "read.after": "After · their 9 images",
+    "read.pair": "Follow the card from {x} to {y}. The parentheses show its ternary digits n₂ n₁ n₀.",
+    "read.recognition": "After analysis, open Sum criterion → Fibre board. The board follows the selected direction. Try n₂ = 1 and look for a common digit among the nine destinations.",
+    "read.intro": "Hover over a vertex or link to learn what it means. Click or use the arrow keys to select. How to read it (F1 in the diagram) explains the symbols and suggests an experiment with the selection.",
+    "read.arrow": "This arrow is one application of T. Start at {src} and arrive at {dst}.",
+    "read.fixed": "T({src}) = {src}. The loop marks a fixed point. The card stays here at every repetition.",
+    "read.move": "The card moves from {src} to {dst}. It returns to {src} after {steps} applications of T.",
+    "read.positions": "What moves?\nEach circle is a deck position from 0 to 26. T is the rule that moves the cards. T(i) is the new position of the card starting at i. The arrow shows the direction. The small number beside the circle identifies the cycle.\n\nTry following one card\nChoose a position and follow the arrows back to it. The sequence visited is the orbit. Count the steps and compare them with the cycle length. The entire deck returns when every cycle closes at once. The first time this happens is the order of T.\n\nExample with two cycles\n(0 1 2) sends 0 to 1, 1 to 2 and 2 to 0. (3 4) swaps two cards. If all other positions stay put (fixed points), the first common return occurs after 6 steps, the least common multiple of 3 and 2. The cycle type lists the lengths. Parity depends on the number of swaps. The first cycle takes two swaps and the second one, so the permutation is odd.",
+    "read.identity": "#0 is the identity. It leaves every card in place. You can reach {degree} neighbors in one step.",
+    "read.vertex": "Reaching #{n} from #0 takes at least {steps} steps. The last applies {generator} to #{src}.",
+    "read.edge": "{generator} links #{a} and #{b}. Apply the same transposition to return.",
+    "read.group": "What does a circle represent?\nA transformation of all 27 positions. Its number refers to Table 216. H consists of transformations where each ternary digit changes independently of the other two.\n\nHow do you take a step?\nA generator is an allowed move. The Cayley graph links two transformations when one move takes you from one to the other. M0, M1 and M2 act on digits of weight 1, 3 and 9. S, C and D stand for 0, 1 and 2. M0·SDC leaves 0 fixed and swaps 1 and 2 in the units digit. Each button shows the destination. Neighbors are one step away. The thick line follows a shortest path from #0.\n\nTry #5\nWith all generators it takes one step. Remove DCS by choosing SDC, CSD. Now it takes three. Distance depends on the available moves. Order counts how many repetitions of the same transformation restore the deck.",
+    "read.coset": "Γ[{i}] = {form}. The three #{n} cells share factor h. Here r = {r}. Enter moves to Γ[{dst}].",
+    "read.gamma": "Why does the same number appear three times?\nThe cell number identifies h, a transformation in Table 216. The panel tells how often MSC is applied before h. MSC rotates the three ternary digits. Read h ∘ MSCʳ from right to left. With r = 0 only h is applied.\n\nThe thick border marks the selection. The two other borders locate h in the other cosets. The three cosets of 216 elements each form Γ.\n\nPress Enter three times. Which number stays the same? The factor h stays fixed. The Γ index increases by 216 and wraps around after 647.",
+    "read.same": "Fibre {name} with n{i} = {t}. All nine images have n{i} = {u}, so they land in {target}.",
+    "read.shift": "Fibre {name} with n{i} = {t}. The nine images form {target}. The common digit moves to level {j}.",
+    "read.split": "Fibre {name} with n{i} = {t}. The nine images share no fixed digit, so there is no outgoing arrow.",
+    "read.separable": "T is separable. At every level the output digit depends only on the input digit at that same level.",
+    "read.conflict": "T is not separable. Both {a} and {b} have n{i} = {t}. Their images {x} and {y} have n{i} = {u} and {v} respectively.",
+    "read.ternary": "Why three digits?\nA position is a place in the deck, from 0 to 26. Base three uses only 0, 1 and 2. From right to left we count units (n₀), groups of three (n₁) and groups of nine (n₂). For example, 16 is written 121 because 1 × 9 + 2 × 3 + 1 = 16. Leading zeros keep the columns aligned. Position 1 is written 001.",
+    "read.definition": "F stands for fibre. In F(i,t) the first number tells you which digit to look at, counting from 0 on the right. The second gives its fixed value. F(0,1) contains all positions ending in 1 in base three. Each dot in ··1 is a free digit. There are 3 × 3 = 9 possibilities.",
+    "read.pattern": "{name} · {pattern}   Each dot can be 0, 1 or 2. The highlighted digit has weight {weight}.",
+    "read.columns": "Before\tBase 3\tAfter T\tBase 3",
+    "read.experiment": "Which positions belong to F(0,1)?\n1, 4, 7, 10, 13, 16, 19, 22, 25. Adding 3 leaves the units digit unchanged. On the Fibre board choose 1 on row n₀. Then try n₁ (·1·) and n₂ (1··). With n₂ = 1 you get every position from 9 to 17. Hover over a card to follow it between grids.\n\nWhen does an arrow appear?\nT moves the cards. The nine destinations are their images. If the images share a constant digit in any one column, they form a fibre and the arrow shows which one. If no column is constant, the images scatter.\n\nWhat does digital separability mean?\nEach output digit must depend only on the input digit in the same column. Its value may change. If all nine fibres keep their levels, T is separable. One pair starting with the same digit and ending with different digits at that level rules this out. Try MSC. It sends ··1 to 1··, keeping the fibre whole but changing its level.\n\nHow do I read the sums?\nΣ sums the images. Λ sums the positions that T sends into the fibre. In F(0,1) the sum is 117. The free digits contribute C₀ = 108 and the nine units contribute 9. If Σ = 126, the candidate digit is (126 − 108) / 9 = 2. In general subtract Cᵢ and divide by 3^(2+i). One sum alone cannot establish separability.",
+    "read.algebra": "How do I read a formula?\nA permutation gives each starting position a different destination. T⁻¹ retraces the route. In B ∘ A apply A first, then B. T² means applying T twice. The identity leaves every card in place.\n\nMSC rotates the digits by moving the last one to the front. Follow 001 → 100 → 010 → 001. A local factor ρᵢ is a rule for just one digit. In K = ρ₂ ⊗ ρ₁ ⊗ ρ₀ the three rules act in parallel. If only ρ₀ swaps 1 and 2, 121 becomes 122. The canonical form K ∘ MSCʳ separates the initial rotation from the three local rules.",
+    "read.sets": "Why 216 and 648?\nA group includes the identity and lets you combine and undo its moves without leaving the group. S₂₇ contains every permutation of 27 positions. In H the three digits change independently. Each has 3 × 2 × 1 = 6 reorderings, so H has 6³ = 216. H is a subgroup of Γ. In Γ you may also start with zero, one or two MSC rotations. Each choice gives a coset of 216 transformations, making 648 in all.\n\nTwo moves commute if reversing their order gives the same result for every card. Try swaps on different digits. The center contains the moves that commute with every move in the group. Conjugating T by g means relabelling positions using g. Cycles change labels but keep their lengths.",
+})
+
+_ITALIAN.update({
+    "first.start": "Prima prova · Pensa a una carta",
+    "first.title": "Posso trovare la tua carta con tre domande?",
+    "first.intro": "Le 27 carte hanno un numero da 0 a 26 che non cambia quando le sposti. Scegline una a mente e ricordala. Non indicarmi il numero.",
+    "first.ask": "In quale colonna vedi la tua carta? Premi il pulsante sopra quella colonna. Prima di rispondere, prova a prevedere quante carte resteranno possibili.",
+    "first.columns": "Sinistra|Centro|Destra",
+    "first.remaining": "Carte ancora possibili    {counts}",
+    "first.round": "Domanda {n} di 3",
+    "first.first": "Hai scelto la colonna «{column}». Le nove carte in blu hanno tutte lo stesso resto, {digit}, quando dividi il loro numero per 3. Per esempio, {example} = 3 × {q} + {digit}.",
+    "first.fiber": "In base tre, quel resto è l’ultima cifra. Scriviamo F(0,{digit}) per questo gruppo di nove posizioni iniziali. Si chiama fibra. Lo 0 indica la cifra più a destra e {digit} è il valore che hanno in comune.",
+    "first.collect": "Metto la colonna indicata fra le altre due, poi distribuisco da sinistra a destra, una riga alla volta. Cerca di nuovo la stessa carta.",
+    "first.next": "Raccogli e distribuisci",
+    "first.again": "I numeri sulle carte sono gli stessi, ma le carte hanno cambiato posto. Solo quelle in blu sono compatibili con tutte le tue risposte. Se la tua è grigia, torna indietro e correggi la scelta.",
+    "first.second": "Le nove carte possibili si erano divise in tre gruppi da tre. La tua risposta ne lascia solo tre. La prossima distribuzione ne metterà una in ogni colonna. Che cosa scoprirò con l’ultima domanda?",
+    "first.third": "Resta una sola carta. Prima di raccogliere, guarda la sua riga. Ci sono quattro carte sopra e quattro sotto. Se metto questa colonna fra le altre due, quante carte la precederanno nel mazzo?",
+    "first.finish": "Verifica la previsione",
+    "first.answer": "La tua carta è la numero {card}",
+    "first.why": "Leggi il mazzo finale da sinistra a destra, riga per riga. La prima colonna raccolta contiene 9 carte. Altre 4 precedono la tua nella sua colonna. Quindi 9 + 4 = 13 carte la precedono e 13 la seguono. È la quattordicesima, al centro del mazzo. Qui si conta da 0, quindi la sua posizione è 13.",
+    "first.math": "Perché bastano tre domande? Ogni volta dividi le possibilità per tre. Le risposte individuano le cifre della posizione iniziale da destra a sinistra. Per la tua carta, {card} = {a} × 9 + {b} × 3 + {c}. In base tre si scrive {a}{b}{c}.",
+    "first.retry": "Prova con un’altra carta. Che cosa cambia e che cosa resta uguale?",
+    "first.back": "Indietro",
+    "first.reset": "Ricomincia",
+    "first.guide": "Da «Inizia qui» apri «Prima prova · Pensa a una carta». Scegli mentalmente un numero e indica la sua colonna a ogni distribuzione. Il numero identifica la carta, la posizione indica dove si trova. Prevedi quante possibilità resteranno prima di ogni risposta. Le carte in blu passano da 27 a 9, poi a 3 e infine a 1. Ogni risposta rivela una cifra della posizione iniziale in base tre. La raccolta mette ogni volta la colonna scelta in mezzo. Alla fine la carta occupa la posizione 13, con 13 carte prima e 13 dopo. Ripeti con una carta diversa e confronta le due posizioni finali. La scheda Guida è sempre l’ultima a destra, a ogni livello.",
+})
+
+_ENGLISH.update({
+    "first.start": "First experiment · Think of a card",
+    "first.title": "Can I find your card in three questions?",
+    "first.intro": "Each of the 27 cards has a number from 0 to 26 that stays with it when it moves. Choose one in your head and remember it. Keep its number secret.",
+    "first.ask": "Which column contains your card? Press the button above it. Before answering, predict how many cards will still be possible.",
+    "first.columns": "Left|Middle|Right",
+    "first.remaining": "Cards still possible    {counts}",
+    "first.round": "Question {n} of 3",
+    "first.first": "You chose the {column} column. The nine blue cards all leave the same remainder, {digit}, when you divide their number by 3. For example, {example} = 3 × {q} + {digit}.",
+    "first.fiber": "In base three that remainder is the last digit. We write F(0,{digit}) for this group of nine starting positions. It is called a fibre. The 0 means the rightmost digit and {digit} is the value they share.",
+    "first.collect": "I put your column between the other two, then deal from left to right, one row at a time. Look for the same card again.",
+    "first.next": "Collect and deal",
+    "first.again": "The cards keep their numbers but have moved. Only the blue cards match all your answers. If yours is grey, go back and correct your choice.",
+    "first.second": "The nine possible cards split into three groups of three. Your answer leaves just three. The next deal will put one in each column. What will I learn from the last question?",
+    "first.third": "One card remains. Look at its row before collecting. Four cards are above it and four below it. If I put this column between the other two, how many cards will come before yours in the deck?",
+    "first.finish": "Check your prediction",
+    "first.answer": "Your card is number {card}",
+    "first.why": "Read the final deck from left to right, row by row. The first pile contains 9 cards. Another 4 come before yours in its pile. So 9 + 4 = 13 cards come before yours and 13 follow it. It is the fourteenth card, right in the middle. Counting from 0, its position is 13.",
+    "first.math": "Why are three questions enough? Each time you divide the possibilities by three. Your answers identify the digits of the starting position from right to left. For your card, {card} = {a} × 9 + {b} × 3 + {c}. In base three this is {a}{b}{c}.",
+    "first.retry": "Try another card. What changes and what stays the same?",
+    "first.back": "Back",
+    "first.reset": "Start over",
+    "first.guide": "From “Start here” open “First experiment · Think of a card”. Pick a number in your head and identify its column after each deal. The number identifies the card, the position tells you where it is. Predict how many possibilities will remain before each answer. The blue cards go from 27 to 9, then 3 and finally 1. Each answer reveals one digit of the starting position in base three. Each collection puts the chosen column in the middle. The card ends up at position 13, with 13 cards before it and 13 after it. Repeat with a different card and compare the two final positions. The Guide tab is always the last tab on the right at every level.",
+})
+
+_ITALIAN.update({
+    "try.open": "Prova tu",
+    "try.count.hint": "Raggruppa le procedure in base a dove arriva ogni carta. Quanti gruppi hai formato?",
+    "try.compose.hint": "Sposta prima l’ultimo 1 davanti agli zeri. Quale cifra deve ancora cambiare?",
+    "try.matrix.hint": "La colonna è la partenza. Da dove parte il viaggio di ritorno?",
+    "try.cut.hint": "Dopo 2 in base tre si scrive 10. Confronta la cifra centrale di entrambe le immagini.",
+    "try.local.hint": "Comincia dalla Q a destra. Lo scambio di 1 e 2 sposta lo 0?",
+    "try.classes.hint": "Disegna un triangolo con 4, 7 e 9 ai vertici. Conta le frecce lungo il giro completo.",
+    "try.hist.hint": "Immagina tre scatole con quattro oggetti ciascuna. Quanti oggetti contengono insieme?",
+
+    "try.formula": "Calcola F(i,t)",
+    "try.how": "Premi Prova tu, scegli una risposta e controlla il ragionamento con Mostra la soluzione.",
+    "try.check": "Mostra la soluzione",
+    "try.yes": "Esatto.",
+    "try.no": "Riprova.",
+    "try.next": "Altra prova",
+    "try.rule": "Come si ottengono le nove posizioni?\nIn Cicli → Fibre → Calcola F(i,t) scegli i e t, poi premi una delle nove caselle per vedere il calcolo. Puoi provare anche prima di caricare T.\nLa posizione n è il valore del polinomio P(x) = n₂x² + n₁x + n₀ per x = 3. Fissati i e t, sostituisci t al coefficiente nᵢ. Chiama a e b le altre due cifre, da sinistra a destra. Ognuna può valere 0, 1 o 2.\nF(0,t) → n = 9a + 3b + t\nF(1,t) → n = 9a + 3t + b\nF(2,t) → n = 9t + 3a + b\nProva F(1,2). Con a = 1 e b = 0 ottieni 9 + 6 + 0 = 15, cioè 120 in base tre. Tenendo a = 1, quali altri numeri ottieni? Per b = 1 e 2 trovi 16 e 17.",
+    "try.free": "i sceglie la cifra da destra (0, 1, 2). t ne fissa il valore. Le cifre libere sono a e b, da sinistra a destra. Prevedi il risultato, poi premi una casella.",
+    "try.count.q": "Quanti effetti diversi ci sono?\nImmagina cinque procedure. Tre lasciano tutte le carte ferme. Le altre due scambiano solo le carte 0 e 1. Quante righe ti aspetti nel riepilogo per trasformazione T?",
+    "try.count.a": "Due righe. Le molteplicità sono 3 e 2. Ogni riga raccoglie procedure che danno lo stesso arrivo per tutte le 27 carte. In Analisi somma le molteplicità e confronta il totale con il numero di procedure ammesse dai filtri.",
+    "try.matrix.q": "Dove metti il punto?\nLa carta che parte dalla posizione 1 arriva in 9. Nella matrice di T il punto è in colonna 1, riga 9. In quale colonna lo ritrovi nella matrice inversa?",
+    "try.matrix.a": "Colonna 9, riga 1. T⁻¹ riporta 9 in 1. Cerca un punto fuori dalla diagonale nella vista Matrice e scambia riga e colonna. I punti sulla diagonale restano fermi perché la carta torna nello stesso posto.",
+    "try.compose.q": "Quale mossa viene prima?\nIn K ∘ MSC parti da 001 in base tre. MSC sposta l’ultima cifra davanti. K scambia 0 e 1 solo nella cifra di destra. Quale scrittura ternaria ottieni?",
+    "try.compose.a": "Leggi da destra a sinistra. MSC porta 001 in 100, poi K porta 100 in 101. Invertendo le mosse ottieni 001 → 000 → 000. Una sola carta con arrivi diversi basta per concludere che le mosse non commutano.",
+    "try.cut.q": "Il taglio di una carta conserva i livelli?\nC1 aggiunge 1 alla posizione e dopo 26 riparte da 0. Considera 000 e 002 in base tre. Entrambe hanno 0 al centro. Quanti valori diversi vedi al centro dopo il taglio?",
+    "try.cut.a": "Due. Ottieni 001 e 010. Il riporto cambia la cifra centrale solo nel secondo caso. Quindi C1 non è separabile. In Riconoscimento confronta C1 con C9. Aggiungere 9 cambia solo la cifra di sinistra, che passa da 0 a 1, da 1 a 2 o da 2 a 0.",
+    "try.local.q": "Come leggi una casella della tavola di Cayley?\nP scambia 0 e 1. Q scambia 1 e 2. Applica P ∘ Q alla cifra 0. Dove arriva?",
+    "try.local.a": "Arriva in 1. Q lascia 0 fermo, poi P manda 0 in 1. Nell’ordine opposto arrivi in 2. Nella Tavola locale cerca la riga CSD e la colonna SDC, poi scambiale. Una tavola di Cayley mostra il risultato della composizione per ogni coppia. Una mossa appartiene al centro se scambia ordine con tutte le altre senza cambiare il risultato.",
+    "try.classes.q": "Che cosa cambia se rinomini le posizioni?\nIl ciclo (0 1 2) manda 0 in 1, 1 in 2 e 2 in 0. Rinomina quei tre posti 4, 7 e 9. Quanti passi servono per tornare da 4 a 4?",
+    "try.classes.a": "Tre passi, 4 → 7 → 9 → 4. Il nuovo ciclo conserva la lunghezza. Se g rinomina i posti, g ∘ T ∘ g⁻¹ traduce i nuovi nomi nei vecchi, applica T e torna ai nuovi nomi. Questa è la coniugazione. In S₂₇ puoi rinominare liberamente. In H anche g deve appartenere a H. Per questo due trasformazioni con le stesse lunghezze possono stare in classi diverse in H.",
+    "try.hist.q": "Che cosa conta una barra?\nIn un esempio ridotto, la barra sopra 4 ha altezza 3. Ci sono quindi tre trasformazioni, ciascuna con quattro decomposizioni. Quante decomposizioni rappresenta la barra in tutto?",
+    "try.hist.a": "Sono 4 × 3 = 12. Una decomposizione è un modo di costruire T con i blocchi ammessi. In Distribuzione somma le altezze per contare le 216 trasformazioni. Per contare tutte le decomposizioni moltiplica ogni altezza per il valore sull’asse orizzontale e somma i prodotti. I filtri di Analisi non intervengono.",
+})
+
+_ENGLISH.update({
+    "try.open": "Try it",
+    "try.count.hint": "Group the procedures by where each card ends up. How many groups have you made?",
+    "try.compose.hint": "First move the final 1 to the front. Which digit still needs to change?",
+    "try.matrix.hint": "The column is the starting point. Where does the return trip begin?",
+    "try.cut.hint": "In base three the number after 2 is written 10. Compare the middle digits of both images.",
+    "try.local.hint": "Start with Q on the right. Does swapping 1 and 2 move 0?",
+    "try.classes.hint": "Draw a triangle with 4, 7 and 9 at its corners. Count the arrows on a full trip around it.",
+    "try.hist.hint": "Picture three boxes with four objects each. How many objects are there altogether?",
+
+    "try.formula": "Calculate F(i,t)",
+    "try.how": "Press Try it, choose an answer and check your reasoning with Show solution.",
+    "try.check": "Show solution",
+    "try.yes": "Correct.",
+    "try.no": "Try again.",
+    "try.next": "Next experiment",
+    "try.rule": "How do we get the nine positions?\nIn Cycles → Fibres → Calculate F(i,t) choose i and t, then press one of the nine cells to see the calculation. You can try this even before loading T.\nPosition n is the value of the polynomial P(x) = n₂x² + n₁x + n₀ at x = 3. Once i and t are chosen, replace coefficient nᵢ with t. Call the other two digits a and b from left to right. Each can be 0, 1 or 2.\nF(0,t) → n = 9a + 3b + t\nF(1,t) → n = 9a + 3t + b\nF(2,t) → n = 9t + 3a + b\nTry F(1,2). With a = 1 and b = 0 you get 9 + 6 + 0 = 15, written 120 in base three. Keep a = 1. Which other numbers can you get? With b = 1 and 2 you get 16 and 17.",
+    "try.free": "i selects a digit from the right (0, 1, 2). t fixes its value. The free digits are a and b from left to right. Predict the result, then press a cell.",
+    "try.count.q": "How many different effects are there?\nImagine five procedures. Three leave every card in place. The other two swap only cards 0 and 1. How many rows would you expect in the summary grouped by transformation T?",
+    "try.count.a": "Two rows. Their multiplicities are 3 and 2. Each row groups procedures giving the same destination for all 27 cards. In Analysis add the multiplicities and compare the total with the number of procedures allowed by the filters.",
+    "try.matrix.q": "Where does the dot go?\nThe card starting at position 1 lands at 9. The dot in the matrix of T is in column 1, row 9. Which column contains it in the inverse matrix?",
+    "try.matrix.a": "Column 9, row 1. T⁻¹ takes 9 back to 1. Pick a dot off the diagonal in Matrix and swap its row and column. Diagonal dots stay put because the card stays in the same position.",
+    "try.compose.q": "Which move comes first?\nFor K ∘ MSC start with 001 in base three. MSC moves the last digit to the front. K swaps 0 and 1 in the rightmost digit only. Which base-three address do you get?",
+    "try.compose.a": "Read from right to left. MSC sends 001 to 100, then K sends 100 to 101. Reversing the moves gives 001 → 000 → 000. A single card with different destinations proves the moves do not commute.",
+    "try.cut.q": "Does a one-card cut preserve levels?\nC1 adds 1 to the position and wraps from 26 to 0. Consider 000 and 002 in base three. Both have 0 in the middle. How many different middle digits do you see after the cut?",
+    "try.cut.a": "Two. You get 001 and 010. Carrying changes the middle digit only in the second case. So C1 is not separable. In Recognition compare C1 with C9. Adding 9 changes only the leftmost digit, cycling from 0 to 1, 1 to 2 or 2 to 0.",
+    "try.local.q": "How do you read a cell of a Cayley table?\nP swaps 0 and 1. Q swaps 1 and 2. Apply P ∘ Q to digit 0. Where does it land?",
+    "try.local.a": "It lands at 1. Q leaves 0 alone, then P sends 0 to 1. The reverse order gives 2. In the local table find row CSD and column SDC, then swap them. A Cayley table gives the composition for each pair. A move belongs to the center if it can exchange order with every other move without changing the result.",
+    "try.classes.q": "What changes if you relabel positions?\nThe cycle (0 1 2) sends 0 to 1, 1 to 2 and 2 to 0. Rename those places 4, 7 and 9. How many steps take you from 4 back to 4?",
+    "try.classes.a": "Three steps, 4 → 7 → 9 → 4. The new cycle keeps its length. If g relabels places, g ∘ T ∘ g⁻¹ translates new names to old ones, applies T and restores the new names. This is conjugation. In S₂₇ any relabelling is allowed. In H, g must also belong to H. This is why transformations with the same cycle lengths can belong to different classes in H.",
+    "try.hist.q": "What does a bar count?\nIn a small example the bar above 4 has height 3. There are three transformations with four decompositions each. How many decompositions does this bar represent in total?",
+    "try.hist.a": "There are 4 × 3 = 12. A decomposition is a way to build T from the allowed blocks. In Distribution add the heights to count the 216 transformations. To count all decompositions multiply each height by its horizontal value and add the products. Analysis filters do not apply.",
+})
+
 for _catalogo in (_ITALIAN, _ENGLISH):
+    for _tema, _sezione, _prova in (
+        ("A03", "s15", "count"), ("A06b", "s16", "compose"), ("A07", "s17", "matrix"),
+        ("A08", "i5", "cut"), ("A10", "s23", "local"), ("A10", "s22", "classes"),
+        ("A10b", "s21", "hist"),
+    ):
+        _esempio = "\n\n".join(_catalogo[f"try.{_prova}.{_parte}"] for _parte in ("q", "hint", "a"))
+        _catalogo[f"guide.{_sezione}.intro"] = _esempio + "\n\n" + _catalogo[f"guide.{_sezione}.intro"]
+        _catalogo[f"ux4.help.{_tema}.body"] += "\n\n" + _esempio
+        if _tema == "A10":
+            _catalogo["guide.i6.intro"] += "\n\n" + _esempio + "\n\n"
+    for _sezione in ("s15", "s16", "i5", "i6", "s22", "s23", "s21"):
+        _chiave = f"guide.{_sezione}.intro"
+        _catalogo[_chiave] = _catalogo["try.how"] + "\n\n" + _catalogo[_chiave]
+    for _tema in ("A06b", "A08", "A10", "A10b"):
+        _catalogo[f"ux4.help.{_tema}.body"] += "\n\n" + _catalogo["try.how"]
+    _catalogo["read.experiment"] = _catalogo["try.rule"] + "\n\n" + _catalogo["read.experiment"]
+    for _chiave in ("guide.s01.intro", "ux4.help.A01.body", "onboarding.help.long"):
+        _catalogo[_chiave] = _catalogo["first.guide"] + "\n\n" + _catalogo[_chiave]
+    _base = _catalogo["read.ternary"] + "\n\n" + _catalogo["read.definition"]
+    _catalogo["read.fibres"] = _base + "\n\n" + _catalogo["read.experiment"]
+    _catalogo["glossary.long.fiber"] = _catalogo["read.definition"]
+    _catalogo["guide.s20.note"] += "\n" + _catalogo["read.intro"] + "\n"
+    for _tema, _guida, _lezione in (
+        ("A04", "s04", "ternary"), ("A06b", "s16", "algebra"),
+        ("A08", "i5", "fibres"), ("A10", "i6", "sets"),
+    ):
+        _testo = _catalogo["read." + _lezione]
+        _catalogo[f"ux4.help.{_tema}.body"] += "\n\n" + _testo
+        _catalogo[f"guide.{_guida}.intro"] += _testo + "\n\n"
+    for _vista in ("positions", "group", "gamma"):
+        _catalogo["ux4.help.A09.body"] += "\n\n" + _catalogo["read." + _vista]
+    _catalogo["ux4.help.A09.body"] += "\n\n" + _catalogo["read.definition"]
+    _catalogo["read.group"] += "\n\n" + _catalogo["read.sets"]
+    _catalogo["read.gamma"] += "\n\n" + _catalogo["read.algebra"]
+    _catalogo["guide.i5.intro"] += _catalogo["read.recognition"] + "\n\n"
+    _catalogo["ux4.help.A08.body"] += " " + _catalogo["read.recognition"]
+    _catalogo["ux4.help.A09.body"] += " " + _catalogo["read.intro"]
     _catalogo["ux4.help.A09.body"] += " " + _catalogo["h.help"] + " " + _catalogo["graph.instructions"]
     _catalogo["guide.s20.note"] += "\n" + _catalogo["graph.instructions"] + "\n"
 

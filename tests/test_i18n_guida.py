@@ -21,8 +21,8 @@ GUIDE = ROOT / "gioco27" / "gui" / "guide.py"
 # I7: 33 sezioni storiche + 8 nuove (i1, i2m, i2t, i3, i4, i5, i6, storia),
 # raccolte in 13 parti; il numero di sezione e' la posizione nel percorso.
 N_SECTIONS = 41
-N_SEGMENTS = 753      # Vista Gruppo H nella sezione Cicli
-N_GUIDE_KEYS = 460    # guide.s20.group
+N_SEGMENTS = 762      # Quattro titoli e quattro letture guidate in Cicli
+N_GUIDE_KEYS = 461    # guide.s20.gamma
 
 # Chiavi il cui valore è legittimamente identico nelle due lingue.
 SAME_IN_BOTH = {
@@ -196,7 +196,7 @@ def test_guide_py_non_contiene_testo_leggibile_cablato():
                 or id(node) in docstrings:
             continue
         value = node.value
-        if re.fullmatch(r"(guide|button|shuffle|label|level|glossary)\.[\w.]*", value):
+        if re.fullmatch(r"(guide|button|shuffle|label|level|glossary|read|positions|fibres|h|gamma)\.[\w.]*", value):
             continue                                    # chiave di catalogo
         if value in _IDENTIFICATORI:
             continue                                    # I7: id di sezione / placeholder

@@ -13,6 +13,8 @@ Esempio:
 """
 import tkinter as tk
 
+from .esercizi import Esercizio, PROVE
+
 from .common import rendi_azionabile
 from .i18n import tr
 from .scorrimento import AreaScorrevole
@@ -40,6 +42,12 @@ class HelpBanner(tk.Frame):
                  font="GiocoHelpBold").pack(side="left", padx=(0, 6))
         tk.Label(row, text=tr("banner.what_this_tab_does"), bg=self.BG, fg=self.FG,
                  font="GiocoHelpBold").pack(side="left")
+        if guide_section in PROVE:
+            self.prova = tk.Label(row, text=tr("try.open"), bg=self.BG, fg=self.FG,
+                                  font="GiocoHelpLink", cursor="hand2")
+            rendi_azionabile(self.prova, lambda: Esercizio(self, guide_section),
+                             sfondo=self.BG, colore_focus=self.FG)
+            self.prova.pack(side="left", padx=6)
         tk.Label(row, text="  " + short, bg=self.BG, fg=self.FG2,
                  font="GiocoHelp", wraplength=560, justify="left"
                  ).pack(side="left")

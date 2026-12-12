@@ -59,7 +59,7 @@ class ConjugacyDialog(tk.Toplevel):
         self._gd = None
         self._build_ui()
         context_help.banner(self, "A10", getattr(parent, "_open_guide", None),
-                            short=tr("ux4.conjugacy.prompt")).pack(fill="x", before=self.winfo_children()[0])
+                            short=tr("ux4.conjugacy.prompt"), section="s22").pack(fill="x", before=self.winfo_children()[0])
         guidance.install(self, "conjugacy")
         # H2: si comincia dall'elenco delle classi, che è ciò che si consulta.
         prepara_dialogo(self, self._cls_tree)

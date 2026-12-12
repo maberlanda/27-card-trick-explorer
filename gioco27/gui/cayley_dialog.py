@@ -30,7 +30,7 @@ class CayleyDialog(tk.Toplevel):
         self._names: list = []
         self._build_ui()
         context_help.banner(self, "A10", getattr(parent, "_open_guide", None),
-                            short=tr("ux4.cayley.prompt")).pack(fill="x", before=self.winfo_children()[0])
+                            short=tr("ux4.cayley.prompt"), section="s23").pack(fill="x", before=self.winfo_children()[0])
         guidance.install(self, "cayley")
         # H2: si comincia dall'elemento A, che è la prima cosa da scegliere.
         prepara_dialogo(self, self._combo_a)

@@ -19,6 +19,7 @@ from .errori import per_file
 from .i18n import tr
 from .vista_fibre import VistaFibre, didascalia_fibre
 from .vista_gruppo import SchedaGruppo
+from .vista_gamma import SchedaGamma
 from .vista_grafo import finestra_grafo
 from .vista_posizioni import VistaPosizioni, prepara_posizioni
 
@@ -102,7 +103,7 @@ class CyclesFrame(ttk.Frame):
                   font=("Courier New", 10),
                   foreground="#555").grid(row=0, column=5, sticky="w", padx=4)
 
-        # ── Notebook interno: Cicli | Orbite | Posizioni | Fibre | Gruppo H ───
+        # ── Cicli | Orbite | Posizioni | Fibre | Gruppo H | Classi di Γ ──
         nb = ttk.Notebook(self)
         nb.grid(row=2, column=0, sticky="nsew", padx=10, pady=(0, 8))
 
@@ -122,6 +123,13 @@ class CyclesFrame(ttk.Frame):
             nb, "fibres", didascalia_fibre(), "fibre.svg", classe_vista=VistaFibre)
         self._gruppo = SchedaGruppo(nb, self._on_mostra_nella_tavola)
         nb.add(self._gruppo, text=f"  {tr('h.tab')}  ")
+        self._gamma = SchedaGamma(nb, self._apri_fattore)
+        nb.add(self._gamma, text=f"  {tr('gamma.tab')}  ")
+
+    def _apri_fattore(self, numero):
+        self._gruppo.master.select(self._gruppo)
+        self._gruppo._apri()
+        self._gruppo.vista._seleziona(numero)
 
     def _build_graph_tab(self, nb, chiave, didascalia, nome_file, classe_vista):
         scheda = ttk.Frame(nb)
@@ -143,6 +151,7 @@ class CyclesFrame(ttk.Frame):
                 else:
                     copia.mostra(vista._grafo, vista._coordinate)
                 copia._seleziona(vista._indice)
+                copia._schede.select(vista._schede.index("current"))
                 return copia
 
             return finestra_grafo(vista, tr(f"{chiave}.tab"), costruisci,
@@ -295,6 +304,7 @@ class CyclesFrame(ttk.Frame):
                 numero = None
         self._numero_tavola = numero
         self._gruppo.imposta_t(numero)
+        self._gamma.imposta_t(self._perm)
         if numero is None:
             self._btn_tavola.state(["disabled"])
             self._motivo_tavola.configure(

@@ -9,6 +9,7 @@ from tkinter import ttk
 
 from .tooltip import attach as _tip
 from .help_banner import HelpBanner
+from .prima_prova import PrimaProva
 from .glossary import GLOSSARIO_MATEMATICO, GLOSSARIO_NARRATIVO
 from .i18n import tr
 from . import livelli as _livelli
@@ -59,8 +60,11 @@ class OnboardingTabMixin:
             on_open_guide=getattr(self, "_open_guide", None),
         ).grid(row=2, column=0, sticky="ew", pady=(0, 14))
 
+        self._prima_prova = ttk.Button(body, text=tr("first.start"),
+                                       command=lambda: PrimaProva(self))
+        self._prima_prova.grid(row=3, column=0, sticky="w", pady=(0, 10))
         steps = ttk.Frame(body)
-        steps.grid(row=3, column=0, sticky="ew")
+        steps.grid(row=4, column=0, sticky="ew")
         for i in range(3):
             steps.columnconfigure(i, weight=1, uniform="step")
         self._onboard_actions = []
@@ -88,7 +92,7 @@ class OnboardingTabMixin:
         # ── DP7: i quattro livelli ────────────────────────────────────────────
         lv = ttk.LabelFrame(body, text=f"  🎓 {tr('onboarding.levels.title')}  ",
                             padding=10)
-        lv.grid(row=4, column=0, sticky="ew", pady=(14, 0))
+        lv.grid(row=5, column=0, sticky="ew", pady=(14, 0))
         lv.columnconfigure(1, weight=1)
         ttk.Label(lv, text=tr("onboarding.levels.intro"), font="GiocoHelp",
                   wraplength=900, justify="left").grid(
@@ -109,13 +113,13 @@ class OnboardingTabMixin:
             self._livelli_rb.append(rb)
 
         qa = ttk.LabelFrame(body, text=f"  {tr('onboarding.quick_actions')}  ", padding=10)
-        qa.grid(row=5, column=0, sticky="ew", pady=(14, 0))
+        qa.grid(row=6, column=0, sticky="ew", pady=(14, 0))
         b3 = ttk.Button(qa, text=f"📖  {tr('onboarding.button.open_guide')}",
                         command=lambda: self._open_guide())
         b3.pack(side="left", padx=8)
         _tip(b3, tr("banner.open_guide"))
 
-        riga = 6
+        riga = 7
         for titolo, chiavi in (("onboarding.glossary.math", GLOSSARIO_MATEMATICO),
                                ("onboarding.glossary.narrative", GLOSSARIO_NARRATIVO)):
             gl = ttk.LabelFrame(

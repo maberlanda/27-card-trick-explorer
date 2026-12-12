@@ -103,6 +103,7 @@ SOTTOSCHEDE_HELP = {
         ("positions.tab", "h.positions"),
         ("fibres.tab", "h.fibres"),
         ("h.tab", "h.help"),
+        ("gamma.tab", "gamma.help"),
     ),
 }
 

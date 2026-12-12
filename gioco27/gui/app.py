@@ -495,8 +495,6 @@ class App(PreviewTabMixin, AnalysisTabMixin, ExplorerTabMixin,
             nb, "explorer",
             self._wrap_tab(self._build_explorer_tab, "explorer", "s16"),
             _shell_tab_text("tab.explorer", "🔬"))
-        self._aggiungi_scheda(nb, "guida", self._build_guide_tab(nb),
-                              _shell_tab_text("tab.guide", "📖"))
         self._tab_cycles = self._aggiungi_scheda(
             nb, "cicli", self._wrap_tab(self._build_cycles_tab, "cicli", "s20"),
             _shell_tab_text("tab.cycles", "🔄"))
@@ -504,6 +502,8 @@ class App(PreviewTabMixin, AnalysisTabMixin, ExplorerTabMixin,
             nb, "distribuzione",
             self._wrap_tab(self._build_distrib_tab, "distribuzione", "s21"),
             _shell_tab_text("tab.distribution", "📊"))
+        self._aggiungi_scheda(nb, "guida", self._build_guide_tab(nb),
+                              _shell_tab_text("tab.guide", "📖"))
 
         # DP7: visibilita' dal mapping dichiarativo di gui/livelli.py
         self._apply_livello()

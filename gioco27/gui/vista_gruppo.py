@@ -60,6 +60,18 @@ def prepara_gruppo(h, compatto=True):
 
 
 class VistaGruppo(VistaGrafoConTabella):
+    _guida = "read.group"
+
+    def _interpreta(self, indice):
+        percorso = self.h.percorsi[indice]
+        if not indice:
+            return tr("read.identity", degree=len(self.h.generatori))
+        return tr("read.vertex", n=indice, steps=len(percorso)-1, src=percorso[-2],
+                  generator=nome_generatore(self.h.passo(percorso[-2], indice)))
+
+    def _spiega_arco(self, a, b):
+        return tr("read.edge", a=a, b=b, generator=nome_generatore(self.h.passo(a, b)))
+
     _CHIAVE_INTESTAZIONI = "h.columns"
     _COLONNE = ("number", "factors", "distance", "order", "path", "steps", "neighbors", "perm")
 
@@ -122,7 +134,7 @@ class VistaGruppo(VistaGrafoConTabella):
                     punti = (x, y, x+dx, y, u+dx, v, u, v)
                 elif x != u and y != v:
                     punti = (x, y, x, y+27, u-32, y+27, u-32, v, u, v)
-            linea = self._canvas.create_line(*punti, fill=_BASE, tags=("arco",),
+            linea = self._canvas.create_line(*punti, fill=_BASE, tags=("arco", f"passo_{a}_{b}"),
                                              state="normal" if self.tutti else "hidden")
             self._linee[a, b] = self._linee[b, a] = linea
 
@@ -284,6 +296,7 @@ class SchedaGruppo(ttk.Frame):
                 copia.scelta.current(self.scelta.current())
                 copia._cambia()
             copia.vista._seleziona(self.vista._indice)
+            copia.vista._schede.select(self.vista._schede.index("current"))
             return copia.vista
 
         def chiudi(vista):

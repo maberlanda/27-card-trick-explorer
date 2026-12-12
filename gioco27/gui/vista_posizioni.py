@@ -41,6 +41,15 @@ def prepara_posizioni(perm, cicli):
 
 
 class VistaPosizioni(VistaGrafoConTabella):
+    _guida = "read.positions"
+
+    def _interpreta(self, indice):
+        origine = self._grafo.vertici[indice].id
+        arrivo = self._grafo.archi[int(origine)].destinazione
+        parte = self._parti[origine][0]
+        return tr("read.fixed" if origine == arrivo else "read.move", src=origine,
+                  dst=arrivo, steps=len(self._grafo.partizione[parte-1].vertici))
+
     _CHIAVE_INTESTAZIONI = "positions.table_headers"
     _COLONNE = ("origin", "image", "cycle", "kind", "orbit")
 

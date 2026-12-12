@@ -284,6 +284,16 @@ def test_num_to_sector_delega_con_uscita_invariata():
     assert detail.num_to_sector(0) == "sss" and detail.num_to_sector(19) == "dsc"
 
 
+def test_indirizzi_ternari_a_tre_cifre():
+    for n in range(27):
+        indirizzo = gr.indirizzo_ternario(n)
+        assert len(indirizzo) == 3
+        assert int(indirizzo, 3) == n
+    for n in (-1, 27):
+        with pytest.raises(PermutazioneNonValida):
+            gr.indirizzo_ternario(n)
+
+
 def test_una_sola_conversione_nel_core():
     """Presenter e GUI non riscrivono numero → parola (D-I2-4).
 

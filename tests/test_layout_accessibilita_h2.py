@@ -914,6 +914,7 @@ def test_nessuna_rotta_mostra_piu_un_errore_di_sistema_nudo():
     assert nudi == [], nudi
     assert incorniciate == {
         "vista_gruppo.py": 1,       # SVG e CSV di H
+        "vista_gamma.py": 1,        # SVG e CSV delle classi laterali
         "analysis_tab.py": 5,        # TXT, CSV, Excel, HTML, PDF
         "app.py": 1,                 # pulizia della cache
         "cayley_dialog.py": 2,

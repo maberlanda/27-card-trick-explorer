@@ -6,6 +6,7 @@ from tkinter import font as tkfont, ttk
 
 from ..services.grafi import Arco, GrafoOrientato
 from .i18n import tr
+from .tooltip import Tooltip
 
 
 _SFONDO = "#ffffff"
@@ -43,14 +44,28 @@ def finestra_grafo(parent, titolo, costruisci, chiudi):
         return "break"
 
     def adatta():
+        if not canvas.winfo_ismapped():
+            return
         w, h = vista._dimensioni
         zoom(min((canvas.winfo_width()-8)/w, (canvas.winfo_height()-8)/h), True)
 
     ttk.Label(barra, text=titolo).pack(side="left", padx=8)
+    pulsanti_zoom = []
     for nome, comando in (("−", lambda: zoom(vista._scala/1.25)),
                           ("+", lambda: zoom(vista._scala*1.25)),
                           ("100%", lambda: zoom(1)), (tr("graph.fit"), adatta)):
-        ttk.Button(barra, text=nome, command=comando, width=9).pack(side="left", padx=2)
+        pulsante = ttk.Button(barra, text=nome, command=comando, width=9)
+        pulsante.pack(side="left", padx=2)
+        pulsanti_zoom.append(pulsante)
+
+    def aggiorna_zoom(_evento=None):
+        grafico = vista._schede.index("current") == 0
+        for pulsante in pulsanti_zoom:
+            pulsante.state(["!disabled" if grafico else "disabled"])
+        percentuale.set(f"{vista._scala:.0%}" if grafico else "")
+
+    vista._schede.bind("<<NotebookTabChanged>>", aggiorna_zoom, add="+")
+    aggiorna_zoom()
     ttk.Label(barra, textvariable=percentuale).pack(side="left", padx=8)
     ttk.Button(barra, text=tr("button.close"), command=termina).pack(side="right")
     dettaglio = vista._dettaglio.master
@@ -74,7 +89,12 @@ def finestra_grafo(parent, titolo, costruisci, chiudi):
     canvas.bind("<Configure>", lambda e: adatta() if automatico else None, add="+")
     canvas.bind("<<GrafoAggiornato>>", lambda e: adatta() if automatico else None)
     finestra.grab_set()
-    canvas.focus_set()
+    if canvas.winfo_ismapped():
+        canvas.focus_set()
+    else:
+        vista._schede.focus_set()
+        canvas.bind("<Map>", lambda e: adatta() if automatico else None, add="+")
+        automatico = True
     vista._mostra_selezione(vista._contorni[vista._indice])
     return finestra
 
@@ -125,6 +145,8 @@ class VistaGrafo(ttk.Frame):
     più di due raggi di distanza. Il componente fornisce interazione e stile.
     """
 
+    _guida = None
+
     def __init__(self, parent, *, righe_dettaglio=6, font_vertice=None, raggio=_RAGGIO):
         super().__init__(parent)
         self._grafo = GrafoOrientato()
@@ -138,6 +160,7 @@ class VistaGrafo(ttk.Frame):
         self.rowconfigure(0, weight=1)
 
         schede = ttk.Notebook(self, takefocus=True)
+        self._schede = schede
         schede.grid(row=0, column=0, sticky="nsew")
         schede.enable_traversal()
         grafica = ttk.Frame(schede)
@@ -162,12 +185,55 @@ class VistaGrafo(ttk.Frame):
 
         testuale.rowconfigure(0, weight=1)
         self._crea_equivalente(testuale)
+        if self._guida:
+            pagina = ttk.Frame(schede)
+            pagina.rowconfigure(0, weight=1)
+            schede.add(pagina, text=tr("read.tab"))
+            self._spiegazione = self._campo_testo(pagina, altezza=5)
+            self._spiegazione.configure(font=("Segoe UI", 11), spacing3=5)
+            self._area_scorribile(pagina, self._spiegazione)
+            self._suggerimento = Tooltip(self._canvas, "", delay=280, wraplength=410)
+            self._canvas.bind("<Motion>", self._sorvola, add="+")
+            self._canvas.bind("<Unmap>", self._nascondi, add="+")
+            self._canvas.bind("<Leave>", self._nascondi, add="+")
+            self._canvas.bind("<F1>", lambda e: self._leggi(pagina))
 
         dettaglio = ttk.LabelFrame(self, text=tr("graph.detail"), padding=4)
         dettaglio.grid(row=1, column=0, sticky="ew")
         self._dettaglio = self._campo_testo(dettaglio, altezza=righe_dettaglio)
         self._area_scorribile(dettaglio, self._dettaglio)
         self.mostra(self._grafo, {})
+
+    def _leggi(self, pagina):
+        self._schede.select(pagina)
+        self._spiegazione.focus_set()
+        return "break"
+
+    def _nascondi(self, _evento=None):
+        if self._guida:
+            self._suggerimento._hide()
+            self._suggerimento.text = ""
+            self._ultimo_tag = None
+
+    def _sorvola(self, _evento):
+        tag = next((t for t in self._canvas.gettags("current")
+                    if t.startswith(("vertice_", "passo_"))), None)
+        if tag == self._ultimo_tag:
+            return
+        self._nascondi()
+        if tag:
+            self._ultimo_tag = tag
+            tipo, *numeri = tag.split("_")
+            if tipo == "vertice":
+                testo = self._interpreta(int(numeri[0]))
+            else:
+                testo = self._spiega_arco(*map(int, numeri))
+            self._suggerimento.text = testo
+            self._suggerimento._schedule()
+
+    def _spiega_arco(self, i):
+        arco = self._grafo.archi[i]
+        return tr("read.arrow", src=arco.origine, dst=arco.destinazione)
 
     @staticmethod
     def _area_scorribile(parent, widget, riga=0, orizzontale=False):
@@ -210,6 +276,7 @@ class VistaGrafo(ttk.Frame):
 
     def mostra(self, grafo, coordinate):
         """Carica dati e disposizione. Le coordinate ammettono anche valori negativi."""
+        self._nascondi()
         if set(coordinate) != {vertice.id for vertice in grafo.vertici}:
             raise ValueError("Serve una coordinata per ogni vertice")
         punti = list(coordinate.values())
@@ -250,6 +317,9 @@ class VistaGrafo(ttk.Frame):
             self._seleziona(0)
         else:
             self._scrivi(self._dettaglio, tr("graph.empty"))
+            if self._guida:
+                self._legenda.configure(text=tr("graph.keys"))
+                self._scrivi(self._spiegazione, tr(self._guida))
 
     def _centra_area(self, _evento=None):
         """Centra gli assi che entrano nel canvas senza spostare i dati dell'SVG."""
@@ -284,10 +354,10 @@ class VistaGrafo(ttk.Frame):
 
     def _disegna_archi(self, coordinate):
         archi = set(self._grafo.archi)
-        for arco in self._grafo.archi:
+        for i, arco in enumerate(self._grafo.archi):
             reciproco = Arco(arco.destinazione, arco.origine) in archi
             self._canvas.create_line(*_tracciato_arco(arco, coordinate, reciproco, self._raggio),
-                                     arrow=tk.LAST, width=2, fill=_TRATTO, tags=("arco",))
+                                     arrow=tk.LAST, width=2, fill=_TRATTO, tags=("arco", f"passo_{i}"))
 
     def esporta_svg(self, titolo):
         """Serializza il diagramma completo, anche oltre l'area visibile."""
@@ -373,7 +443,15 @@ class VistaGrafo(ttk.Frame):
         contorno = self._contorni[indice]
         self._canvas.itemconfigure(contorno, fill=_RIEMPIMENTO, outline=_SELEZIONE, width=3)
         vertice = self.selezionato
-        righe = [vertice.etichetta]
+        if self._guida:
+            self._nascondi()
+            lettura = self._interpreta(indice)
+            if self._guida in ("read.positions", "read.fibres"):
+                self._legenda.configure(text=lettura + "   ·   F1", foreground="#155984")
+            self._spiega_selezione(lettura)
+            righe = [lettura]
+        else:
+            righe = [vertice.etichetta]
         if vertice.id in self._parti:
             numero, nome = self._parti[vertice.id]
             righe.append(tr("graph.part", number=numero, name=nome))
@@ -384,6 +462,9 @@ class VistaGrafo(ttk.Frame):
         self._seleziona_equivalente(vertice)
         self._mostra_selezione(contorno)
         return "break"
+
+    def _spiega_selezione(self, lettura):
+        self._scrivi(self._spiegazione, lettura + "\n\n" + tr(self._guida))
 
     def _mostra_selezione(self, contorno):
         canvas = self._canvas
@@ -433,11 +514,14 @@ class VistaGrafoConTabella(VistaGrafo):
         larghezze = {colonna: self._font_intestazione.measure(titolo)
                      for colonna, titolo in self._intestazioni.items()}
         self._indici_vertici = {vertice.id: i for i, vertice in enumerate(self._grafo.vertici)}
+        misure = {}
         for id_vertice, dati in self._righe_tabella():
             valori = tuple(str(dati[colonna]) for colonna in self._COLONNE)
             self._tabella.insert("", "end", iid=id_vertice, values=valori)
             for colonna, valore in zip(self._COLONNE, valori):
-                larghezze[colonna] = max(larghezze[colonna], self._font_tabella.measure(valore))
+                if valore not in misure:
+                    misure[valore] = self._font_tabella.measure(valore)
+                larghezze[colonna] = max(larghezze[colonna], misure[valore])
         for colonna, larghezza in larghezze.items():
             self._tabella.column(colonna, width=larghezza + 24, stretch=False, anchor="w")
         self._tabella.xview_moveto(0)

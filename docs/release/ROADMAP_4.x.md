@@ -1,6 +1,6 @@
 # Roadmap della serie 4.x
 
-## Stato dopo la 4.1.0
+## Stato alla 4.1.3
 
 - **4.1.0 pubblica** — M0, Posizioni e Fibre completate. Guida e Aiuto
   bilingui sono disponibili anche sul Web dopo il rilascio.
@@ -8,7 +8,11 @@
   salvataggi, grafi e controlli di build. Solo commit, senza tag.
 - **[4.1.2 interna](NOTE_VERSIONE_4.1.2.md)** — Vista Gruppo sul Cayley di H,
   quattro scelte di generatori, cammini, SVG e CSV. Finestre espanse per le tre viste.
-- **Prossima tappa** — §1.4, le tre classi laterali di H in Γ.
+- **[4.1.3 interna](NOTE_VERSIONE_4.1.3.md)** — §1.4 completato. La vista
+  confronta le tre classi laterali di H in Γ. Il percorso didattico include
+  la prima prova con le carte, la lettura dei grafi, il tabellone delle fibre,
+  il calcolo di F(i,t) e sette esercizi con indizi e soluzioni in italiano e inglese.
+- **Prossima tappa** — §1.5, prefissi delle procedure e aggiunta di uno stadio.
 
 Questo documento raccoglie gli sviluppi pianificati dopo la
 [4.0.3](../archive/releases/NOTE_VERSIONE_4.0.3.md) di *Gioco delle 27 carte*.

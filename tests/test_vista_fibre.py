@@ -12,6 +12,20 @@ from gioco27.riferimenti import riferimento
 from gioco27.services import laboratorio, riconoscimento as rc
 
 
+def test_posizioni_fibra_per_le_due_cifre_libere():
+    for i in range(3):
+        for t in range(3):
+            posizioni = rc.posizioni_fibra(i, t)
+            assert len(posizioni) == 9
+            for a in range(3):
+                for b in range(3):
+                    cifre = [a, b]
+                    cifre.insert(2-i, t)
+                    x, y, z = cifre
+                    assert posizioni[3*a+b] == 9*x + 3*y + z
+
+
+
 def test_fibre_e_grafo_su_gamma():
     trasformazioni = laboratorio._gamma()
     assert len(trasformazioni) == 648

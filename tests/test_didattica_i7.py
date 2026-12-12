@@ -128,6 +128,8 @@ def test_il_livello_controlla_solo_la_visibilita(app, livello):
     app.update()
     attese = {k for k, m in livelli.SCHEDE.items() if livelli.visibile(m, livello)}
     assert _visibili(app) == attese
+    visibili = [tab for tab in app._nb.tabs() if app._nb.tab(tab, "state") != "hidden"]
+    assert visibili[-1] == str(app._schede["guida"])
     if livelli.visibile(livelli.SCHEDE["explorer"], livello):
         sotto = {k for k, w in app._sottoschede_explorer.items()
                  if app._explorer_nb.tab(w, "state") != "hidden"}

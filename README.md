@@ -1,7 +1,7 @@
 # Gioco delle 27 carte
 
 Versione pubblica [4.1.0](https://github.com/maberlanda/27-card-trick-explorer/releases/tag/v4.1.0) ·
-Sviluppo [4.1.2](docs/release/NOTE_VERSIONE_4.1.2.md)
+Versione interna [4.1.3](docs/release/NOTE_VERSIONE_4.1.3.md)
 
 Programma didattico e di ricerca sul trucco delle 27 carte: simula il gioco
 fisico carta per carta, ne descrive la matematica (base 3, prodotti di
@@ -9,9 +9,20 @@ Kronecker, il mescolamento MSC) e permette di verificarla, esplorarla e
 riprodurla. Interfaccia grafica in italiano e inglese, con una **Guida
 integrata** organizzata come percorso (scheda «Inizia qui»).
 
-> Nei sorgenti della **4.1.2**, apri **Cicli → Gruppo H** per esplorare
-> il grafo di Cayley delle 216 trasformazioni. **Espandi** apre una finestra
-> con zoom e schermo intero anche per Posizioni e Fibre.
+> Nella **4.1.3** apri **Inizia qui → Prima prova · Pensa a una carta**.
+> Scegli una carta a mente. Quante possibilità restano dopo ogni risposta?
+> Puoi provare senza preparare un mazzo o impostare una trasformazione.
+>
+> Apri **Cicli → Classi di Γ** per confrontare
+> le tre classi da 216 trasformazioni. **Gruppo H** mostra il grafo di Cayley
+> del sottogruppo. **Espandi** offre zoom e schermo intero nelle quattro viste.
+> In un diagramma premi **F1** per leggere i simboli e provare un esempio.
+> In **Cicli → Fibre → Tabellone delle fibre** scegli una cifra e segui le
+> nove carte prima e dopo la trasformazione.
+> In **Calcola F(i,t)** scegli la cifra da fissare e il suo valore. Premi
+> una delle nove caselle per vedere come si ricava la posizione.
+> Nelle schede avanzate **Prova tu** propone esercizi con un suggerimento
+> e una soluzione spiegata.
 > Per l'eseguibile pubblico vedi le [note della 4.1.0](docs/release/NOTE_VERSIONE_4.1.0.md).
 
 **Documentazione web** · [Guida](https://maberlanda.github.io/27-card-trick-explorer/it/howto.html)

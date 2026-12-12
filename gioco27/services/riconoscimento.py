@@ -54,7 +54,7 @@ from ..core.dominio import valida_indice, valida_permutazione
 __all__ = [
     "IngressoNonValido", "Permutazione", "Terna", "Conflitto", "EsitoLivello",
     "Separabilita", "LivelloSomme", "CriterioSomme", "ClasseEstesa",
-    "FibraDigitale", "AnalisiFibre", "analizza_fibre",
+    "FibraDigitale", "AnalisiFibre", "analizza_fibre", "posizioni_fibra",
     "RitornoDaGuide", "Raggiungibilita", "EffettoPosizione", "EsitoA1",
     "AVANTI", "INDIETRO", "COSTANTI_C", "LEGGI_A1",
     "permutazione", "inversa", "da_mazzi", "trasformazione_relativa",
@@ -173,6 +173,13 @@ def _cifra(x: int, livello: int) -> int:
 _FIBRE_DIGITALI = tuple(
     tuple(tuple(x for x in range(N) if _cifra(x, i) == t) for t in range(3))
     for i in range(3))
+
+
+def posizioni_fibra(i: int, t: int) -> tuple[int, ...]:
+    """F(i,t) ordinata per le due cifre libere, dalla più significativa."""
+    i = valida_indice(i, 3, nome="i")
+    t = valida_indice(t, 3, nome="t")
+    return _FIBRE_DIGITALI[i][t]
 
 
 # ═════════════════════════ riconoscitore diretto ════════════════════════════

@@ -387,7 +387,12 @@ def _s20(ins, sep):
     ins("bullet", _t("guide.s20.subtabs"))
     ins("bullet", _t("guide.s20.fibres"))
     ins("bullet", _t("guide.s20.group"))
+    ins("bullet", _t("guide.s20.gamma"))
     ins("note", _t("guide.s20.note"))
+    for titolo, chiave in (("positions.tab", "read.positions"), ("fibres.tab", "read.fibres"),
+                           ("h.tab", "read.group"), ("gamma.tab", "read.gamma")):
+        ins("h3", tr(titolo) + "\n")
+        ins("body", tr(chiave) + "\n\n")
     sep()
 
 

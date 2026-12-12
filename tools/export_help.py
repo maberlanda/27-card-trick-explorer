@@ -159,7 +159,7 @@ def _aiuto(lingua):
         titolo = tr(f"ux4.help.{topic}.title")
         indice.append(f"<li>{_link(f'#{topic}', titolo)}</li>")
         corpo.extend((f'<h3 id="{topic}">{escape(titolo)}</h3>',
-                      f'<p>{escape(tr(f"ux4.help.{topic}.body"))}</p>',
+                      *(f"<p>{escape(parte)}</p>" for parte in tr(f"ux4.help.{topic}.body").split("\n\n")),
                       f"<p>{_link(f'howto.html#{sezione}', guida)}</p>"))
     indice.append("</ul></nav>")
     return _documento(lingua, "help", aiuto, "\n".join(indice + corpo))

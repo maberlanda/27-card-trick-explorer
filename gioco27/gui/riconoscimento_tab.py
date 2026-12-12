@@ -3,7 +3,7 @@
 Flusso esplicito: INGRESSO → RICONOSCIMENTO → DIAGNOSTICA → FATTORI / SOMME /
 RICOSTRUZIONE. Tutta la matematica sta in `services.riconoscimento`; qui solo
 lettura dei campi, testo localizzato e marcatori ✔/✘ (non solo colore).
-Solo widget testuali: nessun Canvas.
+Il tabellone delle fibre si apre in una finestra separata.
 """
 
 import re
@@ -16,6 +16,7 @@ from ..services import riconoscimento as rc
 from .i18n import tr
 from . import context_help, guidance
 from .tooltip import attach
+from .vista_fibre import apri_fibre
 
 MODO_PERM, MODO_MAZZI, MODO_DUE = "perm", "mazzi", "due"
 _SIGLA = {v: k for k, v in gr.MESCOLAMENTO.items()}
@@ -93,6 +94,7 @@ class RiconoscimentoFrame(ttk.Frame):
 
     def reset(self):
         self._pi = self._mazzi = None
+        self._fibre_btn.state(["disabled"])
         self._modo_var.set(MODO_PERM)
         self._verso_var.set(rc.AVANTI)
         self._pos_var.set(0)
@@ -187,6 +189,10 @@ class RiconoscimentoFrame(ttk.Frame):
                                  variable=self._verso_var, command=self._mostra_somme)
             rb.pack(side="left", padx=(0, 12))
             self._verso_rb.append(rb)
+        self._fibre_btn = ttk.Button(versi, text=tr("read.board"), state="disabled",
+                                     command=self._apri_fibre)
+        self._fibre_btn.pack(side="left", padx=4)
+        attach(self._fibre_btn, tr("read.recognition"))
         self._somme_txt = self._testo(somme, 12)
         self._somme_txt.grid(row=1, column=0, sticky="nsew", pady=(2, 0))
         nb.add(somme, text=f" {tr('recognition.tab.sums')} ")
@@ -327,10 +333,12 @@ class RiconoscimentoFrame(ttk.Frame):
         except (PermutazioneNonValida, rc.IngressoNonValido) as e:
             self._mostra_errore(self._testo_errore(e))
             self._pi = self._mazzi = None
+            self._fibre_btn.state(["disabled"])
             self._esito_lbl.configure(text=tr("recognition.idle"))
             return
         self._mostra_errore()
         self._pi, self._mazzi = pi, mazzi
+        self._fibre_btn.state(["!disabled"])
         self._diretto = rc.separabile(pi)
         self._estesa = rc.classe_estesa(pi)
         somme = rc.criterio_somme(pi, rc.AVANTI)
@@ -375,6 +383,11 @@ class RiconoscimentoFrame(ttk.Frame):
         else:
             righe.append(tr("recognition.direct.no"))
         self._scrivi(self._diretto_txt, righe)
+
+    def _apri_fibre(self):
+        verso = self._verso_var.get()
+        return apri_fibre(self, rc.criterio_somme(self._pi, verso).analizzata,
+                          "T⁻¹" if verso == rc.INDIETRO else "T")
 
     def _mostra_somme(self):
         if self._pi is None:

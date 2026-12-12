@@ -5,6 +5,7 @@ from urllib.parse import urlsplit
 
 from gioco27 import i18n
 from gioco27.gui.context_help import TOPICS
+from gioco27.gui.esercizi import RISPOSTE
 from gioco27.gui.guide import SEZIONI
 from tools.export_help import esporta
 
@@ -48,8 +49,19 @@ def test_export_bilingue_con_indici_e_collegamenti(tmp_path):
         assert novita in guida.read_text(encoding="utf-8")
         esempio = "dati.csv.manifest.json" if lingua == "it" else "data.csv.manifest.json"
         for pagina in (guida, aiuto):
+            contenuto = pagina.read_text(encoding="utf-8")
+            assert i18n.CATALOGS[lingua]["first.guide"] in contenuto
+            for prova in RISPOSTE:
+                for parte in ("q", "hint", "a"):
+                    for riga in i18n.CATALOGS[lingua][f"try.{prova}.{parte}"].splitlines():
+                        assert riga in contenuto
+            for chiave in ("definition", "ternary", "algebra", "sets", "experiment", "positions"):
+                for riga in i18n.CATALOGS[lingua]["read." + chiave].splitlines():
+                    assert riga in contenuto
             assert esempio in pagina.read_text(encoding="utf-8")
             assert ("Gruppo H" if lingua == "it" else "Group H") in pagina.read_text(encoding="utf-8")
+            assert ("Classi di Γ" if lingua == "it" else "Γ cosets") in pagina.read_text(encoding="utf-8")
+            assert ("Tabellone delle fibre" if lingua == "it" else "Fibre board") in pagina.read_text(encoding="utf-8")
     for file, documento in documenti.items():
         for link in documento.links:
             if file == indice and link == readme:
