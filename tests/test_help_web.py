@@ -3,7 +3,7 @@
 from html.parser import HTMLParser
 from urllib.parse import urlsplit
 
-from gioco27 import i18n
+from gioco27 import __version__, i18n
 from gioco27.gui.context_help import TOPICS
 from gioco27.gui.esercizi import RISPOSTE
 from gioco27.gui.guide import SEZIONI
@@ -37,7 +37,10 @@ def test_export_bilingue_con_indici_e_collegamenti(tmp_path):
     assert len(documenti) == 5
     indice = tmp_path / "index.html"
     readme = "https://github.com/maberlanda/27-card-trick-explorer#readme"
-    assert readme in documenti[indice].links
+    repo = readme.split("#")[0]
+    esterni = {readme, f"{repo}/releases/tag/v{__version__}",
+               f"{repo}/blob/v{__version__}/docs/matematica/tabellone-fibre-kronecker.pdf"}
+    assert esterni <= set(documenti[indice].links)
     for lingua, novita in (("it", "Fibre"), ("en", "Fibres")):
         guida = tmp_path / lingua / "howto.html"
         aiuto = tmp_path / lingua / "help.html"
@@ -67,7 +70,7 @@ def test_export_bilingue_con_indici_e_collegamenti(tmp_path):
             assert ("Tabellone delle fibre" if lingua == "it" else "Fibre board") in pagina.read_text(encoding="utf-8")
     for file, documento in documenti.items():
         for link in documento.links:
-            if file == indice and link == readme:
+            if file == indice and link in esterni:
                 continue
             url = urlsplit(link)
             assert not url.scheme

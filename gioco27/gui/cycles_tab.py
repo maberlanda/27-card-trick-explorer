@@ -179,6 +179,8 @@ class CyclesFrame(ttk.Frame):
                 else:
                     copia.mostra(vista._grafo, vista._coordinate)
                 copia._seleziona(vista._indice)
+                if isinstance(vista, VistaFibre):
+                    copia.matrici.copia_da(vista.matrici)
                 copia._schede.select(vista._schede.index("current"))
                 return copia
 

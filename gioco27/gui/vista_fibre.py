@@ -9,6 +9,7 @@ from ..core.gioco_reale import digits3, indirizzo_ternario
 from ..services.grafi import Arco, GrafoOrientato, Parte, Vertice
 from ..services.riconoscimento import COSTANTI_C, analizza_fibre, posizioni_fibra
 from .i18n import get_language, tr
+from .matrici_fibre import MatriciFibre
 from .vista_grafo import VistaGrafoConTabella, finestra_grafo
 from .tooltip import attach
 
@@ -260,11 +261,22 @@ class VistaFibre(VistaGrafoConTabella):
         self._schede.insert(1, self.tabellone, text=tr("read.board"))
         self.calcolo = CalcoloFibra(self)
         self._schede.insert(2, self.calcolo, text=tr("try.formula"))
+        self.matrici = MatriciFibre(self)
+        self._schede.insert(3, self.matrici, text=tr("inc.tab"))
+        self.matrici.aggiorna()
         self._schede.bind("<<NotebookTabChanged>>", self._spazio_tabellone, add="+")
         self.bind("<Configure>", self._spazio_tabellone, add="+")
         self.tabellone.mostra(None)
 
+    def dettaglio_disponibile(self):
+        return self._schede.select() != str(self.matrici)
+
     def _spazio_tabellone(self, evento):
+        if not self.dettaglio_disponibile():
+            self._dettaglio.master.grid_remove()
+            return
+        if evento.widget == self._schede:
+            self._dettaglio.master.grid()
         # Se manca spazio, il dettaglio può scorrere mentre le due griglie restano intere.
         attivo = self._schede.select() in (str(self.tabellone), str(self.calcolo))
         righe = 10
@@ -285,6 +297,7 @@ class VistaFibre(VistaGrafoConTabella):
         fibra = self._analisi.fibre[self._indice]
         self.tabellone.mostra(fibra)
         self.calcolo.mostra(fibra.livello, fibra.cifra)
+        self.matrici.seleziona(vertice.id)
 
     def _spiega_selezione(self, lettura):
         fibra = self._analisi.fibre[self._indice]
@@ -319,6 +332,7 @@ class VistaFibre(VistaGrafoConTabella):
         if analisi is None:
             self.tabellone.mostra(None)
             self.calcolo.mostra(0, 1)
+            self.matrici.aggiorna()
 
     def _righe_tabella(self):
         if self._analisi is not None:

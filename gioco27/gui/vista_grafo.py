@@ -70,9 +70,19 @@ def finestra_grafo(parent, titolo, costruisci, chiudi):
     ttk.Button(barra, text=tr("button.close"), command=termina).pack(side="right")
     dettaglio = vista._dettaglio.master
     visibile = tk.BooleanVar(finestra, True)
-    ttk.Checkbutton(barra, text=tr("graph.detail"), variable=visibile,
-                    command=lambda: dettaglio.grid() if visibile.get() else dettaglio.grid_remove()
-                    ).pack(side="right", padx=8)
+    def aggiorna_dettaglio(_evento=None):
+        disponibile = vista.dettaglio_disponibile()
+        interruttore.state(["!disabled" if disponibile else "disabled"])
+        if disponibile and visibile.get():
+            dettaglio.grid()
+        else:
+            dettaglio.grid_remove()
+
+    interruttore = ttk.Checkbutton(barra, text=tr("graph.detail"), variable=visibile,
+                                    command=aggiorna_dettaglio)
+    interruttore.pack(side="right", padx=8)
+    vista._schede.bind("<<NotebookTabChanged>>", aggiorna_dettaglio, add="+")
+    aggiorna_dettaglio()
     finestra.protocol("WM_DELETE_WINDOW", termina)
     finestra.bind("<Escape>", termina)
 
@@ -203,6 +213,9 @@ class VistaGrafo(ttk.Frame):
         self._dettaglio = self._campo_testo(dettaglio, altezza=righe_dettaglio)
         self._area_scorribile(dettaglio, self._dettaglio)
         self.mostra(self._grafo, {})
+
+    def dettaglio_disponibile(self):
+        return True
 
     def _leggi(self, pagina):
         self._schede.select(pagina)

@@ -180,14 +180,16 @@ def esporta(destinazione):
             (cartella / "help.html").write_text(_aiuto(lingua), encoding="utf-8")
     finally:
         i18n.set_language(precedente)
-    indice = """<!doctype html>
+    indice = f"""<!doctype html>
 <html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gioco delle 27 carte · 27-card trick</title>
 <link rel="stylesheet" href="style.css"></head><body><main>
 <h1>Gioco delle 27 carte</h1>
+<p><a href="https://github.com/maberlanda/27-card-trick-explorer/releases/tag/v{__version__}">Versione {__version__} · Download</a></p>
 <p>Italiano · <a href="it/howto.html">Guida</a> · <a href="it/help.html">Aiuto</a></p>
 <p lang="en">English · <a href="en/howto.html">How-to</a> · <a href="en/help.html">Help</a></p>
+<p><a href="https://github.com/maberlanda/27-card-trick-explorer/blob/v{__version__}/docs/matematica/tabellone-fibre-kronecker.pdf">Dal tabellone al prodotto di Kronecker (PDF, italiano)</a></p>
 <p><a href="https://github.com/maberlanda/27-card-trick-explorer#readme">README del progetto su GitHub</a></p>
 </main></body></html>
 """

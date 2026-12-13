@@ -23,6 +23,7 @@ La [4.1.2 interna](release/NOTE_VERSIONE_4.1.2.md) aggiunge il Cayley di H e le 
    e introduce esercizi guidati e un tabellone interattivo per le fibre.
    La [4.1.4](release/NOTE_VERSIONE_4.1.4.md) segue i prefissi delle procedure.
    La [4.1.5](release/NOTE_VERSIONE_4.1.5.md) migliora la leggibilità su schermi piccoli e corregge la ricerca nella Guida.
+   La [4.1.6](release/NOTE_VERSIONE_4.1.6.md) introduce il percorso guidato sulle matrici delle fibre.
 3. L'[audit della roadmap](audits/AUDIT_ROADMAP_4x.md) censisce le capacità
    disponibili al 5 ottobre 2026 e propone un diverso raggruppamento di alcune attività.
    Per le decisioni recepite vale la roadmap corrente. Prima di aprire una voce, confrontare

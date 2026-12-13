@@ -20,6 +20,9 @@
   combinazione per numero anche oltre i limiti degli elenchi dettagliati.
 - **[4.1.5](NOTE_VERSIONE_4.1.5.md)** — correzione della larghezza
   di Pratica, Spettatore e Matrice con i font di Linux e della ricerca nella Guida.
+- **[4.1.6](NOTE_VERSIONE_4.1.6.md)** — approfondimento della Vista Fibre.
+  Sette passi collegano le carte alle matrici di incidenza, al prodotto di
+  Kronecker e alla ricostruzione mediante somme. Guida e Aiuto in italiano e inglese.
 - **Prossima tappa** — §1.6, confronto dei grafi ottenuti con generatori diversi.
 
 Questo documento raccoglie gli sviluppi pianificati dopo la

@@ -1,10 +1,16 @@
 # Gioco delle 27 carte
 
-[Scarica la versione 4.1.5 per Windows x64](https://github.com/maberlanda/27-card-trick-explorer/releases/download/v4.1.5/27-card-trick-explorer-4.1.5.zip) ·
-[Release e pacchetti Python](https://github.com/maberlanda/27-card-trick-explorer/releases/tag/v4.1.5) ·
-[Note della versione](docs/release/NOTE_VERSIONE_4.1.5.md)
+[Scarica la versione 4.1.6 per Windows x64](https://github.com/maberlanda/27-card-trick-explorer/releases/download/v4.1.6/27-card-trick-explorer-4.1.6.zip) ·
+[Release e pacchetti Python](https://github.com/maberlanda/27-card-trick-explorer/releases/tag/v4.1.6) ·
+[Note della versione](docs/release/NOTE_VERSIONE_4.1.6.md)
 
 Estrai tutto lo ZIP e avvia `Gioco27/Gioco27.exe`. Python è incluso.
+
+**Novità della 4.1.6** — In **Cicli → Fibre → Matrici** premi **Inizia con #91**.
+Segui la carta 11 fino al posto 7 e osserva la cifra centrale delle altre otto carte.
+In sette passi ricostruisci il tabellone e confronti conteggi e somme.
+La [dispensa illustrata con la disposizione 175](docs/matematica/tabellone-fibre-kronecker.pdf)
+sviluppa un secondo esempio.
 
 Programma didattico e di ricerca sul trucco delle 27 carte: simula il gioco
 fisico carta per carta, ne descrive la matematica (base 3, prodotti di
@@ -222,7 +228,7 @@ le classi di Γ e i prefissi in tre modalità. [Roadmap 4.x](docs/release/ROADMA
 La Guida completa è integrata nel programma. La documentazione di progetto
 (audit, decisioni, chiusure dei compartimenti, note di versione) è in
 `docs/` — vedi `docs/README.md`; le note correnti sono in
-`docs/release/NOTE_VERSIONE_4.1.5.md`. Autore e assistenza al progetto sono
+`docs/release/NOTE_VERSIONE_4.1.6.md`. Autore e assistenza al progetto sono
 indicati in `CONTRIBUTORS.md`.
 
 ## Licenza
