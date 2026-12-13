@@ -45,7 +45,7 @@ class ExplorerTabMixin:
         ttk.Label(hdr,
                   text=tr("ux3.explorer.purpose"),
                   font=("Segoe UI", 10, "italic"), foreground="#555",
-                  wraplength=580, justify="left").pack(side="left", padx=8)
+                  wraplength=520, justify="left").pack(side="left", padx=8)
 
         inp_frame = ttk.LabelFrame(
             outer, text=f"  {tr('explorer.expression')}  ", padding=(10, 2))
@@ -53,7 +53,7 @@ class ExplorerTabMixin:
         inp_frame.columnconfigure(0, weight=1)
 
         self._explorer_entry = tk.Text(
-            inp_frame, height=2, font=("Consolas", 11),
+            inp_frame, height=2, width=1, font=("Consolas", 11),
             bg="#FAFCFF", fg="#1a1a2e", padx=6, pady=4, relief="flat", wrap="word")
         self._explorer_entry.grid(row=0, column=0, sticky="ew", pady=(0, 2))
         self._explorer_entry.bind("<Control-Return>", lambda e: self._explorer_calc())
@@ -83,9 +83,11 @@ class ExplorerTabMixin:
         self._exp_tavola_btn.pack(side="left", padx=(6, 0))
         self._explorer_status = tk.StringVar(
             value=tr("ux2.result.absent") + " — " + tr("explorer.status.prompt"))
+        # Anche la riga dei comandi partecipa alla larghezza di tutte
+        # le schede. Lascia andare a capo il messaggio con i font Linux.
         ttk.Label(btn_row, textvariable=self._explorer_status,
                   font="GiocoHelp", foreground="#333",
-                  wraplength=380).pack(side="left", padx=(10, 0))
+                  wraplength=310).pack(side="left", padx=(6, 0))
 
         # una sola riga compatta: «Riga #… della Tavola» o il motivo.
         # K: la riga si mostra solo quando ha un testo; vuota occupava ~19 px
