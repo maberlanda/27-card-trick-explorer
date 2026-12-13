@@ -51,7 +51,7 @@ def test_documentazione_classificata(tracciati):
     assert not [p for p in tracciati if "/" not in p and p.endswith((".md", ".csv"))
                 and p not in {"CONTRIBUTORS.md", "README.md"}]
     documenti = {p for p in tracciati if p.startswith("docs/")}
-    corrente = ("docs/audits/", "docs/decisions/", "docs/release/")
+    corrente = ("docs/audits/", "docs/decisions/", "docs/release/", "docs/matematica/")
     archivio = ("docs/archive/audits/", "docs/archive/compartments/", "docs/archive/releases/")
     indici = {"docs/README.md", "docs/archive/README.md"}
     assert indici <= documenti

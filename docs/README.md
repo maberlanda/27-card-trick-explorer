@@ -2,7 +2,14 @@
 
 La documentazione **per l'utente** è la Guida integrata nel programma
 (scheda «Guida»; si parte dalla scheda «Inizia qui») e il [README del programma](../README.md).
-Questa cartella raccoglie la documentazione **di progetto e di sviluppo**.
+Questa cartella raccoglie la documentazione di progetto e una dispensa matematica.
+
+## Dal tabellone al prodotto di Kronecker
+
+La [dispensa in PDF](matematica/tabellone-fibre-kronecker.pdf) segue la disposizione
+175 e mostra come ricostruire il tabellone a partire dalle fibre digitali.
+Il [sorgente LaTeX](matematica/tabellone-fibre-kronecker.tex) è autonomo.
+Per generare il PDF compilarlo due volte con pdfLaTeX.
 
 ## Riprendere lo sviluppo
 
