@@ -18,8 +18,8 @@
   Gioco reale, modello generale e confronto condividono la stessa carta.
   Il riepilogo calcola le molteplicità su qualunque filtro e apre una
   combinazione per numero anche oltre i limiti degli elenchi dettagliati.
-- **[4.1.5 in verifica](NOTE_VERSIONE_4.1.5.md)** — correzione della larghezza
-  di Pratica, Spettatore e Matrice con i font di Linux.
+- **[4.1.5](NOTE_VERSIONE_4.1.5.md)** — correzione della larghezza
+  di Pratica, Spettatore e Matrice con i font di Linux e della ricerca nella Guida.
 - **Prossima tappa** — §1.6, confronto dei grafi ottenuti con generatori diversi.
 
 Questo documento raccoglie gli sviluppi pianificati dopo la
