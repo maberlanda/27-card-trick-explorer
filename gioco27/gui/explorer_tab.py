@@ -45,10 +45,10 @@ class ExplorerTabMixin:
         ttk.Label(hdr,
                   text=tr("ux3.explorer.purpose"),
                   font=("Segoe UI", 10, "italic"), foreground="#555",
-                  wraplength=520, justify="left").pack(side="left", padx=8)
+                  wraplength=580, justify="left").pack(side="left", padx=8)
 
         inp_frame = ttk.LabelFrame(
-            outer, text=f"  {tr('explorer.expression')}  ", padding=(10, 2))
+            outer, text=f"  {tr('explorer.expression')}  ", padding=(4, 2))
         inp_frame.grid(row=1, column=0, sticky="ew", pady=(0, 2))
         inp_frame.columnconfigure(0, weight=1)
 
@@ -60,34 +60,35 @@ class ExplorerTabMixin:
         self._explorer_entry.bind("<<Modified>>", self._explorer_input_changed)
         self._explorer_entry.edit_modified(False)
 
+        # Mantieni leggibile lo stato su due righe anche a 1280×720.
+        # Recupera spazio fra i pulsanti senza aumentare l’altezza
+        # della barra, condivisa da Matrice e Laboratorio.
         btn_row = ttk.Frame(inp_frame)
         btn_row.grid(row=1, column=0, sticky="w")
         ttk.Button(btn_row, text=f"▶  {tr('button.calculate')}", style="Action.TButton",
-                   command=self._explorer_calc).pack(side="left", padx=(0, 6))
+                   command=self._explorer_calc).pack(side="left", padx=(0, 3))
         ttk.Button(btn_row, text=f"✕  {tr('explorer.button.clear')}", style="Preset.TButton",
-                   command=self._explorer_clear).pack(side="left", padx=(0, 12))
+                   command=self._explorer_clear).pack(side="left", padx=(0, 3))
         self._decomp_btn = ttk.Button(
             btn_row, text=f"🔍  {tr('explorer.button.decompositions_inverse')}",
             state="disabled", command=self._explorer_find_decompositions)
-        self._decomp_btn.pack(side="left", padx=(6, 0))
+        self._decomp_btn.pack(side="left", padx=(3, 0))
         self._exp_export_btn = ttk.Button(
             btn_row, text=f"📄  {tr('explorer.button.export')}",
             state="disabled",
             command=self._explorer_export)
-        self._exp_export_btn.pack(side="left", padx=(6, 0))
+        self._exp_export_btn.pack(side="left", padx=(3, 0))
         # I2d: la T calcolata, se e' una disposizione della Tavola, vi si apre;
         # il pulsante sta con gli altri comandi, sotto resta solo il motivo
         self._exp_tavola_btn = ttk.Button(
             btn_row, text=tr("nav.show_in_table"), state="disabled",
             command=self._explorer_to_tavola)
-        self._exp_tavola_btn.pack(side="left", padx=(6, 0))
+        self._exp_tavola_btn.pack(side="left", padx=(3, 0))
         self._explorer_status = tk.StringVar(
             value=tr("ux2.result.absent") + " — " + tr("explorer.status.prompt"))
-        # Anche la riga dei comandi partecipa alla larghezza di tutte
-        # le schede. Lascia andare a capo il messaggio con i font Linux.
         ttk.Label(btn_row, textvariable=self._explorer_status,
                   font="GiocoHelp", foreground="#333",
-                  wraplength=310).pack(side="left", padx=(6, 0))
+                  wraplength=380).pack(side="left", padx=(6, 0))
 
         # una sola riga compatta: «Riga #… della Tavola» o il motivo.
         # K: la riga si mostra solo quando ha un testo; vuota occupava ~19 px
