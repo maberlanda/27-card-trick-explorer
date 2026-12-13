@@ -19,7 +19,7 @@ def text(topics):
                          tr(f"ux4.help.{topic}.body") for topic in topics)
 
 
-def banner(parent, topic, on_open_guide=None, short=None, section=None):
+def banner(parent, topic, on_open_guide=None, short=None, section=None, nota=None):
     from .help_banner import HelpBanner
 
     if on_open_guide is None:
@@ -27,5 +27,6 @@ def banner(parent, topic, on_open_guide=None, short=None, section=None):
         while owner is not None and on_open_guide is None:
             on_open_guide = getattr(owner, "_open_guide", None)
             owner = getattr(owner, "master", None)
-    return HelpBanner(parent, short or tr(f"ux4.help.{topic}.title"), text((topic,)),
+    corpo = text((topic,)) + ("\n\n" + nota if nota else "")
+    return HelpBanner(parent, short or tr(f"ux4.help.{topic}.title"), corpo,
                       on_open_guide, section or TOPICS[topic])

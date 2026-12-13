@@ -1,7 +1,7 @@
 # 4.1.6 — Dalle carte alle matrici delle fibre
 
-[Scarica lo ZIP per Windows x64](https://github.com/maberlanda/27-card-trick-explorer/releases/download/v4.1.6/27-card-trick-explorer-4.1.6.zip),
-estrailo interamente e avvia `Gioco27/Gioco27.exe`. Python è incluso.
+Tag intermedio. Il percorso è disponibile nella [versione 4.1.7](NOTE_VERSIONE_4.1.7.md)
+con la correzione degli aiuti ingranditi.
 
 ## Una carta, nove destinazioni, un tabellone
 

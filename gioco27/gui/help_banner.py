@@ -12,12 +12,12 @@ Esempio:
                guide_section="13").pack(fill="x")
 """
 import tkinter as tk
+from tkinter import ttk
 
 from .esercizi import Esercizio, PROVE
 
 from .common import rendi_azionabile
 from .i18n import tr
-from .scorrimento import AreaScorrevole
 
 
 class HelpBanner(tk.Frame):
@@ -68,14 +68,19 @@ class HelpBanner(tk.Frame):
             self._toggle.pack(side="right", padx=(0, 14))
             rendi_azionabile(self._toggle, self._toggle_long,
                              sfondo=self.BG, colore_focus=self.FG)
-            self._long_area = AreaScorrevole(self)
-            self._long_area.tela.configure(height=180, width=640, bg=self.BG)
-            self._longlbl = tk.Label(self._long_area.contenuto, text=long, bg=self.BG, fg=self.FG2,
-                                     font="GiocoHelp", wraplength=640,
-                                     justify="left")
-            self._longlbl.pack(fill="x", anchor="w")
-            self._long_area.bind("<Configure>", lambda e: self._longlbl.configure(
-                wraplength=max(180, min(900, e.width - 28))), add="+")
+            # A scala 300% una Label con tutto l'aiuto può superare i limiti
+            # geometrici di X11. Text dispone solo le righe della vista.
+            self._long_area = tk.Frame(self, height=180, width=640, bg=self.BG)
+            self._long_area.pack_propagate(False)
+            self._longtext = tk.Text(self._long_area, wrap="word", takefocus=True,
+                                     font="GiocoHelp", bg=self.BG, fg=self.FG2,
+                                     relief="flat", padx=6, pady=4, highlightcolor=self.FG)
+            scroll = ttk.Scrollbar(self._long_area, command=self._longtext.yview)
+            scroll.pack(side="right", fill="y")
+            self._longtext.pack(side="left", fill="both", expand=True)
+            self._longtext.configure(yscrollcommand=scroll.set)
+            self._longtext.insert("1.0", long)
+            self._longtext.configure(state="disabled")
 
     def _apri_guida(self):
         owner = getattr(self._on_open, "__self__", None)

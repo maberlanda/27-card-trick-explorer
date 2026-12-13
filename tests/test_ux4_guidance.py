@@ -297,7 +297,7 @@ def test_guidance_reinstall_preserves_notebook_behavior(app):
 def test_t14_topics(app, topic):
     banner = context_help.banner(app, topic, app._open_guide)
     banner._toggle_long()
-    assert banner._open and banner._longlbl.cget("text") == context_help.text((topic,))
+    assert banner._open and banner._longtext.get("1.0", "end-1c") == context_help.text((topic,))
     banner.destroy()
 
 

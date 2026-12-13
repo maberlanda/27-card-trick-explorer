@@ -23,6 +23,8 @@
 - **[4.1.6](NOTE_VERSIONE_4.1.6.md)** — approfondimento della Vista Fibre.
   Sette passi collegano le carte alle matrici di incidenza, al prodotto di
   Kronecker e alla ricostruzione mediante somme. Guida e Aiuto in italiano e inglese.
+- **[4.1.7](NOTE_VERSIONE_4.1.7.md)** — pubblicazione del percorso sulle fibre
+  con gli aiuti estesi scorrevoli anche al 300%. La 4.1.6 resta un tag intermedio.
 - **Prossima tappa** — §1.6, confronto dei grafi ottenuti con generatori diversi.
 
 Questo documento raccoglie gli sviluppi pianificati dopo la

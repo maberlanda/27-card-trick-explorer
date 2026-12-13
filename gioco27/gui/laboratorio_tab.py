@@ -46,8 +46,8 @@ class LaboratorioFrame(ttk.Frame):
         # va a capo su due righe. Erano due etichette separate (21 + 42 px,
         # la nota a capo a 1100 px): con i font di Tk 8.6 su Linux la pagina non
         # stava nella vista a 1280×720 (H2). Stesso testo, nessun contenuto tolto.
-        self._nota_legacy = context_help.banner(self, "A10", short=tr("ux4.lab.prompt"))
-        self._nota_legacy._longlbl.configure(text=self._nota_legacy._long + "\n\n" + tr("lab.legacy_note"))
+        self._nota_legacy = context_help.banner(self, "A10", short=tr("ux4.lab.prompt"),
+                                                nota=tr("lab.legacy_note"))
         self._nota_legacy.grid(row=0, column=0, sticky="ew", pady=(0, 1))
         nb = ttk.Notebook(self)
         nb.grid(row=2, column=0, sticky="nsew")

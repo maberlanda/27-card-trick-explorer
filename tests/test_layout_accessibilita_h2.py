@@ -1029,6 +1029,26 @@ def test_il_testo_di_aiuto_ingrandito_non_perde_niente(applicazione, scala,
         assert perduti == {}, perduti
 
 
+def test_aiuto_tavola_al_300_percento(applicazione):
+    _dimensiona(applicazione, "1280x720")
+    applicazione._seleziona_scheda("tavola")
+    applicazione.update()
+    banner = _banner_di(applicazione._schede["tavola"])[0]
+    with _con_scala_aiuti(applicazione, 3.0):
+        banner._toggle_long()
+        try:
+            applicazione.update()
+            testo = banner._longtext
+            assert testo.winfo_viewable() and testo.winfo_height() <= 180
+            assert testo.get("1.0", "end-1c") == banner._long
+            assert testo.yview()[1] < 1
+            testo.see("end")
+            applicazione.update()
+            assert testo.dlineinfo("end-1c") is not None
+        finally:
+            banner._toggle_long()
+
+
 def test_lo_scorrimento_si_accende_quando_il_testo_cresce(applicazione):
     """La strategia di overflow non e' decorativa: si vede accendersi.
 
