@@ -1,6 +1,6 @@
 # Roadmap della serie 4.x
 
-## Stato alla 4.1.4
+## Stato della serie 4.1.x
 
 - **4.1.0 pubblica** — M0, Posizioni e Fibre completate. Guida e Aiuto
   bilingui sono disponibili anche sul Web dopo il rilascio.
@@ -18,6 +18,8 @@
   Gioco reale, modello generale e confronto condividono la stessa carta.
   Il riepilogo calcola le molteplicità su qualunque filtro e apre una
   combinazione per numero anche oltre i limiti degli elenchi dettagliati.
+- **[4.1.5 in verifica](NOTE_VERSIONE_4.1.5.md)** — correzione della larghezza
+  di Pratica, Spettatore e Matrice con i font di Linux.
 - **Prossima tappa** — §1.6, confronto dei grafi ottenuti con generatori diversi.
 
 Questo documento raccoglie gli sviluppi pianificati dopo la

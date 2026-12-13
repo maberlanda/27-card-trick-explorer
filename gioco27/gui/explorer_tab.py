@@ -425,7 +425,9 @@ class ExplorerTabMixin:
         CELL  = 12
         SMALL = 20
 
-        outer = ttk.Frame(nb, padding=(8, 2, 8, 4))
+        # La cornice di Explorer ha già margini laterali. Riserviamo lo
+        # spazio alle griglie e ai due testi da almeno 240 px.
+        outer = ttk.Frame(nb, padding=(0, 2, 0, 4))
         nb.add(outer, text=f"  \U0001f4d0  {tr('explorer.tab.matrix')}  ")
         self._mat_scheda = outer
         outer.columnconfigure(0, weight=1)
@@ -439,7 +441,7 @@ class ExplorerTabMixin:
             fattori 3×3 e testo, che arriva fino al fondo della griglia."""
             panel = ttk.Frame(outer, relief="groove", borderwidth=1)
             panel.grid(row=0, column=col, rowspan=2, sticky="nsew",
-                       padx=(0 if col else 0, 6 if col == 0 else 0))
+                       padx=(0, 4 if col == 0 else 0))
             panel.columnconfigure(0, weight=1)
 
             title = ttk.Label(panel,
@@ -461,7 +463,7 @@ class ExplorerTabMixin:
             cv = tk.Canvas(corpo, width=cv_size+26, height=cv_size+26,
                            bg="white", highlightthickness=1,
                            highlightbackground="#AAAAAA")
-            cv.grid(row=0, column=0, rowspan=3, sticky="n", padx=(0, 8))
+            cv.grid(row=0, column=0, rowspan=3, sticky="n", padx=(0, 4))
             self._draw_empty_grid(cv, 27, CELL)
 
             cf_lbl = ttk.Label(corpo,

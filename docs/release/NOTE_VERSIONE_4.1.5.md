@@ -1,0 +1,23 @@
+# 4.1.5 — Leggibilità su schermi piccoli
+
+Correzioni successive alla [4.1.4](NOTE_VERSIONE_4.1.4.md). Il tag e i
+pacchetti della 4.1.4 restano invariati durante la verifica.
+
+## Simulatore
+
+In Pratica, con le conseguenze reali attive, le tre scelte di errore
+fisico sono disposte una per riga. Si leggono nello stesso ordine in cui
+le raggiungi con Tab. Con i font usati su Linux la riga precedente
+allargava anche la scheda Spettatore, che condivide lo stesso contenitore.
+
+## Explorer
+
+La scheda Matrice usa margini più stretti per mostrare T e la sua inversa
+a 1280×720. Le griglie 27×27, i fattori 3×3 e la larghezza minima del testo
+rimangono invariati.
+
+## Verifica
+
+Le prove di accessibilità controllano la navigazione a 1280×720, 1366×768
+e 1920×1080. Il controllo di Pratica verifica anche che le tre scelte
+abbiano spazio per il testo completo e siano allineate verticalmente.

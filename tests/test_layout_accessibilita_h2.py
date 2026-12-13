@@ -1525,6 +1525,14 @@ def test_i3_la_pratica_reale_si_raggiunge(applicazione, geometria):
     fuori = _oltre_il_bordo(applicazione, controlli)
     area = applicazione._aree_scorrevoli["simulatore"]
     assert fuori == [] or area.puo_scorrere(), [_etichetta(w) for w in fuori]
+    # Anche con font sostitutivi, le tre descrizioni restano leggibili
+    # per intero e nello stesso ordine della navigazione da tastiera.
+    prima, seconda, terza = sim._p_fisico_radios
+    for a, b in ((prima, seconda), (seconda, terza)):
+        assert a.winfo_rooty() + a.winfo_height() <= b.winfo_rooty()
+        assert a.winfo_rootx() == b.winfo_rootx()
+    for scelta in sim._p_fisico_radios:
+        assert scelta.winfo_width() >= scelta.winfo_reqwidth()
     # niente scorrimento orizzontale: la Pratica sta nella larghezza
     assert area.barre_visibili()[1] is False, sim.winfo_reqwidth()
 

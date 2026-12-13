@@ -61,7 +61,9 @@ class PraticaRealeMixin:
                                ("E3", "practice.real.physical.E3")):
             rb = ttk.Radiobutton(self._p_fisico_fr, text=tr(chiave),
                                  variable=self._p_fisico_var, value=valore)
-            rb.pack(side="left", padx=(6, 0))
+            # Una scelta per riga. La larghezza richiesta dalla Pratica
+            # determina anche quella delle altre schede del simulatore.
+            rb.pack(anchor="w", padx=(6, 0))
             self._p_fisico_radios.append(rb)
         # ordine di Tab = ordine visivo: impilamento → errore fisico → conferma
         self._p_fisico_fr.lower(self._p_confirm_btn)
