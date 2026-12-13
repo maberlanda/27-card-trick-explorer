@@ -103,6 +103,14 @@ class FiltroStadio:
                     yield p + j
 
 
+def stadio_classico(p):
+    """Classical family: P0 = P1 = identity and uniform J.
+
+    Membership does not classify general configurations' physical feasibility.
+    """
+    return p[0] == "SCD_U" and p[1] == "SCD_U" and p[3] == p[4] == p[5]
+
+
 def _scelte(valore, opzioni, stadio, chiave):
     """Normalizza il valore di una chiave nella tupla dei nomi ammessi."""
     if valore == ANY:

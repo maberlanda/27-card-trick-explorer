@@ -16,6 +16,7 @@ from .log import get_logger
 from .parallel import (COSTO_COMBO_DETTAGLIO, ExportAnnullato, ExportTooLarge,
                        atomic_write, cronometro, imap_ordered, plan_workers,
                        _check_cancelled)
+from .combinations import stadio_classico as _is_game_stage
 from .permutations import compute_stage, mat_to_perm27
 from ..i18n import get_language, set_language, tr
 
@@ -39,14 +40,6 @@ _J_IDX = {"I_3": 0, "R_U": 1}
 
 def _strip(s):
     return s.replace("_U", "")
-
-
-def _is_game_stage(p):
-    """Classical family: P0 = P1 = identity and uniform J.
-
-    Membership does not classify general configurations' physical feasibility.
-    """
-    return p[0] == "SCD_U" and p[1] == "SCD_U" and p[3] == p[4] == p[5]
 
 
 def _stage_label(p):

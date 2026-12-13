@@ -68,8 +68,10 @@ class AnalysisTabMixin:
                   text=f"📊  {tr('analysis.title')}",
                   font=("Segoe UI", 13, "bold"),
                   foreground="#1a5276").pack(side="left")
+        from .vista_prefissi import riepilogo
+        ttk.Button(hdr, text=tr("prefix.filters"), command=lambda: riepilogo(outer, self)).pack(side="right")
         ttk.Label(hdr,
-                  text=tr("ux4.analysis.scope"), wraplength=820,
+                  text=tr("ux4.analysis.scope"), wraplength=620,
                   font=("Segoe UI", 10, "italic"),
                   foreground="#555").pack(side="left")
 

@@ -14,7 +14,7 @@ La [4.1.2 interna](release/NOTE_VERSIONE_4.1.2.md) aggiunge il Cayley di H e le 
 2. La [roadmap 4.x](release/ROADMAP_4.x.md) raccoglie gli sviluppi pianificati.
    La [4.1.3 interna](release/NOTE_VERSIONE_4.1.3.md) mostra le classi laterali di H in Γ
    e introduce esercizi guidati e un tabellone interattivo per le fibre.
-   La prossima estensione riguarda i prefissi delle procedure.
+   La [4.1.4](release/NOTE_VERSIONE_4.1.4.md) segue i prefissi delle procedure.
 3. L'[audit della roadmap](audits/AUDIT_ROADMAP_4x.md) censisce le capacità
    disponibili al 5 ottobre 2026 e propone un diverso raggruppamento di alcune attività.
    Per le decisioni recepite vale la roadmap corrente. Prima di aprire una voce, confrontare

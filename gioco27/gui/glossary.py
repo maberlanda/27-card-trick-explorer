@@ -104,6 +104,7 @@ SOTTOSCHEDE_HELP = {
         ("fibres.tab", "h.fibres"),
         ("h.tab", "h.help"),
         ("gamma.tab", "gamma.help"),
+        ("prefix.tab", "prefix.help"),
     ),
 }
 

@@ -1,7 +1,10 @@
 # Gioco delle 27 carte
 
-Versione pubblica [4.1.0](https://github.com/maberlanda/27-card-trick-explorer/releases/tag/v4.1.0) ·
-Versione interna [4.1.3](docs/release/NOTE_VERSIONE_4.1.3.md)
+[Scarica la versione 4.1.4 per Windows x64](https://github.com/maberlanda/27-card-trick-explorer/releases/download/v4.1.4/27-card-trick-explorer-4.1.4.zip) ·
+[Release e pacchetti Python](https://github.com/maberlanda/27-card-trick-explorer/releases/tag/v4.1.4) ·
+[Note della versione](docs/release/NOTE_VERSIONE_4.1.4.md)
+
+Estrai tutto lo ZIP e avvia `Gioco27/Gioco27.exe`. Python è incluso.
 
 Programma didattico e di ricerca sul trucco delle 27 carte: simula il gioco
 fisico carta per carta, ne descrive la matematica (base 3, prodotti di
@@ -9,13 +12,23 @@ Kronecker, il mescolamento MSC) e permette di verificarla, esplorarla e
 riprodurla. Interfaccia grafica in italiano e inglese, con una **Guida
 integrata** organizzata come percorso (scheda «Inizia qui»).
 
-> Nella **4.1.3** apri **Inizia qui → Prima prova · Pensa a una carta**.
+> Apri **Inizia qui → Prima prova · Pensa a una carta**.
 > Scegli una carta a mente. Quante possibilità restano dopo ogni risposta?
 > Puoi provare senza preparare un mazzo o impostare una trasformazione.
 >
+> Dal livello **Intermedio**, apri **Cicli → Prefissi**. Segui la carta 1
+> dopo ogni raccolta e prova a prevedere il posto successivo. Cambia la
+> seconda mossa e confronta i quattro mazzi. Che cosa resta uguale?
+> Con **Prova tu** puoi controllare la tua previsione sulla seconda raccolta.
+> Per studiare scelte indipendenti di P e J, calcola in **Anteprima** e passa
+> a **Modello generale → Usa stadi**. **Confronto** affianca il risultato
+> di ogni tappa a quello di un gioco equivalente senza rovesciamenti.
+> In **Riepilogo filtri** puoi esplorare fino a 5.159.780.352 combinazioni
+> per numero oppure scegliere una delle T ottenute e aprire il primo esempio.
+>
 > Apri **Cicli → Classi di Γ** per confrontare
 > le tre classi da 216 trasformazioni. **Gruppo H** mostra il grafo di Cayley
-> del sottogruppo. **Espandi** offre zoom e schermo intero nelle quattro viste.
+> del sottogruppo. **Espandi** offre lo schermo intero con **F11**.
 > In un diagramma premi **F1** per leggere i simboli e provare un esempio.
 > In **Cicli → Fibre → Tabellone delle fibre** scegli una cifra e segui le
 > nove carte prima e dopo la trasformazione.
@@ -23,7 +36,6 @@ integrata** organizzata come percorso (scheda «Inizia qui»).
 > una delle nove caselle per vedere come si ricava la posizione.
 > Nelle schede avanzate **Prova tu** propone esercizi con un suggerimento
 > e una soluzione spiegata.
-> Per l'eseguibile pubblico vedi le [note della 4.1.0](docs/release/NOTE_VERSIONE_4.1.0.md).
 
 **Documentazione web** · [Guida](https://maberlanda.github.io/27-card-trick-explorer/it/howto.html)
 · [Aiuto](https://maberlanda.github.io/27-card-trick-explorer/it/help.html)
@@ -202,15 +214,15 @@ La 4.1.0 introduce un modello grafico comune e due viste. Dopo aver calcolato
 una trasformazione in Anteprima o Explorer, apri **Cicli → Posizioni** per il diagramma delle
 orbite oppure **Cicli → Fibre** per il trasporto tra fibre, le somme e la
 ricostruzione dei fattori locali. Entrambe offrono una versione testuale e
-l'export SVG. La Vista Gruppo, con i grafi di Cayley e le classi laterali,
-segue nella serie 4.1.x. [Roadmap 4.x](docs/release/ROADMAP_4.x.md)
+l'export SVG. Nella scheda Cicli puoi anche esplorare il grafo di Cayley di H,
+le classi di Γ e i prefissi in tre modalità. [Roadmap 4.x](docs/release/ROADMAP_4.x.md)
 
 ## Documentazione
 
 La Guida completa è integrata nel programma. La documentazione di progetto
 (audit, decisioni, chiusure dei compartimenti, note di versione) è in
 `docs/` — vedi `docs/README.md`; le note correnti sono in
-`docs/release/NOTE_VERSIONE_4.1.0.md`. Autore e assistenza al progetto sono
+`docs/release/NOTE_VERSIONE_4.1.4.md`. Autore e assistenza al progetto sono
 indicati in `CONTRIBUTORS.md`.
 
 ## Licenza

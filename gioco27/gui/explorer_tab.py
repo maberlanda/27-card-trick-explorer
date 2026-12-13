@@ -760,6 +760,10 @@ class ExplorerTabMixin:
             if result.get('perm') is not None:
                 self._T_origin = "Explorer"
                 self._notify_T_changed(list(result['perm']))
+                vista = getattr(getattr(self, "_cycles_frame", None), "_prefissi", None)
+                if vista:
+                    from ..services.prefissi import stadi_espliciti
+                    vista.imposta_originale(stadi_espliciti(text), self._T_origin, result['perm'])
             if hasattr(self, "_exp_export_btn") and result.get("perm") is not None:
                 self._exp_export_btn.configure(state="normal", text=tr("ux2.export.last"))
             if hasattr(self, "_decomp_btn") and result.get("inverse_perm"):

@@ -20,6 +20,7 @@ from .i18n import tr
 from .vista_fibre import VistaFibre, didascalia_fibre
 from .vista_gruppo import SchedaGruppo
 from .vista_gamma import SchedaGamma
+from .vista_prefissi import SchedaPrefissi
 from .vista_grafo import finestra_grafo
 from .vista_posizioni import VistaPosizioni, prepara_posizioni
 
@@ -41,8 +42,9 @@ class CyclesFrame(ttk.Frame):
     che la permutazione T cambia.
     """
 
-    def __init__(self, parent, on_mostra_nella_tavola=None, **kw):
+    def __init__(self, parent, on_mostra_nella_tavola=None, app=None, **kw):
         super().__init__(parent, **kw)
+        self._app = app
         self._perm = None
         self._on_mostra_nella_tavola = on_mostra_nella_tavola   # I2d
         self._numero_tavola = None
@@ -103,7 +105,7 @@ class CyclesFrame(ttk.Frame):
                   font=("Courier New", 10),
                   foreground="#555").grid(row=0, column=5, sticky="w", padx=4)
 
-        # ── Cicli | Orbite | Posizioni | Fibre | Gruppo H | Classi di Γ ──
+        # ── Cicli | Orbite | Posizioni | Fibre | Gruppo H | Classi di Γ | Prefissi ──
         nb = ttk.Notebook(self)
         nb.grid(row=2, column=0, sticky="nsew", padx=10, pady=(0, 8))
 
@@ -125,6 +127,32 @@ class CyclesFrame(ttk.Frame):
         nb.add(self._gruppo, text=f"  {tr('h.tab')}  ")
         self._gamma = SchedaGamma(nb, self._apri_fattore)
         nb.add(self._gamma, text=f"  {tr('gamma.tab')}  ")
+        self._prefissi = SchedaPrefissi(nb, self._apri_gamma, self._app)
+        nb.add(self._prefissi, text=tr("prefix.tab"))
+
+        def mostra_riepilogo(evento):
+            # Ordine, cicli e tipo riguardano la T condivisa, non la prova locale.
+            if nb.select() == str(self._prefissi):
+                hdr.grid_remove()
+                info_fr.grid_remove()
+                nb.configure(height=self._prefissi.winfo_reqheight())
+            else:
+                nb.configure(height=0)
+                hdr.grid()
+                info_fr.grid()
+            # La finestra interna della tela può conservare la vecchia altezza
+            # quando si nasconde il riepilogo senza ridimensionare l’app.
+            area = getattr(self._app, "_aree_scorrevoli", {}).get("cicli")
+            if area:
+                nb.update_idletasks()
+                area.ricalcola()
+
+        nb.bind("<<NotebookTabChanged>>", mostra_riepilogo, add="+")
+
+    def _apri_gamma(self, indice):
+        self._gamma.master.select(self._gamma)
+        self._gamma._apri()
+        self._gamma.vista._seleziona(indice)
 
     def _apri_fattore(self, numero):
         self._gruppo.master.select(self._gruppo)
@@ -286,6 +314,7 @@ class CyclesFrame(ttk.Frame):
         self._aggiorna_link_tavola()
         self._vista_posizioni.mostra(GrafoOrientato(), {})
         self._vista_fibre.mostra_analisi(None)
+        self._prefissi.reset()
         self._btn_svg.state(["disabled"])
         self._btn_fibre_svg.state(["disabled"])
         self._vista_posizioni.espandi.state(["disabled"])
@@ -305,6 +334,7 @@ class CyclesFrame(ttk.Frame):
         self._numero_tavola = numero
         self._gruppo.imposta_t(numero)
         self._gamma.imposta_t(self._perm)
+        self._prefissi.imposta_t(numero, self._perm is not None)
         if numero is None:
             self._btn_tavola.state(["disabled"])
             self._motivo_tavola.configure(

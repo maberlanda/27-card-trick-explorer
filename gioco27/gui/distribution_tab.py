@@ -19,7 +19,8 @@ from .calcolo_locale import CalcoloAnnullato, verifica_annullamento
 
 class DistributionFrame(ttk.Frame):
 
-    def __init__(self, parent, **kw):
+    def __init__(self, parent, app=None, **kw):
+        self._app = app
         super().__init__(parent, **kw)
         self._result   = None
         self._computing = False
@@ -56,6 +57,11 @@ class DistributionFrame(ttk.Frame):
                   text=tr("distribution.title"),
                   font=("Segoe UI", 12, "bold"),
                   foreground="#1a3a5c").pack(side="left")
+
+        if self._app:
+            from .vista_prefissi import riepilogo
+            ttk.Button(hdr, text=tr("prefix.filters"),
+                       command=lambda: riepilogo(self, self._app)).pack(side="right")
 
         # Controlli
         ctrl = ttk.Frame(self, padding=(10, 4, 10, 4))

@@ -14,6 +14,7 @@ PROVE = {
     "s22": ("classes", "local"),
     "s23": ("local", "classes"),
     "s21": ("hist",),
+    "s20": ("prefix",),
 }
 
 # Valori mostrati, seguiti dalla risposta attesa. Conserva gli zeri ternari.
@@ -25,6 +26,7 @@ RISPOSTE = {
     "local": (("0", "1", "2"), "1"),
     "classes": (("3", "4", "9"), "3"),
     "hist": (("3", "7", "12"), "12"),
+    "prefix": (("1", "3", "9"), "3"),
 }
 
 

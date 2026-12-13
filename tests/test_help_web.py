@@ -51,6 +51,9 @@ def test_export_bilingue_con_indici_e_collegamenti(tmp_path):
         for pagina in (guida, aiuto):
             contenuto = pagina.read_text(encoding="utf-8")
             assert i18n.CATALOGS[lingua]["first.guide"] in contenuto
+            for chiave in ("prefix.help", "prefix.lesson", "prefix.modes"):
+                for riga in i18n.CATALOGS[lingua][chiave].splitlines():
+                    assert riga in contenuto
             for prova in RISPOSTE:
                 for parte in ("q", "hint", "a"):
                     for riga in i18n.CATALOGS[lingua][f"try.{prova}.{parte}"].splitlines():

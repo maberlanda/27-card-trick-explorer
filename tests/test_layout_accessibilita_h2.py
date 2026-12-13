@@ -282,6 +282,34 @@ def test_nessun_controllo_resta_fuori_portata(applicazione, geometria):
     assert perduti == {}, perduti
 
 
+def test_prefissi_e_ritorno_al_riepilogo(applicazione):
+    _dimensiona(applicazione, "1280x720")
+    applicazione._seleziona_scheda("cicli")
+    cicli = applicazione._cycles_frame
+    vista = cicli._prefissi
+    vista.master.select(vista)
+    vista.scegli(1)
+    applicazione.update()
+    try:
+        assert not cicli._hint.winfo_ismapped()
+        area = applicazione._aree_scorrevoli["cicli"]
+        assert _nella_vista(area, vista.indizio)
+        assert vista.tela.xview() == (0.0, 1.0)
+        assert vista.tela.yview() == (0.0, 1.0)
+        vista.schede.select(1)
+        applicazione.update()
+        assert vista.tabella.winfo_ismapped()
+        for carta in range(27):
+            valori = vista.tabella.item(str(carta), "values")
+            assert list(map(int, valori)) == [carta] + [
+                nodo.elemento.perm[carta] for nodo in vista.nodi]
+        vista.schede.select(0)
+    finally:
+        vista.master.select(cicli._cycles_tab)
+        applicazione.update()
+    assert cicli._hint.winfo_ismapped()
+
+
 def test_le_aree_scorrevoli_mostrano_le_barre_solo_quando_servono(applicazione):
     """Se il contenuto ci sta, l'area non aggiunge niente da guardare."""
     _dimensiona(applicazione, "1920x1080")
@@ -522,6 +550,7 @@ CANVAS = {
     "onboarding_tab.py":  "struttura — la tela che fa scorrere la scheda",
     "distribution_tab.py": "informativo — l'istogramma delle decomposizioni",
     "explorer_tab.py":    "informativo — le matrici 27×27 e i fattori 3×3",
+    "vista_prefissi.py":  "informativo — mazzi per stadio con confronto tabellare",
     "vista_grafo.py":     "informativo — i grafi di Posizioni e Fibre con equivalente tabellare",
 }
 
@@ -609,7 +638,8 @@ def test_i_canvas_informativi_hanno_tutti_un_alternativa():
     """Se ne compare uno informativo nuovo, deve portarsi dietro il testo."""
     informativi = {nome for nome, ruolo in CANVAS.items()
                    if ruolo.startswith("informativo")}
-    assert informativi == {"distribution_tab.py", "explorer_tab.py", "vista_grafo.py"}
+    assert informativi == {"distribution_tab.py", "explorer_tab.py", "vista_grafo.py",
+                           "vista_prefissi.py"}
 
     from gioco27.gui.distribution_tab import DistributionFrame
     from gioco27.gui.explorer_tab import ExplorerTabMixin
@@ -915,6 +945,7 @@ def test_nessuna_rotta_mostra_piu_un_errore_di_sistema_nudo():
     assert incorniciate == {
         "vista_gruppo.py": 1,       # SVG e CSV di H
         "vista_gamma.py": 1,        # SVG e CSV delle classi laterali
+        "vista_prefissi.py": 2,     # SVG e CSV dei prefissi
         "analysis_tab.py": 5,        # TXT, CSV, Excel, HTML, PDF
         "app.py": 1,                 # pulizia della cache
         "cayley_dialog.py": 2,

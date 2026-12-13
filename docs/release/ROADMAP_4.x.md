@@ -1,6 +1,6 @@
 # Roadmap della serie 4.x
 
-## Stato alla 4.1.3
+## Stato alla 4.1.4
 
 - **4.1.0 pubblica** — M0, Posizioni e Fibre completate. Guida e Aiuto
   bilingui sono disponibili anche sul Web dopo il rilascio.
@@ -12,7 +12,13 @@
   confronta le tre classi laterali di H in Γ. Il percorso didattico include
   la prima prova con le carte, la lettura dei grafi, il tabellone delle fibre,
   il calcolo di F(i,t) e sette esercizi con indizi e soluzioni in italiano e inglese.
-- **Prossima tappa** — §1.5, prefissi delle procedure e aggiunta di uno stadio.
+- **[4.1.4](NOTE_VERSIONE_4.1.4.md)** — §1.5, percorso dei prefissi.
+  La vista segue una procedura da zero a tre stadi e mostra gli effetti sul
+  mazzo e sulla carta selezionata. Le trasformazioni sono collegate alle classi di Γ.
+  Gioco reale, modello generale e confronto condividono la stessa carta.
+  Il riepilogo calcola le molteplicità su qualunque filtro e apre una
+  combinazione per numero anche oltre i limiti degli elenchi dettagliati.
+- **Prossima tappa** — §1.6, confronto dei grafi ottenuti con generatori diversi.
 
 Questo documento raccoglie gli sviluppi pianificati dopo la
 [4.0.3](../archive/releases/NOTE_VERSIONE_4.0.3.md) di *Gioco delle 27 carte*.

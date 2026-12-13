@@ -1131,14 +1131,21 @@ class App(PreviewTabMixin, AnalysisTabMixin, ExplorerTabMixin,
         self._guide_origin_window = None
         self._guide_restore_grab = False
     # ── Tab Cicli ───────────────────────────────────────────────────────────
+    def _calcola_stadi(self, params):
+        """Pubblica il percorso attraverso lo stesso calcolo dell’Anteprima."""
+        for riga, valori in zip(self._prev_vars, params):
+            for nome, valore in zip(("p0", "p1", "p2", "j0", "j1", "j2"), valori):
+                riga[nome].set(valore)
+        self._calcola_anteprima()
+
     def _build_cycles_tab(self, nb):
         self._cycles_frame = CyclesFrame(
-            nb, on_mostra_nella_tavola=lambda n: self._mostra_nella_tavola(n))
+            nb, app=self, on_mostra_nella_tavola=lambda n: self._mostra_nella_tavola(n))
         return self._cycles_frame
 
     # ── Tab Distribuzione ───────────────────────────────────────────────────
     def _build_distrib_tab(self, nb):
-        self._distrib_frame = DistributionFrame(nb)
+        self._distrib_frame = DistributionFrame(nb, app=self)
         return self._distrib_frame
 
     # ── Tab Simulatore ──────────────────────────────────────────────────────
@@ -1152,6 +1159,12 @@ class App(PreviewTabMixin, AnalysisTabMixin, ExplorerTabMixin,
         """Il simulatore ha calcolato una nuova sequenza di gioco."""
         self._T_origin = tr("tab.simulator")
         self._notify_T_changed(perm_27)
+        sessione = getattr(getattr(self, "_simulator_frame", None), "_sessione", None)
+        vista = getattr(getattr(self, "_cycles_frame", None), "_prefissi", None)
+        if sessione and vista:
+            from ..services.procedure import ProceduraGioco, parametri_gioco_reale
+            procedura = ProceduraGioco(tuple(sessione.piano["mescolamenti"]), (0, 0, 0))
+            vista.imposta_originale(parametri_gioco_reale(procedura), self._T_origin, perm_27)
         if hasattr(self, "_sessione_nota"):
             self._sessione_nota("simulatore")
 

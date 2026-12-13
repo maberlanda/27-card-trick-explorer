@@ -237,3 +237,6 @@ class PreviewTabMixin:
             self._prev_export_btn.configure(state="normal", text=tr("ux2.export.last"))
         self._T_origin = tr("tab.preview")
         self._notify_T_changed(list(T_perm))
+        vista = getattr(getattr(self, "_cycles_frame", None), "_prefissi", None)
+        if vista:
+            vista.imposta_originale(params, self._T_origin, T_perm)
