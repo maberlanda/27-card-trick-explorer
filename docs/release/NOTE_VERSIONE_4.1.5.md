@@ -16,6 +16,11 @@ La scheda Matrice usa margini più stretti per mostrare T e la sua inversa
 a 1280×720. Le griglie 27×27, i fattori 3×3 e la larghezza minima del testo
 rimangono invariati.
 
+## Guida
+
+La ricerca usa il testo Unicode della Guida per evitare un arresto di Tk su
+Linux. Continua dal risultato precedente e riparte dall’inizio dopo l’ultimo.
+
 ## Verifica
 
 Le prove di accessibilità controllano la navigazione a 1280×720, 1366×768

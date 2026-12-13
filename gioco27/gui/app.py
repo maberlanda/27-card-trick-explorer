@@ -1015,7 +1015,7 @@ class App(PreviewTabMixin, AnalysisTabMixin, ExplorerTabMixin,
         self._guide_return.pack(side="left", padx=6)
         self._guide_feedback = ttk.Label(nav)
         self._guide_feedback.pack(side="left")
-        self._guide_search_end = "1.0"
+        self._guide_search_end = 0
 
         txt = tk.Text(frame, wrap="word", font=("Segoe UI", 11),
                       bg="#FAFCFF", fg="#1a1a2e",
@@ -1101,17 +1101,27 @@ class App(PreviewTabMixin, AnalysisTabMixin, ExplorerTabMixin,
         txt.tag_remove("search_hit", "1.0", "end")
         if not term:
             return
-        start = getattr(self, "_guide_search_end", "1.0")
-        found = txt.search(term, start, stopindex="end", nocase=True)
-        if not found:
-            found = txt.search(term, "1.0", stopindex=start, nocase=True)
-        self._guide_feedback.configure(text="" if found else tr("ux4.guide.not_found"))
-        if found:
-            end = f"{found}+{len(term)}c"
+        # Tk 8.6 su Linux può arrestarsi in Text.search su questa guida.
+        # Cerca nel testo Unicode e converti solo gli estremi in indici Tk.
+        import re
+        testo = txt.get("1.0", "end-1c")
+        cerca = re.compile(re.escape(term), re.IGNORECASE)
+        start = self._guide_search_end if getattr(self, "_guide_term", None) == term else 0
+        hit = cerca.search(testo, start) or cerca.search(testo)
+        self._guide_term = term
+        self._guide_search_end = hit.end() if hit else 0
+        self._guide_feedback.configure(text="" if hit else tr("ux4.guide.not_found"))
+        if hit:
+            def indice(offset):
+                riga = testo.count("\n", 0, offset) + 1
+                prefisso = testo[testo.rfind("\n", 0, offset)+1:offset]
+                colonna = txt.tk.call("string", "length", prefisso)
+                return f"{riga}.{colonna}"
+
+            found = indice(hit.start())
             txt.tag_configure("search_hit", background="#FFE082")
-            txt.tag_add("search_hit", found, end)
+            txt.tag_add("search_hit", found, indice(hit.end()))
             txt.see(found)
-            self._guide_search_end = end
 
     def _guide_back(self):
         origin = getattr(self, "_guide_origin", None)

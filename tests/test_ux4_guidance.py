@@ -236,7 +236,16 @@ def test_t11_guide_contents_search_return(app):
     assert app._guide_text.tag_ranges("toc_1")
     app._guide_query.set("Kronecker")
     app._guide_search()
-    assert app._guide_text.tag_ranges("search_hit")
+    txt = app._guide_text
+    primo = txt.tag_ranges("search_hit")
+    assert txt.get(*primo).lower() == "kronecker"
+    app._guide_search_end = len(txt.get("1.0", "end-1c"))
+    app._guide_search()
+    assert txt.tag_ranges("search_hit") == primo
+    app._guide_query.set(".*[inesistente]")
+    app._guide_search()
+    assert not txt.tag_ranges("search_hit")
+    assert app._guide_feedback.cget("text")
     app._guide_back()
     assert app._nb.select() == str(app._schede["explorer"])
 
