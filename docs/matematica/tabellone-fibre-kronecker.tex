@@ -1,0 +1,1039 @@
+% Compilare due volte con pdflatex. Documento autonomo, senza figure esterne.
+\documentclass[a4paper,12pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[italian]{babel}
+\usepackage{lmodern,amsmath,amssymb,booktabs,xcolor,fancyhdr}
+\usepackage[left=25mm,right=25mm,top=25mm,bottom=24mm,headheight=15pt]{geometry}
+\definecolor{blu}{HTML}{174767}
+\definecolor{verde}{HTML}{006955}
+\definecolor{chiaro}{HTML}{EDF5F7}
+\usepackage[colorlinks=true,linkcolor=verde,urlcolor=verde,
+ pdftitle={Dal tabellone al prodotto di Kronecker},pdfsubject={Fibre digitali nel gioco delle 27 carte}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{blu}Il gioco delle 27 carte}
+\fancyhead[R]{\small\sffamily\color{blu}Tabellone, fibre e matrici}
+\fancyfoot[L]{\small\sffamily\color{blu}\nouppercase{\rightmark}}
+\fancyfoot[R]{\sffamily\thepage}
+\renewcommand{\sectionmark}[1]{\markright{\thesection\quad #1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt}
+\setlength{\emergencystretch}{1.5em}
+\renewcommand{\arraystretch}{1.16}
+\linespread{1.06}\raggedbottom
+\newcommand{\livello}[1]{\clearpage\section{#1}}
+\newcommand{\passo}[1]{\par\medskip{\large\sffamily\bfseries\color{blu}#1}\par\nobreak}
+\newcommand{\idea}[1]{\par\smallskip\begingroup\setlength{\fboxsep}{8pt}%
+\noindent\colorbox{chiaro}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{blu}#1}}\par\endgroup\smallskip}
+\newcommand{\D}{\mathcal D}
+\newcommand{\X}{\mathcal X}
+\newcommand{\M}{\mathrm{MSC}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\sig}[1]{\mathsf{#1}}
+\newcommand{\ter}[1]{(#1)_3}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\fine}{\hfill\(\square\)}
+\begin{document}
+{\sffamily\bfseries\color{blu}\LARGE Dal tabellone al prodotto di Kronecker\par}
+{\large\color{verde}Come nove caselle descrivono il movimento di ventisette carte\par}
+\section{Il posto di una carta}
+Numeriamo i posti del mazzo da \(0\) a \(26\), dall'alto verso il basso. Diamo a ogni
+carta il numero del posto che occupa all'inizio. Dopo aver mescolato il mazzo,
+il numero scritto sulla carta è rimasto lo stesso. Il suo posto può essere cambiato.
+
+\idea{\textbf{La domanda.} Come può un tabellone di sole nove caselle dirci,
+per ciascuna delle 27 carte, dove andrà a finire? Vedremo che ciascuna casella
+dà una sola informazione, ma la dà contemporaneamente per nove carte.}
+
+\passo{1.1 \quad Tre cifre per un posto}
+Poniamo \(\D=\{0,1,2\}\) e \(\X=\{0,1,\ldots,26\}\). Ogni \(x\in\X\) si scrive
+in un solo modo come
+\[
+ x=9x_2+3x_1+x_0=\ter{x_2x_1x_0},\qquad x_2,x_1,x_0\in\D.
+\]
+Le cifre \(x_2,x_1,x_0\) indicano rispettivamente il blocco di nove posti,
+la terna dentro il blocco e il posto dentro la terna. Ogni volta si conta da zero.
+Per esempio, \(16=9\cdot1+3\cdot2+1=\ter{121}\).
+Conserviamo gli zeri iniziali, come in \(1=\ter{001}\).
+
+Per ricavare la cifra di livello \(i\) si divide per \(3^i\), si prende la parte
+intera e si calcola il resto della divisione per tre. Scriveremo
+\[
+ \pi_i(x)=x_i=\left\lfloor x/3^i\right\rfloor\bmod 3,\qquad i\in\D.
+\]
+Questo permette di passare liberamente da un intero alla sua terna di cifre.
+
+\passo{1.2 \quad Due domande, due permutazioni}
+Indichiamo con \(T\colon\X\to\X\) la permutazione che porta ogni carta
+dal posto iniziale al posto finale. Ogni posto riceve esattamente una carta.
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Domanda & Risposta\\ \midrule
+Dove va la carta \(x\)? & \(y=T(x)\)\\
+Quale carta si trova alla fine nel posto \(y\)? & \(x=T^{-1}(y)\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+Il mazzo finale, letto dall'alto, è dunque
+\(\bigl(T^{-1}(0),T^{-1}(1),\ldots,T^{-1}(26)\bigr)\).
+Questa convenzione fissa anche il significato delle righe e delle colonne
+della matrice che costruiremo.
+
+\livello{La lettura gerarchica del tabellone}
+Usiamo le lettere \(\sig{S},\sig{C},\sig{D}\) per le cifre \(0,1,2\).
+In ogni riga compaiono tutte e tre le lettere, ciascuna una volta.
+La condizione precisa è \(\{a_i,b_i,c_i\}=\{\sig S,\sig C,\sig D\}\)
+per ogni \(i\). In particolare, \(a_i\) e \(c_i\) devono essere diversi.
+\[
+\begin{array}{c|ccc}
+ i\backslash t&0&1&2\\ \hline
+ 2&a_2&b_2&c_2\\
+ 1&a_1&b_1&c_1\\
+ 0&a_0&b_0&c_0
+\end{array}
+\qquad\qquad
+\begin{array}{c|ccc}
+ i\backslash t&0&1&2\\ \hline
+ 2&\sig C&\sig D&\sig S\\
+ 1&\sig D&\sig C&\sig S\\
+ 0&\sig S&\sig D&\sig C
+\end{array}
+\]
+A sinistra c'è lo schema generale. A destra c'è il tabellone diretto
+della disposizione n.~175 dell'Explorer, che useremo fino alla fine.
+
+\passo{2.1 \quad Leggere una casella}
+Chiamiamo \(\sigma_i(t)\) il valore numerico nella riga \(i\), colonna \(t\).
+La colonna indica la cifra in ingresso, la casella quella in uscita.
+Per esempio, la riga superiore \(\sig{CDS}\) significa
+\(\sigma_2(0)=1,\ \sigma_2(1)=2,\ \sigma_2(2)=0\).
+Ogni riga definisce una permutazione di \(\D\).
+
+Per la carta \(16=\ter{121}\) leggiamo, dall'alto, le colonne \(1,2,1\).
+Troviamo \(\sig{D},\sig{S},\sig{D}\), ossia \(\ter{202}=20\). In generale
+\begin{equation}\label{eq:cifre}
+ \boxed{T(x)=9\sigma_2(x_2)+3\sigma_1(x_1)+\sigma_0(x_0).}
+\end{equation}
+Si dice che \(T\) è \textbf{digitalmente separabile} perché ogni cifra
+del risultato dipende soltanto dalla cifra di ingresso dello stesso livello.
+
+\passo{2.2 \quad Leggere tutte le caselle nell'ordine giusto}
+Scorriamo i posti da 0 a 26. Nella scrittura ternaria cambia per prima
+la cifra di peso 1, poi quella di peso 3, infine quella di peso 9.
+Indicando le lettere col loro valore numerico, le prime letture sono
+\[
+\begin{array}{c|ccc}
+x&0&1&2\\ \hline
+T(x)&\ter{a_2a_1a_0}&\ter{a_2a_1b_0}&\ter{a_2a_1c_0}\\[2pt]
+x&3&4&5\\ \hline
+T(x)&\ter{a_2b_1a_0}&\ter{a_2b_1b_0}&\ter{a_2b_1c_0}
+\end{array}
+\]
+Ai posti \(6,7,8\) la cifra centrale è \(c_1\). Al posto 9 si riparte
+da \(\ter{b_2a_1a_0}\) e al posto 18 da \(\ter{c_2a_1a_0}\).
+
+\idea{La riga inferiore compie nove letture complete, la centrale tre,
+la superiore una. Ad ogni passo si sceglie una casella per riga.
+Le tre colonne scelte possono essere diverse.}
+
+\livello{Dalle destinazioni al mazzo finale}
+\passo{3.1 \quad Le due successioni della disposizione 175}
+Applichiamo la lettura gerarchica al tabellone diretto. Per invertire il
+procedimento, in ogni riga cerchiamo in quale colonna si trova la lettera
+desiderata. Per esempio, nella riga \(\sig{CDS}\) le lettere
+\(\sig S,\sig C,\sig D\) si trovano rispettivamente nelle colonne \(2,0,1\).
+La riga inversa è quindi \(\sig{DSC}\).
+\[
+\begin{array}{c|ccc}
+ T&0&1&2\\ \hline
+ 2&\sig C&\sig D&\sig S\\1&\sig D&\sig C&\sig S\\0&\sig S&\sig D&\sig C
+\end{array}
+\qquad
+\begin{array}{c|ccc}
+ T^{-1}&0&1&2\\ \hline
+ 2&\sig D&\sig S&\sig C\\1&\sig D&\sig C&\sig S\\0&\sig S&\sig D&\sig C
+\end{array}
+\]
+Le due righe inferiori sono uguali nei due tabelloni perché ciascuna
+scambia due valori e lascia fermo il terzo. Applicare due volte lo stesso
+scambio riporta al punto di partenza.
+\begin{center}
+\begin{tabular}{@{}c|rrr|rrr|rrr@{}}
+\multicolumn{10}{c}{\textbf{Destinazioni delle carte, in ordine di carta}}\\
+\toprule
+Carta \(x\)&0&1&2&3&4&5&6&7&8\\
+\(T(x)\)&15&17&16&12&14&13&9&11&10\\ \midrule
+Carta \(x\)&9&10&11&12&13&14&15&16&17\\
+\(T(x)\)&24&26&25&21&23&22&18&\textbf{20}&19\\ \midrule
+Carta \(x\)&18&19&20&21&22&23&24&25&26\\
+\(T(x)\)&6&8&7&3&5&4&0&2&1\\ \bottomrule
+\end{tabular}
+
+\medskip
+\begin{tabular}{@{}c|rrr|rrr|rrr@{}}
+\multicolumn{10}{c}{\textbf{Mazzo finale, in ordine di posto}}\\
+\toprule
+Posto \(y\)&0&1&2&3&4&5&6&7&8\\
+\(T^{-1}(y)\)&24&26&25&21&23&22&18&20&19\\ \midrule
+Posto \(y\)&9&10&11&12&13&14&15&16&17\\
+\(T^{-1}(y)\)&6&8&7&3&5&4&0&\textbf{2}&1\\ \midrule
+Posto \(y\)&18&19&20&21&22&23&24&25&26\\
+\(T^{-1}(y)\)&15&17&\textbf{16}&12&14&13&9&11&10\\ \bottomrule
+\end{tabular}
+\end{center}
+La carta 16 va al posto 20. La carta che occupa il posto 16 è invece la 2.
+Per controllare la lettura basta cercare il 16 nella tabella inferiore.
+
+\passo{3.2 \quad Se il tabellone descrive direttamente il mazzo}
+Si può partire dalle carte disposte in ordine finale. In tal caso la
+funzione letta è \(L(y)=T^{-1}(y)\). Tutte le costruzioni che seguono
+valgono anche per \(L\), sostituendo ogni \(\sigma_i\) con \(\sigma_i^{-1}\).
+L'ordine verticale delle tre righe resta invariato.
+
+\livello{Le nove fibre digitali}
+\passo{4.1 \quad Fissare una cifra}
+Fissiamo il livello \(i\) e il valore \(t\). La \textbf{fibra digitale}
+\(F(i,t)\) è l'insieme dei posti che hanno cifra \(t\) al livello \(i\).
+\[
+ F(i,t)=\pi_i^{-1}(\{t\})=\{x\in\X:x_i=t\}.
+\]
+Il simbolo \(\pi_i^{-1}(\{t\})\) indica tutti gli ingressi che danno
+uscita \(t\). La proiezione \(\pi_i\) perde le altre due cifre e perciò
+non ha un'inversa come funzione. Restano due scelte indipendenti fra tre
+valori ciascuna, cioè \(3^2=9\) posti.
+
+Possiamo generarli senza esaminare tutti i numeri da 0 a 26. Nelle formule
+seguenti \(u,v\) variano indipendentemente in \(\D\).
+\[
+\begin{aligned}
+ F(2,t)&=\{9t+3u+v:u,v\in\D\},\\
+ F(1,t)&=\{9u+3t+v:u,v\in\D\},\\
+ F(0,t)&=\{9u+3v+t:u,v\in\D\}.
+\end{aligned}
+\]
+Per esempio, \(F(0,1)\) si ottiene partendo da 1 e aggiungendo 3
+fino a 25. Nella tabella, ogni asterisco è una cifra libera.
+\begin{center}
+\begin{tabular}{@{}ccl@{}}
+\toprule
+Fibra & Indirizzo & Posti in ordine crescente\\ \midrule
+\(F(2,0)\)&\(0**\)&0, 1, 2, 3, 4, 5, 6, 7, 8\\
+\(F(2,1)\)&\(1**\)&9, 10, 11, 12, 13, 14, 15, 16, 17\\
+\(F(2,2)\)&\(2**\)&18, 19, 20, 21, 22, 23, 24, 25, 26\\ \midrule
+\(F(1,0)\)&\(*0*\)&0, 1, 2, 9, 10, 11, 18, 19, 20\\
+\(F(1,1)\)&\(*1*\)&3, 4, 5, 12, 13, 14, 21, 22, 23\\
+\(F(1,2)\)&\(*2*\)&6, 7, 8, 15, 16, 17, 24, 25, 26\\ \midrule
+\(F(0,0)\)&\(**0\)&0, 3, 6, 9, 12, 15, 18, 21, 24\\
+\(F(0,1)\)&\(**1\)&1, 4, 7, 10, 13, 16, 19, 22, 25\\
+\(F(0,2)\)&\(**2\)&2, 5, 8, 11, 14, 17, 20, 23, 26\\ \bottomrule
+\end{tabular}
+\end{center}
+
+\passo{4.2 \quad Blocchi, terne e colonne}
+Scriviamo i posti in nove righe da tre, cominciando con \(0,1,2\).
+Ogni colonna verticale è una fibra di livello 0. Ogni blocco di tre righe
+consecutive, a partire dalle righe 0, 3 o 6, è una fibra di livello 2.
+Per il livello 1 scegliamo la stessa riga in ciascuno dei tre blocchi.
+
+\idea{A livello fissato le tre fibre sono disgiunte e coprono tutti i posti.
+Formano una \textbf{partizione}. I tre livelli danno tre partizioni diverse
+dello stesso mazzo. Ogni posto appartiene a una fibra per livello.}
+
+\livello{Come si muove una fibra}
+\passo{5.1 \quad La casella come istruzione collettiva}
+Per un insieme \(A\subseteq\X\) scriviamo \(T(A)=\{T(x):x\in A\}\).
+Se \(x\in F(i,t)\), la formula~\eqref{eq:cifre} assegna alla cifra \(i\)
+di \(T(x)\) il valore \(\sigma_i(t)\), qualunque siano le altre cifre.
+Abbiamo così un'inclusione. Poiché \(T\) è iniettiva, i nove posti di partenza
+hanno nove immagini distinte. La fibra di arrivo contiene esattamente nove
+posti. L'inclusione è dunque un'uguaglianza.
+\begin{equation}\label{eq:fibra}
+ \boxed{T(F(i,t))=F(i,\sigma_i(t)).}
+\end{equation}
+Per la disposizione 175 leggiamo i seguenti trasporti.
+\[
+\begin{array}{c|ccc}
+ &t=0&t=1&t=2\\ \hline
+i=2&F(2,0)\to F(2,1)&F(2,1)\to F(2,2)&F(2,2)\to F(2,0)\\
+i=1&F(1,0)\to F(1,2)&F(1,1)\to F(1,1)&F(1,2)\to F(1,0)\\
+i=0&F(0,0)\to F(0,0)&F(0,1)\to F(0,2)&F(0,2)\to F(0,1)
+\end{array}
+\]
+Le prime nove immagini del §3 sono
+\(15,17,16,12,14,13,9,11,10\).
+Riordinate, danno tutti i posti da 9 a 17.
+La fibra è un \emph{insieme}. Per conoscere anche l'ordine interno
+occorre leggere le altre due righe del tabellone.
+
+\passo{5.2 \quad Dalle tre fibre alla carta}
+Due fibre di livelli diversi hanno tre posti in comune, perché rimane
+libera una cifra. Con tre livelli distinti le cifre sono tutte determinate.
+\[
+ F(2,r)\cap F(1,s)\cap F(0,t)=\{9r+3s+t\}.
+\]
+Ritroviamo la carta 16 fissando le cifre una alla volta.
+\[
+\begin{aligned}
+ F(2,1)\cap F(1,2)&=\{15,16,17\},\\
+ \{15,16,17\}\cap F(0,1)&=\{16\}.
+\end{aligned}
+\]
+Una permutazione conserva le intersezioni. Infatti, se una posizione
+appartiene a più immagini, la sua unica controimmagine appartiene a tutti
+gli insiemi di partenza. Trasportiamo allora le tre fibre della carta 16.
+\[
+ \{T(16)\}=F(2,2)\cap F(1,0)\cap F(0,2)
+ =\{18,19,20\}\cap F(0,2)=\{20\}.
+\]
+\idea{Una casella indica la destinazione di una fibra. Una riga permuta
+tre fibre. Tre caselle, una per livello, individuano per intersezione
+un unico posto di arrivo.}
+
+\livello{Dalle lettere alle matrici di permutazione}
+\passo{6.1 \quad Dove si mette l'uno?}
+Numeriamo righe e colonne da zero. Nella matrice \(M_T\) la colonna
+\(x\) corrisponde alla carta di partenza e la riga \(y\) al posto di arrivo.
+Poniamo
+\[
+ (M_T)_{y,x}=
+ \begin{cases}1&\text{se }y=T(x),\\0&\text{altrimenti.}\end{cases}
+\]
+In ogni colonna c'è un solo 1 perché ogni carta ha una destinazione.
+In ogni riga c'è un solo 1 perché ogni posto riceve una carta.
+Se \(e_x\) è il vettore colonna con un 1 al posto \(x\) e zeri altrove,
+allora \(M_T e_x=e_{T(x)}\).
+
+\passo{6.2 \quad Una matrice per ogni riga del tabellone}
+Definiamo la matrice locale \(P_i\) con la stessa regola,
+\((P_i)_{u,t}=1\) se \(u=\sigma_i(t)\) e 0 negli altri casi.
+Leggiamo una sigla da sinistra a destra.
+Per ciascuna colonna mettiamo l'uno nella riga 0 per \(\sig S\),
+nella riga 1 per \(\sig C\), nella riga 2 per \(\sig D\).
+\[
+\begin{array}{c@{\qquad}c@{\qquad}c}
+\sig{CDS}&\sig{DCS}&\sig{SDC}\\[3pt]
+ P_2=\begin{pmatrix}0&0&1\\1&0&0\\0&1&0\end{pmatrix}&
+ P_1=\begin{pmatrix}0&0&1\\0&1&0\\1&0&0\end{pmatrix}&
+ P_0=\begin{pmatrix}1&0&0\\0&0&1\\0&1&0\end{pmatrix}
+\end{array}
+\]
+Per controllare \(P_2\), leggiamo la sua prima colonna dall'alto.
+L'uno è al centro, dunque \(0\mapsto1\), come indica la lettera \(\sig C\).
+
+\passo{6.3 \quad Il mazzo come vettore}
+Sia \(v_x\) il valore scritto sulla carta che si trova inizialmente al
+posto \(x\). Indicando con \(w_y\) il valore che si legge alla fine al
+posto \(y\), il prodotto matrice-vettore dà
+\[
+ w_y=\sum_{x=0}^{26}(M_T)_{y,x}v_x=v_{T^{-1}(y)}.
+\]
+Infatti nella riga \(y\) sopravvive solo il termine con \(T(x)=y\).
+Se \(v_x=x\), il vettore \(w\) è proprio il mazzo finale del §3.
+
+\idea{\textbf{Controllo del verso.} L'uno in riga 20, colonna 16 si legge
+sia come \(T(16)=20\) sia come \(T^{-1}(20)=16\). Scambiando righe e colonne
+si ottiene la matrice trasposta, quindi \(M_T^{\mathsf T}=M_{T^{-1}}\).}
+
+\livello{La costruzione per blocchi}
+\passo{7.1 \quad La regola di Kronecker}
+Il prodotto di Kronecker \(A\otimes B\) sostituisce ogni entrata \(a_{uv}\)
+di \(A\) con il blocco \(a_{uv}B\). Se \(A\) è una matrice di permutazione,
+ogni 1 viene sostituito da una copia di \(B\) e ogni 0 da un blocco nullo
+delle stesse dimensioni. Indichiamo con \(O_m\) la matrice nulla \(m\times m\).
+
+\passo{7.2 \quad Dal basso verso l'alto}
+Partiamo da \(P_0\), ottenuta con la riga \(\sig{SDC}\).
+La riga centrale \(\sig{DCS}\) stabilisce dove disporne tre copie.
+\[
+ Q=P_1\otimes P_0=
+ \begin{pmatrix}O_3&O_3&P_0\\ O_3&P_0&O_3\\ P_0&O_3&O_3\end{pmatrix}
+ =\left(\begin{array}{ccc|ccc|ccc}
+ 0&0&0&0&0&0&1&0&0\\
+ 0&0&0&0&0&0&0&0&1\\
+ 0&0&0&0&0&0&0&1&0\\ \hline
+ 0&0&0&1&0&0&0&0&0\\
+ 0&0&0&0&0&1&0&0&0\\
+ 0&0&0&0&1&0&0&0&0\\ \hline
+ 1&0&0&0&0&0&0&0&0\\
+ 0&0&1&0&0&0&0&0&0\\
+ 0&1&0&0&0&0&0&0&0
+ \end{array}\right).
+\]
+La riga superiore \(\sig{CDS}\) stabilisce dove collocare tre copie di \(Q\).
+Otteniamo una matrice \(27\times27\) con 27 uni e 702 zeri.
+\[
+ P_2\otimes Q=
+ \begin{pmatrix}O_9&O_9&Q\\Q&O_9&O_9\\O_9&Q&O_9\end{pmatrix}.
+\]
+La prima colonna di blocchi riguarda le carte da 0 a 8.
+L'unica copia di \(Q\) in quella colonna è nella seconda riga di blocchi.
+Tutte le nove carte vanno quindi nei posti da 9 a 17.
+
+\passo{7.3 \quad Seguire un solo 1}
+La colonna 16 è la colonna interna \(16-9=7\) del secondo gruppo.
+In quel gruppo \(Q\) è in basso, perciò la riga finale partirà da 18.
+Dentro \(Q\), la colonna \(7=3\cdot2+1\) incontra \(P_0\) in alto a destra.
+La colonna 1 di \(P_0\) ha l'uno nella riga 2. La riga cercata è dunque
+\(18+3\cdot0+2=20\). Nel prossimo paragrafo dimostriamo che la regola
+funziona per ogni colonna.
+
+\livello{La formula del prodotto mediante le fibre}
+\passo{8.1 \quad Tre condizioni per una sola entrata}
+Per un insieme \(A\), la sua \emph{funzione indicatrice} \(\ind_A(y)\)
+vale 1 quando \(y\in A\) e 0 altrimenti. Il prodotto di tre indicatori
+vale 1 esattamente quando sono vere tutte e tre le condizioni.
+
+La carta \(x\) appartiene alle fibre \(F(i,x_i)\) per \(i=0,1,2\).
+In base a~\eqref{eq:fibra}, l'unica posizione compatibile con le tre
+destinazioni è \(T(x)\). Ne segue la formula
+\begin{equation}\label{eq:indic}
+ \boxed{\displaystyle (M_T)_{y,x}
+ =\prod_{i=0}^{2}\ind_{F(i,\sigma_i(x_i))}(y).}
+\end{equation}
+Per esempio, per \(x=16\) la posizione 19 soddisfa le condizioni
+dei livelli 2 e 1, ma ha cifra finale 1 anziché 2.
+Perciò \((M_T)_{19,16}=1\cdot1\cdot0=0\), mentre
+\((M_T)_{20,16}=1\cdot1\cdot1=1\).
+
+\passo{8.2 \quad Perché è esattamente un prodotto di Kronecker}
+Se \(B\) è quadrata di ordine \(m\), la definizione per blocchi dà
+\[
+ (A\otimes B)_{mu+r,\,mt+s}=A_{u,t}B_{r,s},
+ \qquad 0\le r,s<m.
+\]
+Gli indici \(u,t\) scelgono il blocco. Gli indici \(r,s\) scelgono
+l'entrata dentro il blocco. Usiamo la formula due volte, prima con
+\(m=9\), poi con \(m=3\).
+\[
+\begin{aligned}
+ (P_2\otimes P_1\otimes P_0)_{y,x}
+ &=(P_2)_{y_2,x_2}(P_1\otimes P_0)_{3y_1+y_0,\,3x_1+x_0}\\
+ &=(P_2)_{y_2,x_2}(P_1)_{y_1,x_1}(P_0)_{y_0,x_0}\\
+ &=\prod_{i=0}^2\ind_{F(i,\sigma_i(x_i))}(y).
+\end{aligned}
+\]
+L'ultima uguaglianza segue da \(y_i=\sigma_i(x_i)\) se e solo se
+\(y\in F(i,\sigma_i(x_i))\). Confrontando con~\eqref{eq:indic}
+abbiamo provato, entrata per entrata, che
+\[
+ \boxed{M_T=P_2\otimes P_1\otimes P_0.}
+\]
+
+\idea{Si costruisce la matrice partendo da \(P_0\), ma nel prodotto scritto
+\(P_2\) compare a sinistra perché determina i blocchi più grandi.
+La fibra è un insieme di posti. La separabilità è una proprietà della trasformazione che agisce su questi insiemi. Il prodotto degli indicatori è un prodotto di numeri. Il prodotto di
+Kronecker organizza quei numeri in una matrice rispettando il peso delle cifre.}
+
+\livello{Il teorema di caratterizzazione}
+Indichiamo con \(S_3\) l'insieme delle sei permutazioni di \(\D\) e
+con \(S_{27}\) l'insieme delle permutazioni di \(\X\).
+Il punto delicato è il verso inverso. Se conosciamo solo le 27 immagini
+di una permutazione, come possiamo decidere se ammette un tabellone?
+
+\passo{Teorema}
+Sia \(T\in S_{27}\). Le seguenti quattro affermazioni sono equivalenti.
+\begin{enumerate}
+\item[\textbf{A.}] \textbf{Tabellone.} La lettura gerarchica di un tabellone
+valido, nel verso diretto, produce le immagini di \(T\).
+\item[\textbf{B.}] \textbf{Separabilità digitale.} Esistono
+\(\sigma_2,\sigma_1,\sigma_0\in S_3\) tali che
+\(\pi_i(T(x))=\sigma_i(\pi_i(x))\) per ogni \(x\) e ogni \(i\).
+\item[\textbf{C.}] \textbf{Fibre.} Per ogni \(i,t\in\D\) esiste \(u\in\D\)
+tale che \(T(F(i,t))=F(i,u)\). Il livello di arrivo è lo stesso di partenza.
+\item[\textbf{D.}] \textbf{Matrici.} Si ha
+\(M_T=P_2\otimes P_1\otimes P_0\), dove ogni \(P_i\) è una matrice
+di permutazione \(3\times3\).
+\end{enumerate}
+Quando queste condizioni valgono, il tabellone e le tre matrici locali
+sono unici, fissati l'ordine delle cifre e il verso di lettura.
+
+\passo{Dimostrazione}
+\(\mathbf{A\iff B}\). Le tre righe del tabellone danno le tre funzioni del
+§2. Viceversa, scrivendo sulla riga \(i\) le lettere corrispondenti a
+\(\sigma_i(0),\sigma_i(1),\sigma_i(2)\), si ottiene un tabellone valido.
+
+\(\mathbf{B\Rightarrow C}\). È il trasporto integrale dimostrato nel §5.
+
+\(\mathbf{C\Rightarrow B}\). Fissiamo \(i\). Per ogni \(t\) chiamiamo
+\(\sigma_i(t)\) l'indice della fibra di arrivo. Tale indice è unico
+perché le fibre dello stesso livello sono disgiunte. Due fibre distinte
+hanno immagini disgiunte, essendo \(T\) iniettiva. Pertanto i tre valori
+di \(\sigma_i\) sono distinti e \(\sigma_i\in S_3\).
+Ogni \(x\) appartiene a \(F(i,x_i)\), perciò \(T(x)\) ha cifra
+\(i\) uguale a \(\sigma_i(x_i)\). Ripetiamo per gli altri due livelli.
+
+\(\mathbf{B\Rightarrow D}\). È il calcolo del §8.
+\(\mathbf{D\Rightarrow B}\). Nella colonna \(x_i\) di \(P_i\) chiamiamo
+\(\sigma_i(x_i)\) la riga dell'unico 1. La formula per blocchi mostra che
+nella colonna \(x\) del prodotto l'unico 1 ha proprio queste tre cifre di riga.
+Infine, il trasporto di ciascuna fibra determina univocamente una casella.
+Questo prova anche l'unicità.\fine
+
+\livello{Ricostruire e controllare il tabellone}
+\passo{10.1 \quad Che cosa rappresentano le colonne?}
+Le tre posizioni \(0=\ter{000}\), \(13=\ter{111}\), \(26=\ter{222}\)
+sono la diagonale del cubo ternario. Nel gioco vi collochiamo i tre Assi
+di riferimento. Per \(t\in\D\) la posizione con tutte le cifre uguali a \(t\)
+è \(13t\). Se \(T\) è separabile, allora
+\[
+ T(13t)=9\sigma_2(t)+3\sigma_1(t)+\sigma_0(t).
+\]
+Le cifre di questa immagine, lette dall'alto, danno la colonna \(t\)
+del tabellone. Per la disposizione 175 otteniamo
+\[
+\begin{array}{c|ccc}
+ t&0&1&2\\ \hline
+ 13t&0&13&26\\
+ T(13t)&15&23&1\\
+ \text{cifre}&120&212&001\\
+ \text{lettere}&\sig{CDS}&\sig{DCD}&\sig{SSC}
+\end{array}
+\]
+La seconda colonna, per esempio, contiene due \(\sig D\). Il vincolo
+delle tre lettere distinte riguarda ciascuna \emph{riga}.
+
+\idea{Una colonna del tabellone descrive l'immagine di un punto diagonale.
+Una colonna del mazzo distribuito su tre colonne è un insieme di nove
+posti \(F(0,t)\). Una colonna di \(M_T\) individua la destinazione di una carta.}
+
+\passo{10.2 \quad Un criterio operativo per una permutazione qualsiasi}
+\begin{enumerate}
+\item Leggere \(T(0),T(13),T(26)\) in base tre e formare le tre colonne.
+Se una riga ripete una cifra, la permutazione non è separabile.
+\item Se le righe sono valide, costruire la candidata \(\widehat T\)
+mediante~\eqref{eq:cifre}. Verificare che \(\widehat T(x)=T(x)\)
+per ogni altro ingresso. Una sola discordanza basta per escludere la
+separabilità. Se tutte le immagini coincidono, il teorema la garantisce.
+\end{enumerate}
+
+\passo{10.3 \quad Perché i tre Assi da soli possono ingannare}
+Consideriamo lo scambio delle sole posizioni 1 e 2. Gli Assi rimangono
+fermi e suggeriscono il tabellone identità. Anche i tre blocchi di nove
+rimangono invariati come insiemi. Eppure \(1\) e \(4\) appartengono
+entrambi a \(F(0,1)\), mentre le loro immagini \(2\) e \(4\) hanno
+ultima cifra diversa. La fibra si spezza. Nessun tabellone valido può
+descrivere questo scambio. Se invece sappiamo già che \(T\) è separabile,
+le tre colonne bastano per l'unicità appena dimostrata.
+
+\livello{Perché il gioco ritorna alle stesse cifre}
+\passo{11.1 \quad Le azioni indipendenti formano un gruppo}
+Chiamiamo \(H\) l'insieme delle trasformazioni digitalmente separabili.
+L'identità appartiene a \(H\). Se prima applichiamo le righe \(\sigma_i\)
+e poi le righe \(\tau_i\), la riga risultante è \(\tau_i\circ\sigma_i\).
+L'inversa si ottiene usando le righe \(\sigma_i^{-1}\). Dunque \(H\)
+è un gruppo per composizione e, per l'unicità del tabellone,
+\[
+ H\simeq S_3\times S_3\times S_3,\qquad |H|=6^3=216.
+\]
+La scrittura \(A\circ B\) significa che si applica prima \(B\) e poi \(A\).
+
+\passo{11.2 \quad Una distribuzione ruota i livelli}
+Distribuendo da sinistra a destra, il posto \(x\) cade nella colonna
+\(x_0\) e, dentro la colonna, ha indice \(\lfloor x/3\rfloor\).
+Raccogliendo nell'ordine naturale e conservando l'ordine interno si ottiene
+\[
+ \M(x)=9x_0+\lfloor x/3\rfloor=\ter{x_0x_2x_1}.
+\]
+Il livello 0 va al 2, il 2 va all'1, l'1 va allo 0.
+Posto \(r(i)=(i-1)\bmod 3\), si ha
+\(\M(F(i,t))=F(r(i),t)\) e \(\M^3=\id\).
+Per esempio, \(F(0,1)\) diventa \(F(2,1)\). La fibra resta intera ma
+cambia livello. Ecco perché \(\M\notin H\).
+
+\passo{11.3 \quad Tre raccolte fisiche senza rovesciamenti}
+La sigla del mescolamento \(s\) assegna a ciascuna colonna il blocco
+di destinazione. L'ordine di impilamento letto dal dorso risponde alla
+domanda inversa: quale colonna occupa ciascun blocco? Si legge quindi
+\(s^{-1}\). L'azione sulle cifre è
+\((x_2,x_1,x_0)\mapsto(s(x_0),x_2,x_1)\).
+Con tre raccolte cronologiche \(s_1,s_2,s_3\) seguiamo le cifre della carta.
+\[
+\begin{aligned}
+ (x_2,x_1,x_0)&\longmapsto(s_1(x_0),x_2,x_1)\\
+ &\longmapsto(s_2(x_1),s_1(x_0),x_2)\\
+ &\longmapsto(s_3(x_2),s_2(x_1),s_1(x_0)).
+\end{aligned}
+\]
+Ogni cifra torna al proprio livello. La prima raccolta determina la riga
+inferiore, la seconda quella centrale, la terza quella superiore.
+Scegliendo \(s_1=\sigma_0,\ s_2=\sigma_1,\ s_3=\sigma_2\) si realizza
+ogni \(T\in H\). Per la disposizione 175 otteniamo
+\[
+\begin{array}{c|ccc}
+\text{Stadio}&1&2&3\\ \hline
+\text{Sigla del mescolamento}&\sig{SDC}&\sig{DCS}&\sig{CDS}\\
+\text{Impilamento dal dorso}&\sig{SDC}&\sig{DCS}&\sig{DSC}
+\end{array}
+\]
+Al terzo stadio \(\sig{CDS}\) manda la colonna sinistra al centro,
+la centrale a destra e la destra a sinistra. Dal dorso troviamo quindi
+prima il mazzetto destro, poi il sinistro e infine il centrale.
+
+\livello{Il modello generale a tre stadi}
+\passo{12.1 \quad Che cosa cambia se tutti i fattori sono liberi?}
+Nel modello dell'Explorer uno stadio ha forma
+\(\mathcal S_k=P^{(k)}\circ\M\circ J^{(k)}\), con \(k=1,2,3\) in ordine
+cronologico. \(P^{(k)}\) permuta indipendentemente i valori delle tre cifre.
+\(J^{(k)}\) lascia invariata ciascuna cifra oppure la trasforma con
+\(t\mapsto2-t\). Qui \(P^{(k)}\) e \(J^{(k)}\) indicano funzioni su
+27 posti, entrambe appartenenti a \(H\).
+
+Se \(h\in H\), allora \(\M\circ h\circ\M^{-1}\in H\).
+Infatti la rotazione sposta le cifre, \(h\) agisce separatamente
+su ciascuna e la rotazione opposta rimette le cifre ai livelli di origine.
+Cambiano soltanto i livelli ai quali si applicano le tre funzioni locali.
+Scriviamo \(\alpha(h)=\M\circ h\circ\M^{-1}\). Possiamo dunque
+spostare a destra la rotazione usando \(\M\circ h=\alpha(h)\circ\M\).
+\[
+ \mathcal S_k=A_k\circ\M,\qquad A_k=P^{(k)}\circ\alpha(J^{(k)})\in H.
+\]
+Dopo tre stadi otteniamo
+\[
+\begin{aligned}
+ \mathcal S_3\circ\mathcal S_2\circ\mathcal S_1
+ &=A_3\circ\alpha(A_2)\circ\alpha^2(A_1)\circ\M^3\\
+ &=A_3\circ\alpha(A_2)\circ\alpha^2(A_1)\in H.
+\end{aligned}
+\]
+Qui \(\alpha^2=\alpha\circ\alpha\). Le righe del tabellone finale
+descrivono gli effetti complessivi sulle cifre. Se ci sono rovesciamenti
+o fattori generali possono differire dalle sigle dei mescolamenti iniziali.
+
+\passo{12.2 \quad Il percorso delle fibre}
+Dopo \(k\) stadi il prefisso, cioè la parte già eseguita, ha forma
+\(h_k\circ\M^k\) per un opportuno \(h_k\in H\). Le cifre possono cambiare
+valore, mentre il livello di arrivo dipende solo da \(k\).
+\begin{center}
+\begin{tabular}{@{}clccc@{}}
+\toprule
+Stadi & Classe & Da 2 a & Da 1 a & Da 0 a\\ \midrule
+0 & \(H\) (partenza nell'identità) & 2&1&0\\
+1 & \(H\circ\M\) &1&0&2\\
+2 & \(H\circ\M^2\) &0&2&1\\
+3 & \(H\) &2&1&0\\ \bottomrule
+\end{tabular}
+\end{center}
+Qui \(H\circ\M^k\) indica l'insieme delle funzioni \(h\circ\M^k\) con \(h\in H\). Le tre classi sono disgiunte perché danno tre diversi trasporti dei
+livelli. Ognuna ha 216 elementi. La loro unione è il gruppo esteso
+\(\Gamma\), di ordine \(3\cdot216=648\). La regola per spostare \(\M\)
+a destra mostra che la composizione resta nell'unione.
+
+\livello{Quante scelte, quanti risultati?}
+\passo{13.1 \quad Il gioco fisico}
+A ogni stadio possiamo scegliere una delle sei raccolte e decidere se
+rovesciare il mazzo prima della distribuzione. Il rovesciamento completo
+manda \(x\) in \(26-x\). Poiché \(26=\ter{222}\), agisce su tutte le
+cifre con \(t\mapsto2-t\). È quindi uno dei casi del §12.
+In tre stadi abbiamo \((6\cdot2)^3=1\,728\) procedure.
+
+Fissate le tre decisioni di rovesciamento, ogni cifra incontra una sola
+raccolta che ne permuta i valori. Prima e dopo di essa subisce eventualmente
+inversioni note. Se la riga desiderata è \(\sigma\) e la riga effettiva
+è \(u\circ s\circ v\), con \(u,v\) noti, c'è un'unica scelta
+\(s=u^{-1}\circ\sigma\circ v^{-1}\). Dunque ciascun tabellone
+è realizzato da una procedura per ciascuna delle \(2^3=8\) scelte
+dei rovesciamenti.
+
+\passo{13.2 \quad Il modello generale senza filtri}
+Per ogni stadio ci sono \(6^3=216\) scelte di \(P^{(k)}\) e \(2^3=8\)
+scelte di \(J^{(k)}\). Questa volta \(1\,728\) conta le configurazioni
+di \emph{un solo stadio}. In tre stadi si ottengono
+\[
+ (6^3\cdot2^3)^3=1\,728^3=5\,159\,780\,352.
+\]
+Fissiamo i primi due stadi e \(J^{(3)}\). Se poniamo \(P^{(3)}=\id\),
+il risultato è un certo \(B\in H\). Variando soltanto \(P^{(3)}\)
+si ottiene \(P^{(3)}\circ B\). Per raggiungere un risultato assegnato
+\(T\in H\) basta e occorre scegliere \(P^{(3)}=T\circ B^{-1}\).
+Perciò ogni \(T\) compare esattamente \(1\,728^2\cdot8=23\,887\,872\)
+volte. Con filtri parziali le molteplicità possono cambiare.
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Regole per tre stadi & Scelte complessive & Scelte per ogni \(T\in H\)\\ \midrule
+Raccolte senza rovesciamenti &216&1\\
+Gioco fisico completo &\(1\,728\)&8\\
+Modello generale completo &\(5\,159\,780\,352\)&\(23\,887\,872\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+\idea{Le permutazioni di 27 carte sono \(27!\). Il confronto fra esiti
+distinti è quindi \(216/27!\), circa \(1{,}98\cdot10^{-26}\).
+I cinque miliardi contano percorsi. Ogni esito ha una realizzazione
+fisica, anche quando il percorso scelto richiede operazioni interne
+ai mazzetti che una semplice raccolta non compie.}
+
+\livello{Rappresentazione matriciale delle fibre}
+\passo{14.1 \quad Rappresentare nove posti insieme}
+La formula~\eqref{eq:indic} descrive una singola entrata della matrice.
+Possiamo anche rappresentare una fibra intera con un vettore colonna
+\(f_{i,t}\) di 27 componenti. La componente \(x\) vale 1 se
+\(x\in F(i,t)\), altrimenti vale 0.
+
+In questa pagina \(e_0,e_1,e_2\) indicano i tre vettori di base di
+lunghezza 3. Scriviamo \(\mathbf u=(1,1,1)^{\mathsf T}\).
+Nel prodotto di Kronecker di vettori colonna ogni componente del primo
+vettore moltiplica una copia del secondo. Otteniamo
+\[
+ \begin{aligned}
+ f_{2,t}&=e_t\otimes\mathbf u\otimes\mathbf u,\\
+ f_{1,t}&=\mathbf u\otimes e_t\otimes\mathbf u,\\
+ f_{0,t}&=\mathbf u\otimes\mathbf u\otimes e_t.
+ \end{aligned}
+\]
+Per esempio, \(f_{0,1}\) è formato da nove copie di
+\((0,1,0)^{\mathsf T}\) una sotto l'altra. Gli uni si trovano nei posti
+\(1,4,7,\ldots,25\). Ogni fattore \(\mathbf u\) lascia libera una cifra,
+mentre \(e_t\) la fissa.
+
+\passo{14.2 \quad Una sola equazione per le tre fibre di un livello}
+Riuniamo i tre vettori nella matrice \(U_i=[\,f_{i,0}\ f_{i,1}\ f_{i,2}\,]\),
+di formato \(27\times3\). Per una trasformazione separabile vale
+\begin{equation}\label{eq:incidenza}
+ \boxed{M_T U_i=U_iP_i,\qquad i=0,1,2.}
+\end{equation}
+Per dimostrarlo confrontiamo la colonna \(t\) dei due membri.
+A sinistra \(M_Tf_{i,t}\) sposta i nove uni nei posti di \(T(F(i,t))\).
+A destra \(P_ie_t=e_{\sigma_i(t)}\), quindi \(U_iP_ie_t=f_{i,\sigma_i(t)}\).
+Le colonne coincidono esattamente quando vale~\eqref{eq:fibra}.
+
+Per capire il fattore 9, moltiplichiamo la trasposta \(U_i^{\mathsf T}\)
+per \(U_i\). Sommiamo i prodotti delle entrate di due colonne. Ogni posto
+comune alle due fibre contribuisce con 1, ogni altro posto con 0.
+\[
+ (U_i^{\mathsf T}U_i)_{u,t}
+ =\sum_{x=0}^{26}(U_i)_{x,u}(U_i)_{x,t}
+ =\begin{cases}
+ 9 & \text{se } u=t \text{ (stessa fibra)},\\
+ 0 & \text{se } u\ne t \text{ (fibre disgiunte)}.
+ \end{cases}
+\]
+Quindi \(U_i^{\mathsf T}U_i=9I_3\), con \(I_3\) matrice identità di ordine 3.
+Moltiplichiamo entrambi i membri di~\eqref{eq:incidenza} a sinistra
+per \(U_i^{\mathsf T}\) e raggruppiamo i fattori senza cambiarne l'ordine.
+\[
+ U_i^{\mathsf T}M_TU_i
+ =(U_i^{\mathsf T}U_i)P_i=9I_3P_i=9P_i
+ \quad\Longrightarrow\quad
+ \boxed{P_i=\tfrac19 U_i^{\mathsf T}M_T U_i.}
+\]
+Per una permutazione arbitraria l'entrata \((u,t)\) del membro destro è
+la frazione di \(F(i,t)\) che arriva in \(F(i,u)\). Se compaiono frazioni
+strettamente fra 0 e 1, una fibra si è divisa fra più destinazioni
+di quel livello. Se per tutti i livelli si ottengono matrici di permutazione,
+il teorema del §9 garantisce la fattorizzazione.
+
+\clearpage
+\passo{14.3 \quad Disposizione 175. Costruire le tre matrici \(U_i\)}
+Riprendiamo la disposizione 175 del §3. Partiamo dalle 27 destinazioni
+delle carte e proviamo a ricavare le tre righe del tabellone. Per prima
+cosa dobbiamo saper riconoscere a quale fibra appartiene ciascun posto.
+
+Nella matrice \(U_i\) numeriamo le righe da 0 a 26 e le colonne da 0 a 2.
+Per compilare la riga \(x\), scriviamo \(x\) in base tre, leggiamo la
+cifra \(x_i\) e mettiamo un 1 nella colonna con quel numero. Le altre due
+caselle ricevono uno zero. In simboli,
+\[
+ (U_i)_{x,t}=\begin{cases}1&\text{se }x_i=t,\\0&\text{se }x_i\ne t.\end{cases}
+\]
+Per esempio, \(16=\ter{121}\). La riga 16 di \(U_2\) è \((0,1,0)\),
+quella di \(U_1\) è \((0,0,1)\) e quella di \(U_0\) è \((0,1,0)\).
+Ecco tutte le righe. Le prime due colonne servono solo da riferimento.
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{0.96}
+\begin{tabular}{@{}rc|ccc|ccc|ccc@{}}
+\toprule
+& &\multicolumn{3}{c|}{\(U_2\)}&\multicolumn{3}{c|}{\(U_1\)}&\multicolumn{3}{c}{\(U_0\)}\\
+\(x\)&\(x_2x_1x_0\)&0&1&2&0&1&2&0&1&2\\ \midrule
+0&000&1&0&0&1&0&0&1&0&0\\
+1&001&1&0&0&1&0&0&0&1&0\\
+2&002&1&0&0&1&0&0&0&0&1\\
+3&010&1&0&0&0&1&0&1&0&0\\
+4&011&1&0&0&0&1&0&0&1&0\\
+5&012&1&0&0&0&1&0&0&0&1\\
+6&020&1&0&0&0&0&1&1&0&0\\
+7&021&1&0&0&0&0&1&0&1&0\\
+8&022&1&0&0&0&0&1&0&0&1\\
+\midrule
+9&100&0&1&0&1&0&0&1&0&0\\
+10&101&0&1&0&1&0&0&0&1&0\\
+11&102&0&1&0&1&0&0&0&0&1\\
+12&110&0&1&0&0&1&0&1&0&0\\
+13&111&0&1&0&0&1&0&0&1&0\\
+14&112&0&1&0&0&1&0&0&0&1\\
+15&120&0&1&0&0&0&1&1&0&0\\
+\textbf{16}&\textbf{121}&\textbf{0}&\textbf{1}&\textbf{0}&\textbf{0}&\textbf{0}&\textbf{1}&\textbf{0}&\textbf{1}&\textbf{0}\\
+17&122&0&1&0&0&0&1&0&0&1\\
+\midrule
+18&200&0&0&1&1&0&0&1&0&0\\
+19&201&0&0&1&1&0&0&0&1&0\\
+20&202&0&0&1&1&0&0&0&0&1\\
+21&210&0&0&1&0&1&0&1&0&0\\
+22&211&0&0&1&0&1&0&0&1&0\\
+23&212&0&0&1&0&1&0&0&0&1\\
+24&220&0&0&1&0&0&1&1&0&0\\
+25&221&0&0&1&0&0&1&0&1&0\\
+26&222&0&0&1&0&0&1&0&0&1\\
+\bottomrule
+\end{tabular}
+\end{center}
+\idea{Leggendo una riga di \(U_i\) si identifica la fibra di un posto.
+Leggendo una colonna si trovano i nove posti di una fibra. Le tre matrici
+dipendono solo dalla numerazione dei posti e valgono per ogni tabellone.}
+
+\clearpage
+\passo{14.4 \quad Primo prodotto. Dove vanno le carte di ciascuna fibra?}
+Scegliamo il livello 2, quello dei blocchi di nove. Vogliamo ricostruire
+la riga superiore del tabellone. Indichiamo con \(V_2\) il primo prodotto.
+\[
+ \underbrace{M_T}_{27\times27}\ \underbrace{U_2}_{27\times3}
+   =\underbrace{V_2}_{27\times3}.
+\]
+Nella riga \(y\) di \(M_T\) c'è un solo 1, in colonna \(x=T^{-1}(y)\).
+Nella moltiplicazione tutti gli altri termini si annullano. Perciò
+\[
+ (V_2)_{y,t}=\sum_{x=0}^{26}(M_T)_{y,x}(U_2)_{x,t}
+            =(U_2)_{T^{-1}(y),t}.
+\]
+In pratica, copiamo la riga \(x\) di \(U_2\) nella riga \(T(x)\) di \(V_2\).
+
+\textbf{Esempio.} Dal §3 sappiamo che \(T(16)=20\). Nella riga 20 di
+\(M_T\) sopravvive solo il termine di indice 16. Per le tre colonne,
+\[
+\begin{aligned}
+ (V_2)_{20,0}&=1\cdot(U_2)_{16,0}=0,\\
+ (V_2)_{20,1}&=1\cdot(U_2)_{16,1}=1,\\
+ (V_2)_{20,2}&=1\cdot(U_2)_{16,2}=0.
+\end{aligned}
+\]
+Il posto 20 appartiene al blocco 2. La riga \((0,1,0)\) ci dice che
+la carta arrivata lì proviene dal blocco 1.
+
+\textbf{Tutte le 27 righe del prodotto.} Per risparmiare spazio leggiamo
+la tabella dall'alto in basso, prima a sinistra, poi al centro e infine a
+destra. \(y\) è il posto finale, \(x\) la carta che lo occupa. La terna
+nella colonna \(V_2\) riporta i tre elementi della riga \(y\) del prodotto.
+\begin{center}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}rrc|rrc|rrc@{}}
+\toprule
+\multicolumn{3}{c|}{Blocco di arrivo 0}&
+\multicolumn{3}{c|}{Blocco di arrivo 1}&
+\multicolumn{3}{c}{Blocco di arrivo 2}\\
+\(y\)&\(x\)&\(V_2\)&\(y\)&\(x\)&\(V_2\)&\(y\)&\(x\)&\(V_2\)\\ \midrule
+0&24&(0,0,1)&9&6&(1,0,0)&18&15&(0,1,0)\\
+1&26&(0,0,1)&10&8&(1,0,0)&19&17&(0,1,0)\\
+2&25&(0,0,1)&11&7&(1,0,0)&\textbf{20}&\textbf{16}&\textbf{(0,1,0)}\\
+3&21&(0,0,1)&12&3&(1,0,0)&21&12&(0,1,0)\\
+4&23&(0,0,1)&13&5&(1,0,0)&22&14&(0,1,0)\\
+5&22&(0,0,1)&14&4&(1,0,0)&23&13&(0,1,0)\\
+6&18&(0,0,1)&15&0&(1,0,0)&24&9&(0,1,0)\\
+7&20&(0,0,1)&16&2&(1,0,0)&25&11&(0,1,0)\\
+8&19&(0,0,1)&17&1&(1,0,0)&26&10&(0,1,0)\\
+\bottomrule
+\end{tabular}
+\end{center}
+\idea{Nel blocco di arrivo 0 troviamo nove carte del blocco 2.
+Nel blocco 1 troviamo nove carte del blocco 0. Nel blocco 2 troviamo
+nove carte del blocco 1. Il secondo prodotto trasforma queste tre
+osservazioni in una tabella di conteggi.}
+
+\clearpage
+\passo{14.5 \quad Secondo prodotto. Da dove viene il fattore \(1/9\)?}
+Trasporre \(U_2\) significa scambiare le righe con le colonne.
+Indicando con \(\mathbf a\) la riga di nove uni e con \(\mathbf z\)
+quella di nove zeri, otteniamo
+\[
+ U_2^{\mathsf T}=
+ \begin{pmatrix}
+ \mathbf a&\mathbf z&\mathbf z\\
+ \mathbf z&\mathbf a&\mathbf z\\
+ \mathbf z&\mathbf z&\mathbf a
+ \end{pmatrix}_{3\times27}.
+\]
+La prima riga seleziona i posti da 0 a 8, la seconda quelli da 9 a 17,
+la terza quelli da 18 a 26. Moltiplicando per \(V_2\) sommiamo le righe
+selezionate. Chiamiamo \(N_2\) la matrice dei conteggi.
+\[
+ \underbrace{U_2^{\mathsf T}}_{3\times27}
+ \ \underbrace{V_2}_{27\times3}=\underbrace{N_2}_{3\times3},
+ \qquad (N_2)_{u,t}=\sum_{y\in F(2,u)}(V_2)_{y,t}.
+\]
+L'indice di riga \(u\) indica il blocco di arrivo. L'indice di colonna
+\(t\) indica il blocco di partenza. Per esempio,
+\[
+\begin{aligned}
+ (N_2)_{2,1}&=\sum_{y=18}^{26}(V_2)_{y,1}=1+1+1+1+1+1+1+1+1=9,\\
+ (N_2)_{2,0}&=\sum_{y=18}^{26}(V_2)_{y,0}=0+0+0+0+0+0+0+0+0=0.
+\end{aligned}
+\]
+La carta 16 contribuisce al primo conteggio con l'uno della riga 20.
+Sommando le terne della tabella precedente, un blocco alla volta,
+calcoliamo insieme tutte le nove entrate.
+\[
+ N_2=
+ \begin{pmatrix}9\cdot(0,0,1)\\9\cdot(1,0,0)\\9\cdot(0,1,0)\end{pmatrix}
+ =\begin{pmatrix}0&0&9\\9&0&0\\0&9&0\end{pmatrix}.
+\]
+Ogni colonna conta nove carte. Per passare dal numero di carte alla
+frazione della fibra di partenza dividiamo ciascuna entrata per nove.
+\[
+ \boxed{P_2=\frac19 N_2
+ =\begin{pmatrix}0&0&1\\1&0&0\\0&1&0\end{pmatrix}.}
+\]
+\idea{Leggiamo le colonne di \(P_2\) da sinistra a destra. Gli uni si
+trovano nelle righe 1, 2, 0. Abbiamo ricostruito la sigla \(\sig{CDS}\).
+Il divisore 9 è il numero di carte in una fibra. Ogni 1 della matrice
+locale riassume nove spostamenti individuali.}
+
+\clearpage
+\passo{14.6 \quad Ripetere il calcolo per le altre due righe}
+Al livello 1 e al livello 0 i posti di una fibra sono sparsi nel mazzo.
+La moltiplicazione per \(U_i^{\mathsf T}\) li seleziona ugualmente.
+In generale, per \(N_i=U_i^{\mathsf T}M_TU_i\), vale
+\[
+ (N_i)_{u,t}=\bigl|F(i,u)\cap T(F(i,t))\bigr|.
+\]
+Le barre verticali indicano il numero di elementi. Possiamo quindi
+calcolare una colonna alla volta. Prendiamo i nove posti di \(F(i,t)\)
+nell'ordine del §4, leggiamo le loro immagini nel §3 e contiamo quante
+hanno cifra \(i\) uguale a 0, a 1 e a 2. Il risultato è la colonna \(t\)
+di \(N_i\), qui scritta in orizzontale per facilitarne la lettura.
+
+\begin{center}
+\small
+\begin{tabular}{@{}cclc@{}}
+\toprule
+\(i\)&\(t\)&Immagini dei nove posti di partenza&Conteggi \((0,1,2)\)\\ \midrule
+1&0&15, 17, 16, 24, 26, 25, 6, 8, 7&\((0,0,9)\)\\
+1&1&12, 14, 13, 21, 23, 22, 3, 5, 4&\((0,9,0)\)\\
+1&2&9, 11, 10, 18, 20, 19, 0, 2, 1&\((9,0,0)\)\\
+\midrule
+0&0&15, 12, 9, 24, 21, 18, 6, 3, 0&\((9,0,0)\)\\
+0&1&17, 14, 11, 26, 23, 20, 8, 5, 2&\((0,0,9)\)\\
+0&2&16, 13, 10, 25, 22, 19, 7, 4, 1&\((0,9,0)\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+Per esempio, per \(i=0\) e \(t=1\) troviamo nove numeri che, divisi per
+tre, danno tutti resto 2. La colonna 1 di \(N_0\) è dunque
+\((0,0,9)^{\mathsf T}\). Affiancando le tre colonne di ciascun livello
+e dividendo per nove otteniamo
+\[
+\begin{aligned}
+ P_1&=\frac19\begin{pmatrix}0&0&9\\0&9&0\\9&0&0\end{pmatrix}
+     =\begin{pmatrix}0&0&1\\0&1&0\\1&0&0\end{pmatrix}
+     &&\longrightarrow\sig{DCS},\\[4pt]
+ P_0&=\frac19\begin{pmatrix}9&0&0\\0&0&9\\0&9&0\end{pmatrix}
+     =\begin{pmatrix}1&0&0\\0&0&1\\0&1&0\end{pmatrix}
+     &&\longrightarrow\sig{SDC}.
+\end{aligned}
+\]
+\textbf{Verifica finale.} Le tre righe, dall'alto, sono
+\(\sig{CDS},\sig{DCS},\sig{SDC}\). Ritroviamo il tabellone 175.
+Per la carta \(16=\ter{121}\) gli uni nelle colonne \(1,2,1\)
+di \(P_2,P_1,P_0\) danno le cifre \(2,0,2\), quindi il posto 20.
+
+\idea{\textbf{Se la fibra si spezza.} Nello scambio di 1 e 2 del §10,
+otto dei nove posti di \(F(0,1)\) rimangono nella stessa fibra e uno entra
+in \(F(0,2)\). La colonna normalizzata è \((0,8/9,1/9)^{\mathsf T}\).
+Nessuna singola lettera può descriverla.}
+
+\livello{Il criterio delle somme}
+\passo{15.1 \quad Calcolare la somma di una fibra}
+Sommando i nove posti di \(F(i,t)\), la cifra fissa contribuisce
+\(9\cdot3^i t\). Ciascuna delle altre due cifre assume tre volte
+ciascuno dei valori \(0,1,2\), quindi la somma dei suoi valori è 9.
+Poiché \(9+3+1=13\), otteniamo
+\[
+ \sum_{x\in F(i,t)}x=C_i+9\cdot3^i t,\qquad
+ C_i=9(13-3^i).
+\]
+\begin{center}
+\begin{tabular}{@{}ccrrr@{}}
+\toprule
+Livello & \(C_i\) & \(t=0\)&\(t=1\)&\(t=2\)\\ \midrule
+2&36&36&117&198\\
+1&90&90&117&144\\
+0&108&108&117&126\\ \bottomrule
+\end{tabular}
+\end{center}
+Se \(T\) è separabile, le somme delle immagini di ogni famiglia sono
+i tre numeri della riga corrispondente, eventualmente riordinati.
+Per la disposizione 175, al livello 0 otteniamo \(108,126,117\).
+Sottraendo 108 e dividendo per 9 ritroviamo \(0,2,1\), cioè \(\sig{SDC}\).
+
+\passo{15.2 \quad Perché le nove somme insieme sono sufficienti}
+Sia \(T\) una permutazione qualsiasi. Supponiamo che, per ogni \(i\),
+i tre numeri
+\[
+ s_i(t)=\frac{\displaystyle\sum_{x\in F(i,t)}T(x)-C_i}{9\cdot3^i},
+ \qquad t=0,1,2,
+\]
+siano esattamente \(0,1,2\) in qualche ordine. Costruiamo la permutazione
+\(B(x)=\sum_{i=0}^2 3^i s_i(x_i)\). Per costruzione \(T\) e \(B\)
+hanno le stesse somme su ogni fibra. Pertanto
+\[
+ \sum_{x\in\X}(T(x)-B(x))B(x)
+ =\sum_{i=0}^2 3^i\sum_{t=0}^2 s_i(t)
+       \sum_{x\in F(i,t)}(T(x)-B(x))=0.
+\]
+Inoltre \(\sum_x T(x)^2=\sum_x B(x)^2\), poiché entrambe le funzioni
+elencano una volta ciascuno gli interi da 0 a 26. Sviluppando il quadrato,
+\[
+ \sum_x (T(x)-B(x))^2
+ =\sum_x T(x)^2-\sum_x B(x)^2-2\sum_x(T(x)-B(x))B(x)=0.
+\]
+Ogni addendo è non negativo, perciò \(T(x)=B(x)\) per ogni \(x\).\fine
+
+Una somma isolata può trarre in inganno. Per esempio, tutte le fibre con
+\(t=1\) hanno somma 117. La prova impiega le tre famiglie insieme e
+l'ipotesi che \(T\) sia una permutazione.
+
+\livello{Esercizi con soluzioni}
+\passo{1 \quad Seguire una carta senza costruire la matrice}
+Sul tabellone 175, dove va la carta 5? Quale carta arriva al posto 5?
+
+\textit{Soluzione.} Si ha \(5=\ter{012}\). Dalle righe
+\(\sig{CDS},\sig{DCS},\sig{SDC}\), lette dall'alto, scegliamo
+\(\sig C,\sig C,\sig C\). Quindi \(T(5)=\ter{111}=13\).
+Nel tabellone inverso la prima scelta diventa \(\sig D\).
+Risulta \(T^{-1}(5)=\ter{211}=22\). Il controllo diretto dà \(T(22)=5\).
+
+\passo{2 \quad Riconoscere una fibra sparsa}
+Nella prima tabella del §3, prendi le immagini delle carte
+\(3,4,5,12,13,14,21,22,23\). Quale proprietà condividono?
+
+\textit{Soluzione.} Le immagini, nell'ordine indicato, sono
+\(12,14,13,21,23,22,3,5,4\). Tutte hanno cifra centrale 1.
+Si tratta di \(F(1,1)\), che la riga \(\sig{DCS}\) manda in sé.
+Il fatto che un insieme torni su se stesso non implica che i suoi elementi
+siano fissi. Per esempio, la carta 3 va al posto 12.
+
+\passo{3 \quad Distinguere il livello dal valore}
+Una trasformazione porta \(F(0,1)\) su \(F(2,1)\).
+Può essere il risultato finale dei tre stadi del modello?
+
+\textit{Soluzione.} No. Si è conservato il valore 1, ma il livello è
+cambiato da 0 a 2. Ciò accade, per esempio, dopo una sola distribuzione
+\(\M\). Il teorema richiede la conservazione del livello.
+
+\passo{4 \quad Scoprire il limite della costruzione a blocchi}
+Un compagno costruisce una matrice \(27\times27\) mettendo tre matrici
+di permutazione \(9\times9\) diverse sulla diagonale e zeri altrove.
+Ha necessariamente ottenuto un tabellone?
+
+\textit{Soluzione.} No. Ha conservato i blocchi di nove. Per un prodotto
+\(P_2\otimes Q\) i tre blocchi non nulli devono essere copie della
+\emph{stessa} matrice \(Q\). Anche questa deve avere forma
+\(P_1\otimes P_0\). Lo scambio di 1 e 2 del §10 cambia solo il primo blocco.
+
+\idea{\textbf{Conclusione.} La lettura gerarchica elenca le immagini,
+le fibre spiegano quali carte si muovono insieme e il prodotto di Kronecker
+dispone gli uni nella matrice. L'equivalenza si fonda sul fatto che ogni
+posto è l'intersezione di tre fibre, una per ciascun livello.}
+\end{document}
