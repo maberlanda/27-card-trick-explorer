@@ -245,14 +245,12 @@ def test_ancore_di_sezione_invariate_in_entrambe_le_lingue():
 
 
 def test_navigazione_reale_con_widget_tk():
-    tk = pytest.importorskip("tkinter")
+    pytest.importorskip("tkinter")
     from gioco27.gui import i18n
     from gioco27.gui.app import App
 
-    try:
-        root = tk.Tk()
-    except tk.TclError:
-        pytest.skip("display non disponibile")
+    from conftest import radice_tk
+    root = radice_tk()
     root.withdraw()
     try:
         for language, first in (("it", "Gioco delle 27 carte"), ("en", "27-card trick")):

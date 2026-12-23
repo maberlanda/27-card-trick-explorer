@@ -6,7 +6,12 @@
 
 Estrai tutto lo ZIP e avvia `Gioco27/Gioco27.exe`. Python è incluso.
 
-**Novità della 4.1.7** — In **Cicli → Fibre → Matrici** premi **Inizia con #91**.
+**[4.1.8 in preparazione](docs/release/NOTE_VERSIONE_4.1.8.md)** — Gli errori imprevisti
+lasciano una traccia nel log, l'esportazione per il libretto usa nomi e formule
+corretti, le sessioni ripristinano la trasformazione corrente e la sottoscheda
+dell'Explorer. La verifica delle decomposizioni avviene in background.
+
+**Dalla 4.1.7** — In **Cicli → Fibre → Matrici** premi **Inizia con #91**.
 Segui la carta 11 fino al posto 7 e osserva la cifra centrale delle altre otto carte.
 In sette passi ricostruisci il tabellone e confronti conteggi e somme.
 La [dispensa illustrata con la disposizione 175](docs/matematica/tabellone-fibre-kronecker.pdf)
@@ -80,10 +85,16 @@ integrata** organizzata come percorso (scheda «Inizia qui»).
 * **Explorer** — espressioni simboliche, forma canonica, decomposizioni,
   riconoscimento di una permutazione, laboratorio di proprietà con dominio
   dichiarato (H, Γ, S₂₇).
-* **Esperimenti (🗂 Sessione)** — lo stato scientifico di tutte le viste in un
-  file JSON versionato; all'apertura ogni risultato viene **ricalcolato** e il
-  file è accettato solo se coincide (VERIFIED); cronologia con
-  annulla/ripristina; successioni di procedure con cumulativo e ritorno.
+* **Esperimenti (🗂 Sessione)** — il JSON conserva gli input di Explorer,
+  Simulatore e Pratica, Tavola, Riconoscimento, Laboratorio e Successione,
+  le annotazioni e la cronologia con annulla/ripristina. Apri **ricalcola**
+  i risultati e accetta solo file VERIFIED. Nuova e Apri conservano Analisi
+  e Distribuzione, indipendenti dal file. Copia le formule di Mescolamento
+  non registrate. Esporta Anteprima se la T corrente viene da un’altra vista.
+  Una formula errata conserva la diagnosi e invalida solo la T di Explorer.
+  Con lo schema 1 la fonte si deduce dalla cronologia, talvolta ambigua.
+  Lo schema 2 memorizza la fonte esplicita, i fattori calcolati di Anteprima
+  o l’assenza di T. Richiede la 4.1.8 (la 4.1.7 indica UNSUPPORTED_SCHEMA).
 * **Riga di comando** — `validate`, `replay`, `recognize`, `property`,
   `sequence`, `export`, `compare`, `selftest`, senza interfaccia grafica.
 * **Export** — CSV, PDF matriciale, PDF dettagliato delle configurazioni, Excel, LaTeX, SVG,
@@ -170,7 +181,7 @@ formalmente, nessun DOI). Numeri ed equivalenze stanno in
 ## Costruire dal sorgente
 
     pip install -r requirements-dev.txt    # test + build
-    python -m pytest                       # suite (le prove GUI richiedono un display)
+    python -m pytest --capture=sys         # suite (le prove GUI richiedono un display)
     python -m build                        # sdist e wheel in dist/
     pyinstaller gioco27.spec               # eseguibile: dist/Gioco27/
 
@@ -203,8 +214,10 @@ destinazione precedente resta intatta e il temporaneo viene rimosso.
 
 ## Log e dati
 
-Configurazione, cache e log sono in `~/.gioco27/`
-(`config.json`, `cache/`, `gioco27.log`).
+Configurazione e log sono in `~/.gioco27/` (`config.json`, `gioco27.log`).
+Dalla 4.1.8 il programma elimina all'avvio i file della vecchia cache in
+`~/.gioco27/cache/` con prefisso `dec_`, 16 cifre esadecimali minuscole
+ed estensione `.json` o `.pkl`.
 
 ## Limiti noti
 
@@ -228,7 +241,7 @@ le classi di Γ e i prefissi in tre modalità. [Roadmap 4.x](docs/release/ROADMA
 La Guida completa è integrata nel programma. La documentazione di progetto
 (audit, decisioni, chiusure dei compartimenti, note di versione) è in
 `docs/` — vedi `docs/README.md`; le note correnti sono in
-`docs/release/NOTE_VERSIONE_4.1.7.md`. Autore e assistenza al progetto sono
+`docs/release/NOTE_VERSIONE_4.1.8.md`. Autore e assistenza al progetto sono
 indicati in `CONTRIBUTORS.md`.
 
 ## Licenza

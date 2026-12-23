@@ -51,10 +51,8 @@ INTERATTIVI = (ttk.Button, ttk.Checkbutton, ttk.Radiobutton, ttk.Menubutton,
 # ════════════════════════════ armamentario ══════════════════════════════════
 
 def _display_o_salta():
-    try:
-        radice = tk.Tk()
-    except tk.TclError:
-        pytest.skip("display non disponibile")
+    from conftest import radice_tk
+    radice = radice_tk()
     radice.withdraw()
     return radice
 
@@ -947,7 +945,6 @@ def test_nessuna_rotta_mostra_piu_un_errore_di_sistema_nudo():
         "vista_gamma.py": 1,        # SVG e CSV delle classi laterali
         "vista_prefissi.py": 2,     # SVG e CSV dei prefissi
         "analysis_tab.py": 5,        # TXT, CSV, Excel, HTML, PDF
-        "app.py": 1,                 # pulizia della cache
         "cayley_dialog.py": 2,
         "conjugacy_dialog.py": 2,
         "cycles_tab.py": 1,          # export SVG delle viste strutturali

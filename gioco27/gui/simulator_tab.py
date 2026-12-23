@@ -352,17 +352,17 @@ class SimulatorFrame(PraticaRealeMixin, ttk.Frame):
         self._p_order_frame.grid(row=3, column=0, sticky="w", pady=(10, 0))
         ttk.Label(self._p_order_frame,
                   text=tr("simulator.practice.stacking"),
-                  font=("Segoe UI", 10)).pack(side="left")
+                  font=("Segoe UI", 10)).grid(row=0, column=0, sticky="w")
         self._p_order_var = tk.StringVar(value="SCD")
         order_cb = ttk.Combobox(
             self._p_order_frame, textvariable=self._p_order_var,
             values=list(gr.SIGLE), width=8, state="readonly")
-        order_cb.pack(side="left", padx=8)
+        order_cb.grid(row=0, column=1, padx=8)
         self._p_order_desc_lbl = ttk.Label(
             self._p_order_frame, text=_gesto("SCD"),
             font=("Segoe UI", 9, "italic"), foreground="#555")
         self._p_order_desc_lbl.configure(wraplength=260)
-        self._p_order_desc_lbl.pack(side="left", padx=4)
+        self._p_order_desc_lbl.grid(row=1, column=0, columnspan=2, sticky="w", padx=4)
         ttk.Label(self._p_action_fr, text=tr("ux3.stacking"), wraplength=420).grid(
             row=6, column=0, sticky="w", pady=3)
         order_cb.bind("<<ComboboxSelected>>", self._p_on_order_select)
@@ -382,7 +382,7 @@ class SimulatorFrame(PraticaRealeMixin, ttk.Frame):
         log_fr.columnconfigure(0, weight=1)
         log_fr.rowconfigure(0, weight=1)
         self._p_log = tk.Text(log_fr, font=("Segoe UI", 9), state="disabled",
-                              wrap="word", height=5, width=48, background="#F8F8F8",
+                              wrap="word", height=5, width=36, background="#F8F8F8",
                               relief="flat", padx=8, pady=4)
         vsb = ttk.Scrollbar(log_fr, orient="vertical",
                             command=self._p_log.yview)

@@ -18,10 +18,8 @@ TARGET = ("1280x720", "1366x768", "1920x1080")
 
 @pytest.fixture(scope="module")
 def app():
-    try:
-        radice = tk.Tk()
-    except tk.TclError:
-        pytest.skip("display non disponibile")
+    from conftest import radice_tk
+    radice = radice_tk()
     radice.destroy()
     from gioco27.gui import app as app_module
     a = app_module.App()
@@ -122,8 +120,7 @@ def test_salva_modifica_undo_pulito_e_carica(app, pulita, tmp_path):
     assert not app._sessione.modificata
     app._imposta_livello("avanzato")
     _explorer(app, B)
-    app._sessione.segna = None
-    app._sessione.cronologia.segna_salvato()                       # evita la conferma
+    app._sessione_salva(tmp_path / "seconda.json")
     r = pulita.apri(f)
     assert r.verificato
     assert app._explorer_entry.get("1.0", "end-1c") == A
@@ -135,7 +132,7 @@ def test_salva_modifica_undo_pulito_e_carica(app, pulita, tmp_path):
 
 def test_caricamento_fallito_non_tocca_la_sessione(app, pulita, tmp_path):
     _explorer(app, A)
-    app._sessione.cronologia.segna_salvato()
+    app._sessione_salva(tmp_path / "corrente.json")
     prima = (app._sessione.id, app._sessione.stato_scientifico)
     rotto = tmp_path / "rotto.json"
     rotto.write_text('{"schema": "gioco27.esperimento", "schema_version": 9}', encoding="utf-8")

@@ -1,12 +1,11 @@
 """Regressioni B9-B11, senza finestre o dipendenze dal timing dei thread."""
 import html
-import json
 import re
 from types import SimpleNamespace
 
 import pytest
 
-from gioco27.core import cache, kronecker
+from gioco27.core import kronecker
 from gioco27.core.algebra import AlgebraEngine, Controller, Parser, Evaluator
 from gioco27.core.constants import PERM3
 from gioco27.gui import decomposition, explorer_tab, export_dialog, protocol_dialog
@@ -111,8 +110,7 @@ class SearchHarness(decomposition.DecompositionDialog):
         self.displays += 1
 
 
-@pytest.mark.parametrize("cached_latest", [False, True])
-def test_b10_ricerca_obsoleta_non_pubblica_neanche_dopo_cache(cached_latest, monkeypatch):
+def test_b10_ricerca_obsoleta_non_pubblica(monkeypatch):
     d = SearchHarness()
     assert d._perm != d._inv_perm
     threads = []
@@ -122,9 +120,6 @@ def test_b10_ricerca_obsoleta_non_pubblica_neanche_dopo_cache(cached_latest, mon
         return SimpleNamespace(start=lambda: None)
 
     monkeypatch.setattr(decomposition.threading, "Thread", thread)
-    monkeypatch.setattr(decomposition, "save_decompositions", lambda *a: None)
-    monkeypatch.setattr(decomposition, "load_decompositions", lambda target:
-                        [DI] if cached_latest and list(target) == d._inv_perm else None)
     monkeypatch.setattr(decomposition, "find_all_kron_decompositions", lambda target, **kw:
                         [D] if list(target) == d._perm else [DI])
     d._start_search()
@@ -133,10 +128,9 @@ def test_b10_ricerca_obsoleta_non_pubblica_neanche_dopo_cache(cached_latest, mon
     d._target_inv.set(True)
     d._on_target_changed()
     assert 99 in d.cancelled
-    if not cached_latest:
-        threads[1]()  # termina prima la ricerca nuova
-        assert d._results == []  # il worker non pubblica direttamente
-        d.jobs[-1]()  # pubblicazione sul chiamante GUI
+    threads[1]()  # termina prima la ricerca nuova
+    assert d._results == []  # il worker non pubblica direttamente
+    d.jobs[-1]()  # pubblicazione sul chiamante GUI
     assert d._result_context == context(True)
     published = list(d.published)
     threads[0]()  # termina poi la vecchia
@@ -152,9 +146,7 @@ def test_b10_risultato_worker_incompatibile_non_pubblicato(monkeypatch):
     threads = []
     monkeypatch.setattr(decomposition.threading, "Thread", lambda **kw:
                         SimpleNamespace(start=lambda: threads.append(kw)))
-    monkeypatch.setattr(decomposition, "load_decompositions", lambda *a: None)
     monkeypatch.setattr(decomposition, "find_all_kron_decompositions", lambda *a, **kw: [(I,I,I)])
-    monkeypatch.setattr(decomposition, "save_decompositions", lambda *a: pytest.fail("salvataggio invalido"))
     d._start_search()
     threads[0]["target"](*threads[0]["args"])
     d.jobs[0]()
@@ -174,6 +166,7 @@ class Text(Widget):
 
 class ExplorerHarness(explorer_tab.ExplorerTabMixin):
     def __init__(self):
+        self._T_source = "simulatore"
         self._explorer_ctrl = Controller()
         self._explorer_last_result = self._explorer_ctrl.process(expression(D))
         self._explorer_entry = Text(expression(D))
@@ -337,71 +330,24 @@ def test_b10_export_dialogo_conserva_bersaglio_e_risultati_insieme(
                                 [[I,I,[]]], [[I,I,["SCONOSCIUTO"]*3]],
                                 [[I,I,["I_3"]*3]], [[I,I,[0,1,2]]],
                                 [[I,I,"SCD_U"]], [(I,I,I)], [D,(I,I,I)], None])
-def test_b11_cache_semanticamente_invalida_rifiutata(bad, tmp_path, monkeypatch):
-    monkeypatch.setattr(cache, "_CACHE_DIR", tmp_path)
-    target = evaluate(D)
-    cache._cache_path(target).write_text(json.dumps({"version":2,"results":bad}), encoding="utf-8")
-    assert cache.load_decompositions(target) is None
+def test_b11_risultati_semanticamente_invalidi_rifiutati(bad):
+    with pytest.raises(ValueError):
+        kronecker.validate_decompositions(evaluate(D), bad)
 
 
-# ─────────────────────────── B08 / N06 ──────────────────────────────────────
-#
-# Qui stava `test_b11_cache_json_v2_valida_accettata`, che con
-# @parametrize("results", [[], [D], [DI]]) pretendeva che una cache contenente
-# ZERO oppure UNA decomposizione fosse riletta tale e quale. Quel test
-# DESCRIVEVA IL BUG B08: per un bersaglio in G le decomposizioni sono 46.656, e
-# un elenco piu' corto non e' una risposta ma una cache danneggiata.
-#
-# Viene sostituito, non rimosso: la specifica corretta distingue la validita'
-# interna (ogni decomposizione presente ricostruisce il bersaglio — contratto di
-# `validate_decompositions`, invariato) dalla completezza preteso dalla cache
-# (`validate_complete_decompositions`). Il formato su disco resta la versione 2.
+# Dalla 4.1.8 non esiste piu' una cache su disco: i test B08/B11 sul file
+# (elenco parziale, corrotto, completo) sono usciti con lei. Restano i contratti
+# del core che la proteggevano: validita' interna e completezza.
 
-@pytest.mark.parametrize("parziale", [[], [D], [DI], [D, D]])
-def test_b08_cache_parziale_non_e_accettata_come_completa(parziale, tmp_path, monkeypatch):
-    """Elenco internamente valido ma incompleto -> cache miss, non risposta."""
-    monkeypatch.setattr(cache, "_CACHE_DIR", tmp_path)
-    target = evaluate(parziale[0]) if parziale else list(range(27))
-    # l'elenco e' internamente valido: ogni decomposizione ricostruisce il target
-    if parziale:
-        assert kronecker.validate_decompositions(target, parziale)
-    # ...ma non e' completo: alla lettura viene invalidato, non restituito.
-    cache.save_decompositions(target, parziale)
-    assert cache._cache_path(target).exists()
-    assert cache.load_decompositions(target) is None
-    assert not cache._cache_path(target).exists(), "la cache danneggiata va rimossa"
-    # e lo stesso vale se ce lo mette qualcun altro, a mano
-    cache._cache_path(target).write_text(
-        json.dumps({"version": 2,
-                    "results": [[list(f) for f in t] for t in parziale]}),
-        encoding="utf-8")
-    assert cache.load_decompositions(target) is None
-
-
-def test_b08_cache_completa_accettata(tmp_path, monkeypatch):
-    """L'insieme completo (46.656) viene scritto in formato 2 e riletto uguale."""
-    monkeypatch.setattr(cache, "_CACHE_DIR", tmp_path)
-    target = evaluate(D)
-    completo = kronecker.find_all_kron_decompositions(target)
-    assert len(completo) == kronecker.DECOMPOSIZIONI_PER_TARGET_IN_G
-    cache.save_decompositions(target, completo)
-    assert json.loads(cache._cache_path(target).read_text(encoding="utf-8"))["version"] == 2
-    assert cache.load_decompositions(target) == kronecker.validate_decompositions(
-        target, completo)
-
-
-def test_b08_fuori_da_G_zero_e_completo(tmp_path, monkeypatch):
+def test_b08_fuori_da_G_zero_e_completo():
     """Per un bersaglio fuori da G l'elenco vuoto E' la risposta completa."""
     from gioco27.core.constants import _MSC_PERM
 
-    monkeypatch.setattr(cache, "_CACHE_DIR", tmp_path)
     fuori = list(_MSC_PERM)
     assert not kronecker.appartiene_a_G(fuori)
     assert kronecker.cardinalita_attesa(fuori) == 0
     assert kronecker.find_all_kron_decompositions(fuori) == []
-    cache.save_decompositions(fuori, [])
-    assert cache._cache_path(fuori).exists()
-    assert cache.load_decompositions(fuori) == []
+    assert kronecker.validate_complete_decompositions(fuori, []) == []
 
 
 def test_b08_validate_decompositions_resta_parziale():
@@ -413,12 +359,10 @@ def test_b08_validate_decompositions_resta_parziale():
         kronecker.validate_complete_decompositions(target, [D])
 
 
-def test_b11_cache_risultati_motore_reale(tmp_path, monkeypatch):
-    monkeypatch.setattr(cache, "_CACHE_DIR", tmp_path)
+def test_b11_risultati_motore_reale_completi():
     target = evaluate(D)
     results = kronecker.find_all_kron_decompositions(target)
     assert len(results) == 216 ** 2
-    cache.save_decompositions(target, results)
-    assert cache.load_decompositions(target) == results
+    assert kronecker.validate_complete_decompositions(target, results) == results
     for d in results[::216]:
         assert evaluate(d) == target

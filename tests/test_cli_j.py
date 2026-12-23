@@ -59,7 +59,7 @@ def test_validate_e_replay(esperimento):
 @pytest.mark.parametrize("guasto,rc_atteso,stato", [
     (lambda d: d["voci"][0]["risultato"].__setitem__("numero_cumulativo", -1), 4, "MISMATCH"),
     (lambda d: d["convenzioni"].__setitem__("versione", "J0"), 5, "INCOMPATIBLE_CONVENTION"),
-    (lambda d: d.__setitem__("schema_version", 2), 6, "UNSUPPORTED_SCHEMA"),
+    (lambda d: d.__setitem__("schema_version", 3), 6, "UNSUPPORTED_SCHEMA"),
     (lambda d: d.pop("digest"), 3, "CORRUPT"),
 ])
 def test_exit_code_stabili(esperimento, tmp_path, guasto, rc_atteso, stato):

@@ -28,10 +28,8 @@ def lingua():
 def sim(lingua):
     lingua("it")
     from gioco27.gui.simulator_tab import SimulatorFrame
-    try:
-        radice = tk.Tk()
-    except tk.TclError:
-        pytest.skip("display non disponibile")
+    from conftest import radice_tk
+    radice = radice_tk()
     radice.geometry("1366x768")
     frame = SimulatorFrame(radice)
     frame.pack(fill="both", expand=True)
@@ -261,10 +259,8 @@ def test_togliere_il_piano_fissato_torna_al_trucco(sim):
 def test_in_inglese_davvero(lingua):
     lingua("en")
     from gioco27.gui.simulator_tab import SimulatorFrame
-    try:
-        radice = tk.Tk()
-    except tk.TclError:
-        pytest.skip("display non disponibile")
+    from conftest import radice_tk
+    radice = radice_tk()
     try:
         sim_en = SimulatorFrame(radice)
         sim_en.pack(fill="both", expand=True)
@@ -286,10 +282,8 @@ def test_in_inglese_davvero(lingua):
 
 @pytest.fixture(scope="module")
 def app():
-    try:
-        radice = tk.Tk()
-    except tk.TclError:
-        pytest.skip("display non disponibile")
+    from conftest import radice_tk
+    radice = radice_tk()
     radice.destroy()
     from gioco27.gui import app as app_module
     a = app_module.App()

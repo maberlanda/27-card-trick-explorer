@@ -283,12 +283,13 @@ def test_nessuna_esecuzione_del_contenuto(monkeypatch):
 def test_migrazioni_meccanismo(monkeypatch, doc):
     assert E.MIGRAZIONI == {}                       # nessun formato storico inventato
     d = json.loads(_testo(doc))
-    monkeypatch.setattr(E, "SCHEMA_VERSION", 2)
+    d["schema_version"] = 3
+    monkeypatch.setattr(E, "SCHEMA_VERSION", 4)
     with pytest.raises(E.EsperimentoNonValido) as e:
         E.migra(copy.deepcopy(d))
     assert e.value.codice == "migrazione_assente"
-    monkeypatch.setitem(E.MIGRAZIONI, 1, lambda x: {**x, "schema_version": 2})
-    assert E.migra(copy.deepcopy(d))["schema_version"] == 2
+    monkeypatch.setitem(E.MIGRAZIONI, 3, lambda x: {**x, "schema_version": 4})
+    assert E.migra(copy.deepcopy(d))["schema_version"] == 4
 
 
 def test_seed_e_generatore_riproducibili():

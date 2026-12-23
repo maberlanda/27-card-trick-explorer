@@ -74,6 +74,7 @@ class ExplorerHarness(ExplorerTabMixin):
         self._prev_inputs = PreviewTabMixin._prev_inputs.__get__(self)
         self._prev_state = Widget()
         self._prev_export_btn = Widget()
+        self._T_source = "simulatore"
         self._explorer_ctrl = Controller()
         self._explorer_entry = Widget(IDENTITY)
         self._explorer_status = Widget()

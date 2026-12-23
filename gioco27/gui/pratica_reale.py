@@ -75,7 +75,7 @@ class PraticaRealeMixin:
         self._p_reale_fr.grid(row=2, column=0, padx=10, pady=(0, 8), sticky="new")
         self._p_reale_fr.columnconfigure(0, weight=1)
         self._p_confronto_txt = tk.Text(
-            self._p_reale_fr, height=4, width=48, wrap="word", relief="flat",
+            self._p_reale_fr, height=4, width=36, wrap="word", relief="flat",
             font=("Consolas", 9), background="#FAFCFF", takefocus=True)
         self._p_confronto_txt.grid(row=0, column=0, columnspan=3, sticky="ew")
         self._p_confronto_txt.configure(state="disabled")

@@ -1,7 +1,6 @@
 """UX-1: contratti di stato, file e preferenze con widget Tk reali."""
 import copy
 import json
-import tkinter as tk
 from tkinter import ttk
 
 import pytest
@@ -24,12 +23,9 @@ def app(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "_instance", cfg)
     from gioco27.core import cache
     monkeypatch.setattr(cache, "_CACHE_DIR", tmp_path / "cache")
-    try:
-        a = app_module.App()
-    except tk.TclError as exc:
-        if "no display name" in str(exc) or "couldn't connect to display" in str(exc):
-            pytest.skip("display non disponibile")
-        raise
+    from conftest import radice_tk
+    radice_tk().destroy()
+    a = app_module.App()
     a.update()
     yield a
     if a.winfo_exists():

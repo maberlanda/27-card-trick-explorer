@@ -363,7 +363,7 @@ def _persistent_writer(root, kind, index, opened, written_a, written_b, closed, 
         json.dump, os.replace = real_dump, real_replace
 
 
-@pytest.mark.parametrize("kind", ["config", "cache"])
+@pytest.mark.parametrize("kind", ["config"])
 def test_r2_due_istanze_scrivono_senza_collisioni(kind, tmp_path, monkeypatch):
     shared = tmp_path / ".gioco27"
     (shared / "cache").mkdir(parents=True)
@@ -408,7 +408,7 @@ def test_r2_due_istanze_scrivono_senza_collisioni(kind, tmp_path, monkeypatch):
         report.join_thread()
 
 
-@pytest.mark.parametrize("kind", ["config", "cache"])
+@pytest.mark.parametrize("kind", ["config"])
 @pytest.mark.parametrize("fail", [False, True])
 def test_r2_salvataggio_preserva_file_e_rimuove_solo_il_proprio_temporaneo(kind, fail, tmp_path, monkeypatch):
     errors = []
@@ -455,33 +455,3 @@ def test_r2_salvataggio_preserva_file_e_rimuove_solo_il_proprio_temporaneo(kind,
         assert pubblicato["results"] == [[list(f) for f in identity]]
     assert neighbor.read_bytes() == b"file preesistente\x00\xff"
     assert set(tmp_path.iterdir()) == {path, neighbor}
-
-
-@pytest.mark.parametrize("persistent", [False, True])
-def test_r2_cache_accesso_temporaneamente_negato(persistent, tmp_path, monkeypatch):
-    monkeypatch.setattr(cache, "_CACHE_DIR", tmp_path)
-    monkeypatch.setattr(cache.time, "sleep", lambda seconds: None)
-    errors, attempts = [], []
-    monkeypatch.setattr(cache, "_log", SimpleNamespace(exception=lambda *a: errors.append(a)))
-    perm = list(range(27))
-    path = cache._cache_path(perm)
-    path.write_bytes(b"precedente")
-    replace = os.replace
-
-    def busy(source, dest):
-        attempts.append(source)
-        if persistent or len(attempts) == 1:
-            raise PermissionError("file occupato da un'altra istanza")
-        replace(source, dest)
-
-    monkeypatch.setattr(os, "replace", busy)
-    identity = (("SCD_U",) * 3,) * 3
-    cache.save_decompositions(perm, [identity])
-    assert len(attempts) == (3 if persistent else 2)
-    assert bool(errors) == persistent
-    if persistent:
-        assert path.read_bytes() == b"precedente"
-    else:
-        pubblicato = json.loads(path.read_text(encoding="utf-8"))
-        assert pubblicato["results"] == [[list(f) for f in identity]]
-    assert set(tmp_path.iterdir()) == {path}

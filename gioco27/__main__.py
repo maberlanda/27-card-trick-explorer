@@ -46,8 +46,9 @@ def main():
         sys.exit(cli_main(sys.argv[1:]))
 
     from . import __version__
-    from .core.log import get_logger
+    from .core.log import get_logger, registra_eccezioni_non_gestite
     log = get_logger("main")
+    registra_eccezioni_non_gestite()
 
     if sys.argv[1:] == ["--smoke-gui"]:
         try:
@@ -56,6 +57,16 @@ def main():
             log.exception("Verifica dell'avvio GUI e dei PDF fallita")
             sys.exit(1)
         return
+
+    sconosciuti = sys.argv[1:]
+    if sconosciuti and "--selftest" not in sconosciuti:
+        # L'eseguibile Windows non ha console: li' un errore d'uso sarebbe
+        # invisibile (per esempio trascinando un file sull'icona), quindi si
+        # annota nel log e si apre comunque la finestra.
+        if sys.stderr is not None:
+            from .cli import main as cli_main
+            sys.exit(cli_main(sconosciuti) or 2)
+        log.warning("Argomenti ignorati: %s", sconosciuti)
 
     if "--selftest" in sys.argv:
         from .core.gioco_reale import selftest

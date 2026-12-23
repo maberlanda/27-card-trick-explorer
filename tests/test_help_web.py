@@ -53,6 +53,10 @@ def test_export_bilingue_con_indici_e_collegamenti(tmp_path):
         esempio = "dati.csv.manifest.json" if lingua == "it" else "data.csv.manifest.json"
         for pagina in (guida, aiuto):
             contenuto = pagina.read_text(encoding="utf-8")
+            assert ("Quale T ritrovi?" if lingua == "it" else "Which T will you see?") in contenuto
+            assert "300%" in contenuto and "dec_" in contenuto
+            assert f"property --all --lang={lingua}" in contenuto
+            assert ("riepilogo TXT" if lingua == "it" else "TXT summary") in contenuto
             assert i18n.CATALOGS[lingua]["first.guide"] in contenuto
             for chiave in ("prefix.help", "prefix.lesson", "prefix.modes"):
                 for riga in i18n.CATALOGS[lingua][chiave].splitlines():

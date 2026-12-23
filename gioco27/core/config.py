@@ -9,8 +9,10 @@ import re
 from .log import get_logger
 from .parallel import atomic_write
 
-#: "LARGHEZZAxALTEZZA" con eventuale offset "+X+Y" (formato geometry di Tk)
-_GEOMETRY_RE = re.compile(r"^\d{3,5}x\d{3,5}([+-]\d+[+-]\d+)?$")
+#: "LARGHEZZAxALTEZZA" con eventuale offset "+X+Y" (formato geometry di Tk).
+#: Le coordinate negative («+-8+-8») sono normali: finestra massimizzata su
+#: Windows, oppure monitor a sinistra o sopra quello principale.
+_GEOMETRY_RE = re.compile(r"^\d{3,5}x\d{3,5}([+-]-?\d{1,5}[+-]-?\d{1,5})?$")
 
 _log = get_logger(__name__)
 
@@ -22,6 +24,7 @@ _DEFAULTS: dict = {
     "use_parallel":     True,
     "last_expression":  "",
     "window_geometry":  "1280x800",
+    "window_zoomed":    False,             # finestra massimizzata alla chiusura
     "decomp_mode":      "T_inv", # "T_inv" | "T"
     "sim_show_errors":  True,
     "livello":          "base",           # uno di LIVELLI_DIDATTICI (DP7)
@@ -73,6 +76,7 @@ _VALIDATORS = {
     "last_expression": lambda v: isinstance(v, str) and len(v) <= 4096,
     "window_geometry": lambda v: isinstance(v, str)
                                  and bool(_GEOMETRY_RE.match(v)),
+    "window_zoomed":   lambda v: isinstance(v, bool),
     "decomp_mode":     lambda v: v in ("T_inv", "T"),
     "sim_show_errors": lambda v: isinstance(v, bool),
     "livello":         lambda v: v in LIVELLI_DIDATTICI,

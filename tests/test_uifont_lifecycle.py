@@ -20,10 +20,8 @@ from gioco27.gui import uifont  # noqa: E402
 
 
 def _root():
-    try:
-        r = tk.Tk()
-    except tk.TclError:
-        pytest.skip("display non disponibile")
+    from conftest import radice_tk
+    r = radice_tk()
     r.withdraw()
     return r
 
@@ -58,7 +56,7 @@ def test_due_root_contemporanee_conservano_i_propri_font():
         seconda = tk.Toplevel(prima)                    # stesso interprete: nessuna ricreazione
         uifont.apply_scale(1.2, root=seconda)
         assert _font_vivo(prima)
-        terza = tk.Tk()
+        terza = _root()
         try:
             terza.withdraw()
             uifont.apply_scale(1.0, root=terza)         # interprete diverso

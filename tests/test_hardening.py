@@ -311,58 +311,6 @@ def test_distribuzione_completa_ha_la_forma_chiusa_attesa():
     assert d["histogram"] == {216 ** 2: 216}
 
 
-# ────────────────────────────── cache su JSON ─────────────────────────────
-
-def test_cache_round_trip_json(tmp_path, monkeypatch):
-    """
-    La cache non usa piu' pickle (che puo' eseguire codice arbitrario in fase
-    di load su file presi dal disco): il formato e' JSON.
-    """
-    from gioco27.core import cache
-    monkeypatch.setattr(cache, "_CACHE_DIR", tmp_path)
-    dati = [(("SCD_U", "SDC_U", "CSD_U"),
-             ("CDS_U", "DSC_U", "DCS_U"),
-             ("SCD_U", "SCD_U", "SCD_U"))]
-    from gioco27.core.algebra import Controller
-    expr = " o MSC o ".join("({} x {} x {})".format(*stage)
-                            for stage in reversed(dati[0])) + " o MSC"
-    perm = Controller().process(expr)["perm"]
-    assert perm is not None and perm != list(range(27))
-    cache.save_decompositions(perm, dati)
-    assert cache.cache_entries() == 1
-    files = list(tmp_path.glob("dec_*.json"))
-    assert len(files) == 1
-    payload = json.loads(files[0].read_text(encoding="utf-8"))
-    assert payload["version"] == cache.CACHE_FORMAT_VERSION
-    # Il round trip si verifica sul JSON scritto: `dati` e' un elenco parziale
-    # (una decomposizione su 46.656) e dopo B08 la cache non restituisce elenchi
-    # incompleti, li invalida. La completezza ha i suoi test in
-    # tests/test_decomposition_integrita.py.
-    assert payload["results"] == [[list(f) for f in triple] for triple in dati]
-    assert cache.load_decompositions(perm) is None
-    assert cache.clear_cache() in (0, 1)
-
-
-def test_cache_scarta_le_versioni_vecchie(tmp_path, monkeypatch):
-    from gioco27.core import cache
-    monkeypatch.setattr(cache, "_CACHE_DIR", tmp_path)
-    perm = list(range(27))
-    cache.save_decompositions(perm, [(("SCD_U",) * 3,) * 3])
-    path = next(tmp_path.glob("dec_*.json"))
-    path.write_text(json.dumps({"version": 0, "results": []}), encoding="utf-8")
-    assert cache.load_decompositions(perm) is None
-    assert not path.exists(), "l'entry obsoleta deve essere rimossa"
-
-
-def test_cache_ignora_file_corrotti(tmp_path, monkeypatch):
-    from gioco27.core import cache
-    monkeypatch.setattr(cache, "_CACHE_DIR", tmp_path)
-    perm = list(range(27))
-    cache.save_decompositions(perm, [(("SCD_U",) * 3,) * 3])
-    next(tmp_path.glob("dec_*.json")).write_text("{non json", encoding="utf-8")
-    assert cache.load_decompositions(perm) is None   # nessuna eccezione
-
-
 # ───────────────────────── validazione della config ───────────────────────
 
 @pytest.mark.parametrize("chiave,valore_invalido", [
@@ -397,6 +345,9 @@ def test_config_scarta_i_valori_invalidi(tmp_path, monkeypatch, chiave,
     ("livello", "avanzato"),
     ("help_font_scale", 1.25),
     ("window_geometry", "1600x900+10+10"),
+    ("window_geometry", "1280x800+-8+-8"),
+    ("window_geometry", "1280x800+-1200+50"),
+    ("window_zoomed", True),
     ("window_geometry", "1280x800"),
     ("decomp_mode", "T"),
 ])

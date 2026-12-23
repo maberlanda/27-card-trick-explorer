@@ -183,6 +183,8 @@ def _cmd_recognize(a, out):
 
 def _cmd_property(a, out):
     from .services import archivio, esperimento as E, laboratorio as lab
+    if a.all and (a.id or a.domain or a.out):
+        return out.fine(USCITA["USAGE"], "USAGE", messaggio=tr("cli.error.property_all"))
     if a.all:
         voci = [E.crea_documento({"laboratorio": {"proprieta": p.id, "dominio": d.value}})
                 ["voci"][0] for p in lab.CATALOGO for d in p.domini]
@@ -221,6 +223,8 @@ def _cmd_sequence(a, out):
     from .services import archivio, esperimento as E
     from .services.procedure import ProceduraGioco, ProceduraNonValida
     from .services.successione import SuccessioneNonValida, procedure_casuali
+    if (a.random is not None) == bool(a.proc) or (a.proc and a.seed is not None):
+        return out.fine(USCITA["USAGE"], "USAGE", messaggio=tr("cli.error.sequence_mode"))
     try:
         if a.random is not None:
             if a.seed is None:
@@ -320,8 +324,11 @@ def main(argv=None, flusso=None) -> int:
         return 0
     flusso = flusso or sys.stdout
     for i, x in enumerate(argv):                    # la lingua prima dell'help
-        if x == "--lang" and i + 1 < len(argv) and argv[i + 1] in ("it", "en"):
-            set_language(argv[i + 1])
+        nome, uguale, valore = x.partition("=")
+        if nome == "--lang":
+            valore = valore if uguale else "".join(argv[i + 1:i + 2])
+            if valore in ("it", "en"):
+                set_language(valore)
     try:
         a = _parser().parse_args(argv)
     except SystemExit as e:

@@ -24,7 +24,7 @@ from .shuffle import ShuffleViewerFrame
 
 class ExplorerTabMixin:
     """Metodi del tab Explorer. Richiede gli attributi/metodi di App:
-    _open_export_dialog(), _notify_T_changed(), _last_T_perm, _last_inv_perm."""
+    _open_export_dialog(), _notify_T_changed(), _last_T_perm."""
 
     def _build_explorer_tab(self, parent):
         # blocco superiore compatto: lo spazio verticale serve alle sotto-schede
@@ -749,6 +749,8 @@ class ExplorerTabMixin:
             return
         result = self._explorer_ctrl.process(text)
         self._explorer_last_result = result
+        if (not result["ok"] or result.get("perm") is None) and self._T_source == "explorer":
+            self._dimentica_T()
         self._aggiorna_link_tavola(result)
         if not result["ok"]:
             self._explorer_status.set(f"✗  {tr('explorer.status.error_log')}")
@@ -764,6 +766,7 @@ class ExplorerTabMixin:
             self._explorer_display(result)
             if result.get('perm') is not None:
                 self._T_origin = "Explorer"
+                self._T_source = "explorer"
                 self._notify_T_changed(list(result['perm']))
                 vista = getattr(getattr(self, "_cycles_frame", None), "_prefissi", None)
                 if vista:
@@ -820,7 +823,8 @@ class ExplorerTabMixin:
         self._open_export_dialog(
             perm=perm, inv_perm=inv,
             decompositions=decomps,
-            title_label=r.get("normalized_str", "T"), origin="Explorer")
+            title_label="T", origin="Explorer",
+            expression=r.get("normalized_str", ""))
 
     def _explorer_clear_results(self, except_log=False):
         self._invalidate_decompositions()

@@ -99,8 +99,10 @@ def test_t03_t13_decomposition_a1_and_scope(app, tmp_path, monkeypatch):
     other = next(r for r in all_rows if r[0] == first[0] and r[1] != first[1])
     # L'A0 della prima riga compare come A1 dell'altra: distingue i due componenti.
     rows = [first, other]
-    monkeypatch.setattr(decomposition, "load_decompositions", lambda *a: rows)
     d = decomposition.DecompositionDialog(app, list(range(27)), list(range(27)))
+    d._cancel_search()
+    d._ricerche.nuova()                       # la ricerca vera non pubblica piu'
+    d._accept_results(tuple(range(27)), True, rows)
     d._filter_var.set(str(other[1]))
     d._redisplay()
     assert d._visible_results == [other]
@@ -345,16 +347,13 @@ def test_t11_distribution_cancel_really_stops_and_reset_discards(app, monkeypatc
 
 
 def test_t11_decomposition_cancel_and_close_signal(app, monkeypatch):
-    monkeypatch.setattr(decomposition, "load_decompositions", lambda *a: None)
     monkeypatch.setattr(decomposition.threading, "Thread", lambda **k: SimpleNamespace(start=lambda: None))
-    saved = []
-    monkeypatch.setattr(decomposition, "save_decompositions", lambda *a: saved.append(a))
     d = decomposition.DecompositionDialog(app, list(range(27)), list(range(27)))
     stop = d._stop_search
     d._cancel_search()
     q = queue.Queue()
     d._search_thread(tuple(range(27)), q, stop)
-    assert q.get_nowait()[0] == "CANCEL" and not saved
+    assert q.get_nowait()[0] == "CANCEL"
     # Callback reale: arresto a un confine di lavoro, senza cambiare il motore.
     stop.clear()
     progress = []

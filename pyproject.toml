@@ -84,3 +84,5 @@ gioco27 = ["assets/*.ttf", "assets/LICENSE-DejaVu.txt"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# Su Windows la cattura dei descrittori interferisce con Tk.
+addopts = "--capture=sys"

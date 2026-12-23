@@ -22,8 +22,10 @@ from . import guidance, context_help
 
 class ExportDialog(tk.Toplevel):
 
+    _expression = ""          # espressione di T, se chi apre la conosce
+
     def __init__(self, parent, perm=None, inv_perm=None,
-                 decompositions=None, title_label="T", origin=""):
+                 decompositions=None, title_label="T", origin="", expression=""):
         super().__init__(parent)
         self.title(tr("export.booklet_title"))
         self.geometry("860x640")
@@ -37,6 +39,9 @@ class ExportDialog(tk.Toplevel):
                          if self._decomposition_context else [])
         self._lbl     = title_label
         self._origin = origin
+        # L'espressione e' un dato, non un nome: entra nei file come commento,
+        # mai nel nome dei file ne' dentro le formule LaTeX.
+        self._expression = " ".join(str(expression).split())
 
         self._build_ui()
         self._refresh_preview()
@@ -148,7 +153,8 @@ class ExportDialog(tk.Toplevel):
                     f"\\bottomrule\n"
                     f"\\end{{tabular}}\n"
                     "\\end{center}\n")
-        return ("% " + tr("export.document.latex.requires_booktabs") + "\n\n"
+        return (self._commento_espressione()
+                + "% " + tr("export.document.latex.requires_booktabs") + "\n\n"
                 + tbl(perm, lb) + "\n" + tbl(inv, lb + "^{-1}") + "\n"
                 + "% " + tr("export.document.cycle_notation") + ":\n"
                 + f"% ${lb} = {self._cyclenot(perm)}$\n"
@@ -166,7 +172,8 @@ class ExportDialog(tk.Toplevel):
             inner = " \\to ".join(str(x) for x in c)
             suffix = "  [" + tr("export.document.fixed") + "]" if len(c) == 1 else ""
             rows.append(f"  {i} & {len(c)} & $({inner})${suffix} \\\\")
-        return ("% " + tr("export.document.latex.requires_booktabs_amsmath") + "\n\n"
+        return (self._commento_espressione()
+                + "% " + tr("export.document.latex.requires_booktabs_amsmath") + "\n\n"
                 f"$\\mathrm{{ord}}({lb}) = {ord_}$\n\n"
                 f"{tr('export.document.cycle_type', value=type_str)}\n\n"
                 f"$${lb} = {self._cyclenot(perm)}$$\n\n"
@@ -259,7 +266,7 @@ class ExportDialog(tk.Toplevel):
         if len(self._decomps) > 200:
             lines.append("  \\multicolumn{4}{c}"
                          "{\\emph{" + tr("export.document.more_decompositions",
-                                         count=len(self._decomps) - 200) + "}}} \\\\")
+                                         count=len(self._decomps) - 200) + "}} \\\\")
         lines.append("\\end{longtable}")
         return "\n".join(lines)
 
@@ -273,6 +280,7 @@ class ExportDialog(tk.Toplevel):
         lines = [
             tr("export.document.txt.permutation", label=lb),
             "=" * 64, "",
+            *([self._riga_espressione(), ""] if self._expression else []),
             f"{tr('export.document.txt.indices')}:{idx}",
             f"{lb}:     {p_s}",
             f"{lb}^-1:  {iv_s}", "",
@@ -303,6 +311,12 @@ class ExportDialog(tk.Toplevel):
         return "\n".join(lines)
 
     # ─── Helper ───────────────────────────────────────────────────────────────
+
+    def _riga_espressione(self):
+        return tr("export.document.expression", expression=self._expression)
+
+    def _commento_espressione(self):
+        return f"% {self._riga_espressione()}\n" if self._expression else ""
 
     def _cyclenot(self, perm):
         cycs = cycle_decomposition(perm)

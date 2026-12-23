@@ -48,7 +48,7 @@ def test_nuove_chiavi_simmetriche_con_placeholder_coerenti():
 
     it, en = CATALOGS["it"], CATALOGS["en"]
     assert set(it) == set(en)
-    assert len(it) == 2820  # Matrici delle fibre.
+    assert len(it) == 2819  # 4.1.8: -8 (cache), +7 (errori, export, CLI, scala, sessione).
     new = {k for k in it if k.startswith(NEW_KEYS_PREFIXES)}
     assert len(new) == 32
     fields = lambda s: sorted(n for _, n, _, _ in Formatter().parse(s) if n)
@@ -233,14 +233,12 @@ def _widget_texts(widget):
 
 @pytest.mark.parametrize("language", ["it", "en"])
 def test_scheda_anteprima(language):
-    tk = pytest.importorskip("tkinter")
+    pytest.importorskip("tkinter")
     from gioco27.gui import i18n
     from gioco27.gui.preview_tab import PreviewTabMixin
 
-    try:
-        root = tk.Tk()
-    except tk.TclError:
-        pytest.skip("display non disponibile")
+    from conftest import radice_tk
+    root = radice_tk()
     root.withdraw()
 
     class Fake(PreviewTabMixin):

@@ -2,7 +2,6 @@
 import csv
 import hashlib
 import json
-import tkinter as tk
 from xml.etree import ElementTree as xml
 
 import pytest
@@ -47,10 +46,8 @@ def test_tutti_i_prefissi():
 
 @pytest.mark.parametrize("lingua", ("it", "en"))
 def test_scheda(lingua, tmp_path, monkeypatch):
-    try:
-        root = tk.Tk()
-    except tk.TclError as errore:
-        pytest.skip(str(errore))
+    from conftest import radice_tk
+    root = radice_tk()
     prima = i18n.get_language()
     i18n.set_language(lingua)
     try:
