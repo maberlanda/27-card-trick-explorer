@@ -52,11 +52,9 @@ def lingua():
 
 
 def _radice_tk():
-    tk = pytest.importorskip("tkinter")
-    try:
-        root = tk.Tk()
-    except tk.TclError:
-        pytest.skip("display non disponibile")
+    pytest.importorskip("tkinter")
+    from conftest import radice_tk
+    root = radice_tk()
     root.withdraw()
     return root
 

@@ -40,7 +40,6 @@ def test_messaggi_dinamici_sono_grammaticali_per_zero_uno_due(count):
     testi = [
         i18n.tr("status.count_summary", count=count),
         i18n.tr("explorer.decomposition.found", count=count, target="T"),
-        i18n.tr("explorer.decomposition.found_cache", count=count, target="T"),
         i18n.tr("explorer.parse.kron_count", count=count),
         i18n.tr("export.completed", count=count, folder="C:/tmp", files="x"),
         i18n.tr("practice.real.recovery.count", count=count),

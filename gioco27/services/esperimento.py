@@ -58,7 +58,7 @@ __all__ = [
 ]
 
 SCHEMA_ID = "gioco27.esperimento"
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 CONVENTION_VERSION = "J1"
 
 #: Le convenzioni scientifiche, una per chiave: diagnosticabili una per una.
@@ -96,7 +96,7 @@ LIMITI = {
 }
 
 #: versione → funzione che porta un documento alla versione successiva.
-#: Vuoto: la versione 1 e' la prima ufficiale, non esiste un formato storico.
+#: Gli schemi 1 e 2 sono letti direttamente, senza conversioni.
 MIGRAZIONI: Dict[int, Callable[[dict], dict]] = {}
 
 _SCHEDE = ("inizio", "simulatore", "tavola", "guida", "anteprima", "cicli", "explorer",
@@ -349,7 +349,8 @@ def crea_documento(stato_scientifico: Dict[str, dict], *, seed=None, titolo="", 
         voci.append(voce)
     ora = adesso()
     doc = {
-        "schema": SCHEMA_ID, "schema_version": SCHEMA_VERSION,
+        "schema": SCHEMA_ID, "schema_version": 2 if isinstance(presentazione, dict) and (
+            "origine_T" in presentazione or "stadi_anteprima" in presentazione) else 1,
         "convenzioni": {"versione": CONVENTION_VERSION, "regole": dict(CONVENZIONI)},
         "programma": {"nome": "gioco27", "versione": _VERSIONE_PROGRAMMA},
         "algoritmi": dict(ALGORITMI),
@@ -519,8 +520,29 @@ def valida_documento(doc) -> dict:
             raise EsperimentoNonValido("tipo_errato", f"{p}.risultato", atteso="oggetto")
         _valida_input(v["tipo"], v["input"], f"{p}.input", doc["seed"])
     pres = doc["presentazione"]
-    if pres is not None:
-        _chiavi(pres, {"livello", "scheda", "sottoscheda"}, "$.presentazione")
+    esteso = doc["schema_version"] == 2
+    if pres is not None or esteso:
+        campi = {"livello", "scheda", "sottoscheda"}
+        if esteso:
+            campi.add("origine_T")
+        _chiavi(pres, campi, "$.presentazione",
+                facoltative=("stadi_anteprima",) if esteso else ())
+        origine = pres.get("origine_T")
+        if origine == "anteprima":
+            from ..core.constants import J_OPTS, P_OPTS
+            stadi = pres.get("stadi_anteprima")
+            if not (isinstance(stadi, list) and len(stadi) == 3 and all(
+                    isinstance(r, list) and len(r) == 6 and
+                    all(v in P_OPTS for v in r[:3]) and all(v in J_OPTS for v in r[3:])
+                    for r in stadi)):
+                raise EsperimentoNonValido("valore_non_valido", "$.presentazione.stadi_anteprima")
+        elif "stadi_anteprima" in pres:
+            raise EsperimentoNonValido("valore_non_valido", "$.presentazione.stadi_anteprima")
+        elif origine is not None and (
+                origine not in ("explorer", "simulatore", "tavola") or origine not in visti
+                or (origine == "explorer" and any(v["strumento"] == origine and
+                    v["risultato"].get("T") is None for v in doc["voci"]))):
+            raise EsperimentoNonValido("valore_non_valido", "$.presentazione.origine_T")
         if pres["livello"] not in LIVELLI_DIDATTICI:
             raise EsperimentoNonValido("valore_non_valido", "$.presentazione.livello",
                                        valore=pres["livello"])
@@ -573,6 +595,9 @@ def migra(doc: dict) -> dict:
         raise EsperimentoNonValido("versione_mancante", "$.schema_version", valore=v)
     if v > SCHEMA_VERSION:
         raise EsperimentoNonValido("schema_futuro", "$.schema_version", valore=v)
+    # Entrambi i formati sono nativi. Verificare sempre i digest originali.
+    if v in (1, 2):
+        return doc
     while v < SCHEMA_VERSION:
         passo = MIGRAZIONI.get(v)
         if passo is None:
@@ -741,7 +766,9 @@ def confronta(a: dict, b: dict) -> Confronto:
             codici.append("SAME_RESULT_DIFFERENT_HISTORY")
         elif not stesso_input:
             codici.append("DIFFERENT_INPUT")
-    if a["digest"]["scientifico"] == b["digest"]["scientifico"]:
+    diff("presentazione", a["presentazione"], b["presentazione"])
+    # La versione entra nel digest ma i due formati hanno le stesse voci scientifiche.
+    if _contenuto_scientifico(a) == _contenuto_scientifico(dict(b, schema_version=a["schema_version"])):
         codici.append("SAME_SCIENTIFIC_CONTENT")
         if a["annotazioni"] != b["annotazioni"]:
             codici.append("ANNOTATIONS_ONLY")

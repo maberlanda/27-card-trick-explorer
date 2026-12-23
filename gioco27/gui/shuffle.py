@@ -264,6 +264,7 @@ class ShuffleViewerFrame(ttk.Frame):
             text=raw.replace("\n", " ")[:160], foreground="#333")
         self._set_msg(tr("shuffle.formula_loaded", kron=n_kron, msc=n_msc,
                          total=1 + len(traccia)))
+        self._formula_caricata = raw
         self._traccia = traccia
         if self._card_mode.get():
             self._build_steps_card_by_card(traccia)
@@ -473,6 +474,7 @@ class ShuffleViewerFrame(ttk.Frame):
     def clear_all(self):
         """Reset completo: scarica la formula e torna allo stato iniziale."""
         self.pause()
+        self._formula_caricata = None
         self._traccia = None
         self._steps = []
         for row in self._cell_labels:

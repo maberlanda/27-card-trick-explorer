@@ -1,10 +1,7 @@
 """Corrispondenza fra la Vista Posizioni e i dati del programma."""
 
 from math import dist
-import tkinter as tk
 from xml.etree import ElementTree as xml
-
-import pytest
 
 from gioco27.core.analysis import cycle_decomposition
 from gioco27.gui.cycles_tab import CyclesFrame
@@ -27,10 +24,8 @@ def test_grafi_sulle_648_trasformazioni_e_su_un_ciclo_di_27():
 
 
 def test_vista_posizioni_esporta_e_si_aggiorna(tmp_path, monkeypatch):
-    try:
-        root = tk.Tk()
-    except tk.TclError as errore:
-        pytest.skip(f"Tk non disponibile: {errore}")
+    from conftest import radice_tk
+    root = radice_tk()
     try:
         root.geometry("1280x720")
         vista = CyclesFrame(root)

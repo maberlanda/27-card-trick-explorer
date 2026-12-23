@@ -1,6 +1,5 @@
 """Contratti del modello grafico M0 e del componente condiviso."""
 
-import tkinter as tk
 
 import pytest
 
@@ -83,10 +82,8 @@ def test_rifiuta_vertici_duplicati():
 @pytest.fixture(params=["it", "en"])
 def vista(request):
     precedente = get_language()
-    try:
-        radice = tk.Tk()
-    except tk.TclError as errore:
-        pytest.skip(f"Tk non disponibile: {errore}")
+    from conftest import radice_tk
+    radice = radice_tk()
     try:
         set_language(request.param)
         radice.geometry("1280x720")

@@ -16,7 +16,7 @@ import pytest
 import gioco27
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSIONE = "4.1.7"
+VERSIONE = "4.1.8"
 PDF_FONTE = ("LIBRO_MAIN.pdf", "Articolo.pdf")
 FIXTURE_313 = ROOT / "tests" / "fixtures" / "esperimento_j1_programma_3.1.3.json"
 
@@ -280,7 +280,7 @@ def test_esperimento_salvato_da_3_1_3_si_carica_nella_versione_corrente(tmp_path
     testo = FIXTURE_313.read_text(encoding="utf-8")
     doc = json.loads(testo)
     assert doc["programma"]["versione"] == "3.1.3"
-    assert doc["schema_version"] == E.SCHEMA_VERSION and doc["convenzioni"]["versione"] == "J1"
+    assert doc["schema_version"] == 1 <= E.SCHEMA_VERSION and doc["convenzioni"]["versione"] == "J1"
     r = E.verifica_testo(testo)
     assert r.stato is E.Stato.VERIFIED, r.diagnosi
     sessione, r = SessioneLavoro.carica(FIXTURE_313)

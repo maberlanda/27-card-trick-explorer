@@ -1,6 +1,5 @@
 """Spiegazioni contestuali e confronto sulle 27 posizioni."""
 
-import tkinter as tk
 
 import pytest
 
@@ -17,10 +16,8 @@ from gioco27.services import riconoscimento as rc
 
 @pytest.fixture(params=["it", "en"])
 def root(request):
-    try:
-        win = tk.Tk()
-    except tk.TclError as errore:
-        pytest.skip(str(errore))
+    from conftest import radice_tk
+    win = radice_tk()
     prima = i18n.get_language()
     i18n.set_language(request.param)
     win.geometry("1100x600")

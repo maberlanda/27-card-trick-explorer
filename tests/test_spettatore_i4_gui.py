@@ -7,7 +7,6 @@ import ast
 import pathlib
 import random
 import re
-import tkinter as tk
 
 import pytest
 
@@ -28,10 +27,8 @@ def lingua():
 def _vista(lingua, codice="it", seme=1):
     lingua(codice)
     from gioco27.gui.spettatore_tab import SpettatoreFrame
-    try:
-        radice = tk.Tk()
-    except tk.TclError:
-        pytest.skip("display non disponibile")
+    from conftest import radice_tk
+    radice = radice_tk()
     radice.geometry("1280x720")
     v = SpettatoreFrame(radice, casuale=random.Random(seme))
     v.pack(fill="both", expand=True)
@@ -270,10 +267,8 @@ def test_in_inglese_davvero(lingua):
 
 @pytest.fixture(scope="module")
 def app():
-    try:
-        tk.Tk().destroy()
-    except tk.TclError:
-        pytest.skip("display non disponibile")
+    from conftest import radice_tk
+    radice_tk().destroy()
     from gioco27.gui import app as app_module
     a = app_module.App()
     a.update_idletasks()

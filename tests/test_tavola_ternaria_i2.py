@@ -10,7 +10,6 @@ I test usano una TavolaFrame vera sotto un display e si saltano senza.
 """
 import ast
 import pathlib
-import tkinter as tk
 
 import pytest
 
@@ -21,10 +20,8 @@ RADICE = pathlib.Path(__file__).resolve().parents[1]
 
 
 def _radice():
-    try:
-        radice = tk.Tk()
-    except tk.TclError:
-        pytest.skip("display non disponibile")
+    from conftest import radice_tk
+    radice = radice_tk()
     radice.geometry("1280x720")
     return radice
 

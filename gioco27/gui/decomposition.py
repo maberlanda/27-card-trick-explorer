@@ -5,7 +5,6 @@ oppure tabella piatta con colonne A0 | A1 | A2.
 
 Novita v3:
   - Opzione T / T^-1 via radio button
-  - Cache su disco (gioco27/core/cache.py)
   - Ricerca parallela (gioco27/core/kronecker.py)
   - Espressioni inviate all'Explorer usano 'o' e 'x'
 """
@@ -30,8 +29,10 @@ from collections import defaultdict
 from ..core.kronecker import (find_all_kron_decompositions,
                                find_all_kron_decompositions_parallel,
                                validate_decompositions)
-from ..core.cache  import load_decompositions, save_decompositions
 from ..core.config import get_config
+from ..core.log import get_logger
+
+_log = get_logger(__name__)
 
 _PLACEHOLDER = "__placeholder__"
 _BATCH = 600
@@ -261,31 +262,12 @@ class DecompositionDialog(tk.Toplevel):
             self._on_results(None)
         progress_q = queue.Queue()
         self._progress_q = progress_q
-        # Prova cache
-        cached = load_decompositions(target)
-        if cached is not None:
-            if cancel_btn is not None:
-                cancel_btn.configure(state="disabled")
-            self._accept_results(target, inverse, cached)
-            n = len(cached)
-            self._progress_bar["value"] = 216
-            self._progress_lbl.configure(text=tr(
-                "explorer.decomposition.progress_cache", done=216,
-                found=format_integer(n)))
-            lbl = "T⁻¹" if self._target_inv.get() else "T"
-            self._status_var.set(tr(
-                "explorer.decomposition.found_cache",
-                count=format_integer(n), target=lbl))
-            self._export_mb.configure(state="normal")
-            self._redisplay()
-            return
-
         threading.Thread(target=self._search_thread,
                          args=(target, progress_q, stop), daemon=True).start()
         self.after(60, lambda: self._poll_progress(search_id, target, inverse, progress_q))
 
     def _accept_results(self, target, inverse, results):
-        results = validate_decompositions(target, results)
+        # Gia' validati dal thread di ricerca: rifarlo qui bloccava la finestra.
         self._result_context = {"target": tuple(target), "inverse": inverse,
                                 "results": results}
         self._results = results
@@ -312,12 +294,11 @@ class DecompositionDialog(tk.Toplevel):
             verifica_annullamento(stop)
             results = validate_decompositions(target, results)
             verifica_annullamento(stop)
-            save_decompositions(target, results)
-            verifica_annullamento(stop)
             progress_q.put(("DONE", results))
         except CalcoloAnnullato:
             progress_q.put(("CANCEL", None))
         except Exception as exc:
+            _log.exception("Ricerca delle decomposizioni fallita")
             progress_q.put(("ERR", str(exc)))
 
     def _poll_progress(self, search_id, target, inverse, progress_q):

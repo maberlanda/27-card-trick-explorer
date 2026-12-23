@@ -1,4 +1,3 @@
-import tkinter as tk
 
 import numpy as np
 import pytest
@@ -56,10 +55,8 @@ def test_guide_web(tmp_path):
 
 @pytest.mark.parametrize("lingua", ("it", "en"))
 def test_scheda_matrici(lingua):
-    try:
-        root = tk.Tk()
-    except tk.TclError as errore:
-        pytest.skip(str(errore))
+    from conftest import radice_tk
+    root = radice_tk()
     precedente = i18n.get_language()
     try:
         i18n.set_language(lingua)
@@ -120,10 +117,8 @@ def test_scheda_matrici(lingua):
 
 
 def test_espansione_mantiene_esempio_e_passo():
-    try:
-        root = tk.Tk()
-    except tk.TclError as errore:
-        pytest.skip(str(errore))
+    from conftest import radice_tk
+    root = radice_tk()
     try:
         root.geometry("1280x720")
         cicli = CyclesFrame(root)

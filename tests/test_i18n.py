@@ -497,7 +497,7 @@ def test_seventh_block_explorer_catalogs_have_matching_keys():
     english = {key for key in i18n.CATALOGS["en"]
                if key.startswith("explorer.")}
     assert italian == english
-    assert len(italian) == 134  # 91 + 22 (traccia, legenda, passi parziali) + 18 (errori e tipo, audit finale) + 3 (H2: matrice in testo)
+    assert len(italian) == 132  # 91 + 22 (traccia, legenda, passi parziali) + 18 (errori e tipo, audit finale) + 3 (H2: matrice in testo) - 2 (cache, 4.1.8)
 
 
 def test_eighth_block_simulator_controls_are_localized():
@@ -1183,7 +1183,7 @@ def test_twelfth_block_catalog_additions_are_symmetric_and_counted():
     assert len([k for k in i18n.CATALOGS["it"] if k.startswith("glossary.long.")]) == 63
     assert len([k for k in i18n.CATALOGS["it"] if k.startswith("help.tab.")]) == 16
     assert len([k for k in i18n.CATALOGS["it"] if k.startswith("filter.")]) == 26  # +7 audit finale, +1 H1 (filter.never_empty)
-    assert len(i18n.CATALOGS["it"]) == 2820  # Matrici delle fibre.
+    assert len(i18n.CATALOGS["it"]) == 2819  # 4.1.8: -8 (cache), +7 (errori, export, CLI, scala, sessione).
 
 
 def _use_config_file(monkeypatch, tmp_path):

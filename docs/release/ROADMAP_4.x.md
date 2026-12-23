@@ -25,6 +25,8 @@
   Kronecker e alla ricostruzione mediante somme. Guida e Aiuto in italiano e inglese.
 - **[4.1.7](NOTE_VERSIONE_4.1.7.md)** — pubblicazione del percorso sulle fibre
   con gli aiuti estesi scorrevoli anche al 300%. La 4.1.6 resta un tag intermedio.
+- **[4.1.8](NOTE_VERSIONE_4.1.8.md)** — manutenzione: errori imprevisti nel log, export
+  per il libretto, oggetti Tk e thread, cache delle decomposizioni, sessioni e CLI.
 - **Prossima tappa** — §1.6, confronto dei grafi ottenuti con generatori diversi.
 
 Questo documento raccoglie gli sviluppi pianificati dopo la

@@ -5,7 +5,6 @@ con parole, niente Canvas. Gli oracoli numerici vengono dal service.
 """
 import ast
 import re
-import tkinter as tk
 from pathlib import Path
 
 import pytest
@@ -27,10 +26,8 @@ def lingua():
 def _vista(lingua, codice="it"):
     lingua(codice)
     from gioco27.gui.laboratorio_tab import LaboratorioFrame
-    try:
-        radice = tk.Tk()
-    except tk.TclError:
-        pytest.skip("display non disponibile")
+    from conftest import radice_tk
+    radice = radice_tk()
     radice.geometry("1280x720")
     v = LaboratorioFrame(radice)
     v.pack(fill="both", expand=True)

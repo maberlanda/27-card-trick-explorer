@@ -14,6 +14,8 @@ il programma non deve mai fallire a causa del logging.
 import logging
 import logging.handlers
 import pathlib
+import sys
+import threading
 
 _LOG_DIR  = pathlib.Path.home() / ".gioco27"
 _LOG_FILE = _LOG_DIR / "gioco27.log"
@@ -45,3 +47,35 @@ def get_logger(name: str = "gioco27") -> logging.Logger:
     if not name.startswith("gioco27"):
         name = f"gioco27.{name}"
     return logging.getLogger(name)
+
+
+def percorso_log() -> pathlib.Path:
+    """Il file indicato all'utente quando un errore va cercato nel log."""
+    return _LOG_FILE
+
+
+def registra_eccezioni_non_gestite() -> None:
+    """Porta nel log anche le eccezioni che nessuno intercetta.
+
+    L'eseguibile Windows non ha console: senza questi agganci un errore fuori
+    dai blocchi `try` non lascerebbe alcuna traccia. Il comportamento standard
+    (traceback su stderr) resta quello di Python.
+    """
+    log = get_logger("eccezioni")
+    precedente, precedente_thread = sys.excepthook, threading.excepthook
+
+    def principale(tipo, valore, traccia):
+        if not issubclass(tipo, KeyboardInterrupt):
+            log.error("Eccezione non gestita", exc_info=(tipo, valore, traccia))
+        if sys.stderr is not None:
+            precedente(tipo, valore, traccia)
+
+    def nei_thread(args):
+        if args.exc_type is not SystemExit:
+            log.error("Eccezione non gestita nel thread %s",
+                      getattr(args.thread, "name", "?"),
+                      exc_info=(args.exc_type, args.exc_value, args.exc_traceback))
+        if sys.stderr is not None:
+            precedente_thread(args)
+
+    sys.excepthook, threading.excepthook = principale, nei_thread

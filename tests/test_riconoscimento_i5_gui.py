@@ -4,7 +4,6 @@ La vista legge i campi e scrive testo localizzato con marcatori ✔/✘; la
 matematica e' tutta in `services.riconoscimento` (qui usato come oracolo solo
 per i numeri di riga attesi).
 """
-import tkinter as tk
 
 import pytest
 
@@ -24,10 +23,8 @@ def lingua():
 def _vista(lingua, codice="it", fornisci_T=None):
     lingua(codice)
     from gioco27.gui.riconoscimento_tab import RiconoscimentoFrame
-    try:
-        radice = tk.Tk()
-    except tk.TclError:
-        pytest.skip("display non disponibile")
+    from conftest import radice_tk
+    radice = radice_tk()
     radice.geometry("1280x720")
     v = RiconoscimentoFrame(radice, fornisci_T)
     v.pack(fill="both", expand=True)
@@ -251,10 +248,8 @@ def test_gamma_e_il_termine_canonico_del_riconoscimento():
 
 @pytest.fixture(scope="module")
 def app():
-    try:
-        tk.Tk().destroy()
-    except tk.TclError:
-        pytest.skip("display non disponibile")
+    from conftest import radice_tk
+    radice_tk().destroy()
     from gioco27.gui import app as app_module
     a = app_module.App()
     a._livello = "esperto"

@@ -188,7 +188,7 @@ class PreviewTabMixin:
             return
         import numpy as np
         inv = list(np.argsort(perm))
-        self._open_export_dialog(perm=perm, inv_perm=inv, title_label=f"T ({tr('tab.preview')})",
+        self._open_export_dialog(perm=perm, inv_perm=inv, title_label="T",
                                  origin=tr("tab.preview"))
 
     def _calcola_anteprima(self):
@@ -236,7 +236,10 @@ class PreviewTabMixin:
         if hasattr(self, "_prev_export_btn"):
             self._prev_export_btn.configure(state="normal", text=tr("ux2.export.last"))
         self._T_origin = tr("tab.preview")
+        self._T_source = "anteprima"
         self._notify_T_changed(list(T_perm))
+        if not getattr(self, "_sessione_applicando", False) and hasattr(self, "_sessione_aggiorna_dialog"):
+            self._sessione_aggiorna_dialog()
         vista = getattr(getattr(self, "_cycles_frame", None), "_prefissi", None)
         if vista:
             vista.imposta_originale(params, self._T_origin, T_perm)

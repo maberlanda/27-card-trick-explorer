@@ -1,6 +1,5 @@
 """Verifica trasporto, somme, ricostruzione e integrazione della Vista Fibre."""
 
-import tkinter as tk
 from xml.etree import ElementTree as xml
 
 import pytest
@@ -75,10 +74,8 @@ def test_guida_fibre_cita_il_teorema(lingua):
 
 @pytest.mark.parametrize("lingua", ["it", "en"])
 def test_vista_fibre_tastiera_testo_svg_e_reset(lingua, tmp_path, monkeypatch):
-    try:
-        root = tk.Tk()
-    except tk.TclError as errore:
-        pytest.skip(f"Tk non disponibile: {errore}")
+    from conftest import radice_tk
+    root = radice_tk()
     precedente = i18n.get_language()
     i18n.set_language(lingua)
     try:

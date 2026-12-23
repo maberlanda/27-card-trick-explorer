@@ -77,24 +77,22 @@ _ITALIAN = {
     "status.language_restart": "La nuova lingua sarà applicata al prossimo avvio.",
     "dialog.settings.title": "⚙️  Impostazioni",
     "dialog.integrity.title": "Verifica di integrità",
-    "dialog.cache.title": "Cache",
     "settings.language": "Lingua:",
     "settings.italian": "Italiano",
     "settings.english": "English",
-    "settings.workers": "Processi paralleli (decomposizioni):",
+    "settings.workers": "Processi per export:",
     "settings.logical_cpus_default": "(numero di CPU logiche: {count}; valore predefinito: {default})",
-    "settings.parallel_search": "Usa ricerca parallela:",
-    "settings.cache": "Cache decomposizioni:",
-    "settings.cache_info": "{entries} file  ({size:.1f} MB)",
-    "settings.clear_cache": "Cancella cache",
+    "settings.parallel_search": "Export parallelo:",
     "settings.help_font_size": "Dimensione testo aiuti:",
     "settings.scale.normal": "Normale (100%)",
     "settings.scale.large": "Grande (130%)",
     "settings.scale.very_large": "Molto grande (160%)",
     "settings.scale.huge": "Enorme (200%)",
-    "status.cache_cleared": "Cache cancellata.",
+    "settings.scale.maximum": "Massima (300%)",
     "status.saved": "Salvato: {filename} ({count})",
     "error.generic": "Errore",
+    "errore.imprevisto.titolo": "Errore imprevisto",
+    "errore.imprevisto.messaggio": "L'operazione non è stata completata ({tipo}).\n\nPuoi continuare a usare il programma. I dettagli sono nel file di log:\n{percorso}",
     "errore.schema.senza_intestazione": "Il file non ha una riga di intestazione: "
                                        "non si sa che cosa contengono le colonne.",
     "errore.schema.file_vuoto": "Il file è vuoto.",
@@ -282,7 +280,6 @@ _ITALIAN = {
     "explorer.decomposition.help_long": "Cerca le decomposizioni di Kronecker: ogni riga è una sequenza di tre raccolte Aᵢ alternate al mescolamento MSC che riproduce esattamente la trasformazione cercata.",
     "explorer.decomposition.searching": "Ricerca in corso...",
     "explorer.decomposition.progress": "{done} / 216 -- trovate: {found}",
-    "explorer.decomposition.progress_cache": "{done} / 216 -- trovate: {found} (cache)",
     "explorer.decomposition.target": "Trasformazione cercata:",
     "explorer.decomposition.tree_mode": "Albero A0 -> A1 -> A2",
     "explorer.decomposition.filter_a1": "Filtro A1:",
@@ -290,7 +287,6 @@ _ITALIAN = {
     "explorer.decomposition.column_a2": "A2 (doppio clic -> Explorer)",
     "explorer.decomposition.open": "Apri nell'Explorer",
     "explorer.decomposition.export": "Esporta…",
-    "explorer.decomposition.found_cache": "Decomposizioni di {target} recuperate dalla cache: {count}",
     "explorer.decomposition.error": "Errore: {detail}",
     "explorer.decomposition.found": "Decomposizioni di {target}: {count} (A0, A1, A2 in GEN3 x GEN3 x GEN3)",
     "explorer.decomposition.tree_status": "Albero: {count} nodi A0 (espandi per A1 -> A2)",
@@ -618,6 +614,7 @@ _ITALIAN = {
     "export.document.svg.arrow_title": "Permutazione {label} — diagramma a frecce",
     "export.document.svg.initial_position": "posizione iniziale i",
     "export.document.svg.final_position": "posizione finale {label}(i)",
+    "export.document.expression": "Espressione di T: {expression}",
     "export.document.txt.permutation": "PERMUTAZIONE {label}  —  generato da gioco27",
     "export.document.txt.indices": "Indici",
     "export.document.txt.order": "Ordine di {label}: {order}",
@@ -893,8 +890,8 @@ _ITALIAN = {
     "filter.option.R_U": "Rovesciamento: capovolge l'ordine (Sinistra↔Destra).",
     "filter.combo.tooltip": "Fissa {name} a un valore preciso (oppure * = considera tutte le opzioni).",
     "filter.option.tooltip": "{option} — {description}",
-    "settings.help.short": "Numero di processi paralleli, ricerca parallela e gestione della cache.",
-    "settings.help.long": "Più processi accelerano le ricerche di decomposizioni ma usano più CPU. Salva applica insieme tutte le preferenze; Annulla scarta anche la scelta della lingua. La lingua salvata si applica al prossimo avvio. La cache conserva i risultati già calcolati: Svuota cache agisce subito sui file, indipendentemente da Salva e Annulla.",
+    "settings.help.short": "Numero di processi paralleli, dimensione degli aiuti e lingua.",
+    "settings.help.long": "Più processi possono velocizzare le esportazioni CSV e PDF grandi. La ricerca delle decomposizioni resta sequenziale. Salva applica insieme tutte le preferenze; Annulla scarta anche la scelta della lingua. La lingua salvata si applica al prossimo avvio.",
     "onboarding.help.long": "Il programma studia il «gioco delle 27 carte»: come, distribuendo le carte in tre colonne e raccogliendole, si ottengono permutazioni con proprietà matematiche precise. Non serve conoscere la teoria: parti dal livello Base, segui i tre passi qui sotto e usa il glossario per ogni termine che non ti è chiaro.",
     "cayley.help.intro": "A ∘ B significa: esegui PRIMA la raccolta B, POI la raccolta A (composizione da destra a sinistra). Ogni elemento è una terna (f₂ x f₁ x f₀) che agisce su blocchi da 9, terzine e carte. Il calcolatore mostra anche il commutatore, le potenze e il sottogruppo generato: strumenti per capire quanto «si intrecciano» due raccolte.",
     "conjugacy.help.intro": "Due elementi x, y sono CONIUGATI se esiste g con g∘x∘g⁻¹ = y: fanno «la stessa cosa» a meno di una rinominazione delle posizioni. In H = S₃×S₃×S₃ la classe di un elemento (f₂,f₁,f₀) è la terna delle classi dei fattori in S₃ {{{classes}}}: per questo le classi sono esattamente 3³ = 27 e la dimensione di ciascuna è il prodotto delle dimensioni (1, 3 o 2) dei fattori.",
@@ -1033,7 +1030,7 @@ _ITALIAN = {
     "guide.s16.subtabs.title": "  I nove sotto-tab",
     "guide.s16.subtabs.items": "  🔢 Numerico         —  permutazione T e T⁻¹, ordine, vettore della permutazione, passi di normalizzazione.\n  ✏️ Traccia riscrittura  —  riscrittura passo per passo dell'espressione.\n  🧮 Forma algebrica  —  forma normale: tipo, esponente MSC, fattori Kronecker.\n  📋 Passi parziali   —  permutazione parziale e relativo vettore per ogni sotto-espressione.\n  ⧆ Forma canonica   —  forma K∘MSCᵏ con K = P₂⊗P₁⊗P₀, k∈{digits}; fattori GEN3; verifica. Per T non decomponibili in Kronecker puri viene tentata la decomposizione numerica.\n  📐 Matrice          —  griglie 27×27 di T e T⁻¹ (vedi sezione {ref_s17}).\n  🎴 Mescolamento     —  simulazione visiva passo per passo (vedi sezione {ref_s18}).\n  🔎 Riconoscimento   —  dal mazzo alla legge: separabilità diretta, criterio delle somme (App. D, Teor. 6.4), appartenenza a Γ, due carte guida, A1, v → w.\n  🧪 Laboratorio      —  catalogo chiuso di proprietà sul gruppo delle 216 trasformazioni, sul gruppo esteso e su S₂₇: verifica esaustiva, teorema citato o controesempio minimo; classi, classi laterali e stadi, tavola locale 6×6, piccoli grafi in forma testuale.\n\n",
     "guide.s16.decompositions.title": "  Pulsante 🔍  Decomposizioni T⁻¹",
-    "guide.s16.decompositions.body": "Compare dopo ogni calcolo riuscito. Trova tutte le triple (A₀,A₁,A₂) con Aᵢ ∈ GEN3⊗GEN3⊗GEN3 tali che A₂∘MSC∘A₁∘MSC∘A₀∘MSC = T⁻¹.\n\nL'algoritmo fissa (A₀,A₁), calcola A₂ in modo deterministico e verifica se A₂ appartiene a GEN3⊗GEN3⊗GEN3. Esegue 216² = 46 656 iterazioni NumPy e, con la cache, richiede meno di 0,2 s.\n\nPer ogni T ∈ H ≅ S₃³ esistono 46 656 decomposizioni. Corrispondono a 46 656 × 8³ = 23 887 872 combinazioni (P,J): ogni Aᵢ ha infatti 8 preimmagini di stadio, quindi ogni terna ne ha 8³. Il risultato non si estende a tutto Γ: per MSC si ottengono 0 decomposizioni a tre stadi.\n\n",
+    "guide.s16.decompositions.body": "Compare dopo ogni calcolo riuscito. Trova tutte le triple (A₀,A₁,A₂) con Aᵢ ∈ GEN3⊗GEN3⊗GEN3 tali che A₂∘MSC∘A₁∘MSC∘A₀∘MSC = T⁻¹.\n\nL'algoritmo fissa (A₀,A₁), calcola A₂ in modo deterministico e verifica se A₂ appartiene a GEN3⊗GEN3⊗GEN3. Esegue 216² = 46 656 iterazioni NumPy, di norma in meno di 0,2 s.\n\nPer ogni T ∈ H ≅ S₃³ esistono 46 656 decomposizioni. Corrispondono a 46 656 × 8³ = 23 887 872 combinazioni (P,J): ogni Aᵢ ha infatti 8 preimmagini di stadio, quindi ogni terna ne ha 8³. Il risultato non si estende a tutto Γ: per MSC si ottengono 0 decomposizioni a tre stadi.\n\n",
     "guide.s16.decompositions.items": "  •  La finestra elenca le decomposizioni; Esporta… le salva in TXT, CSV (;) o HTML.\n  •  Una barra mostra l'avanzamento (X/216) e aggiorna il conteggio in tempo reale.\n  •  Fai clic su una riga sottolineata per inviare la formula a Explorer; il campo lampeggia in giallo pastello per segnalare la modifica.\n",
     "guide.s16.decompositions.note": "Il pulsante è disabilitato fino al primo calcolo con T⁻¹ disponibile.\n\n",
     "guide.s16.protocol.title": "  Pulsante 📋  Protocollo",
@@ -1157,10 +1154,10 @@ _ITALIAN = {
     "guide.s27.limits.confirmation": "\nSopra la soglia compare un messaggio che spiega di restringere i filtri, e nessun file viene creato. Sotto la soglia ma sopra i 100 000 elementi (500 pagine per il PDF, 300 combinazioni per il PDF dettagliato) viene chiesta una conferma.\n\n",
     "guide.s27.counter": "    Il contatore in tempo reale mostra il numero PRIMA di avviare la generazione: verificalo sempre.\n    Velocità misurate su un singolo nucleo: circa 115 000 righe CSV/s e 320 pagine PDF/s.\n\n",
     "guide.s27.parallel.title": "Parallelismo (multiprocessing)",
-    "guide.s27.parallel.intro": "I calcoli più pesanti e gli export di grandi dimensioni sfruttano più nuclei della CPU mediante processi paralleli. I thread non accelerano il lavoro a carico della CPU, perché in Python sono limitati dal GIL; vengono usati soltanto per mantenere reattiva l'interfaccia. Sono eseguiti in parallelo:\n\n",
+    "guide.s27.parallel.intro": "Il programma può dividere fra più processi queste attività impegnative.\n\n",
     "guide.s27.parallel.items": "  -  Export CSV e PDF (per export grandi)\n",
     "guide.s27.parallel.workers": "\nIl parallelismo e il numero di processi si regolano nelle Impostazioni. La quantità di processi è adattiva e dipende dal lavoro stimato, non da una soglia fissa di elementi. Per calcoli inferiori a mezzo secondo il programma resta nel processo principale, perché avviarne altri costerebbe più del calcolo stesso; oltre quella soglia usa i nuclei disponibili, assegnando a ogni processo almeno un quinto di secondo di lavoro utile.\n\n",
-    "guide.s27.parallel.sequential_note": "La ricerca delle decomposizioni di Kronecker e il calcolo della distribuzione restano normalmente sequenziali, ma vengono eseguiti in un thread separato per mantenere reattiva l'interfaccia. La ricerca richiede circa 0,03 s e la distribuzione circa 0,09 s. Suddividerle tra più processi, ciascuno dei quali deve importare di nuovo NumPy, costerebbe da dieci a cento volte più del calcolo. Solo la distribuzione può essere forzata in parallelo con GIOCO27_FORZA_DISTRIB_PARALLELA e più di un processo.\n",
+    "guide.s27.parallel.sequential_note": "La ricerca delle decomposizioni di Kronecker e il calcolo della distribuzione restano normalmente sequenziali, ma vengono eseguiti in un thread separato per mantenere reattiva l'interfaccia. La ricerca usa sempre un solo processo. Solo la distribuzione può essere forzata in parallelo con GIOCO27_FORZA_DISTRIB_PARALLELA e più di un processo.\n",
     "guide.s27.parallel.dedup_note": "Nei PDF prodotti in parallelo vengono eliminate le risorse duplicate: ogni processo figlio incorpora la propria copia dei caratteri e, senza questa operazione, un export di 864 pagine occupa 11 MB invece di 6. L'operazione richiede pikepdf; senza questa libreria il file resta valido, ma è più grande.\n\n",
     "guide.s27.detailed_pdf.title": "Export PDF dettagliato delle configurazioni (carte, marcatori, ordine)",
     'guide.s27.detailed_pdf.intro': 'Oltre al «PDF matriciale», il menu Genera offre il «PDF dettagliato delle configurazioni» A3 orizzontale. Il documento contiene normalmente due combinazioni per pagina, con paginazione adattiva e configurazioni indivisibili. Il layout conserva il collegamento con l’elenco del programma in C. Ogni configurazione mostra:\n\n',
@@ -2118,6 +2115,8 @@ _ITALIAN = {
     "cli.error.write": "impossibile scrivere {path}",
     "cli.error.permutation": "permutazione non valida: servono 27 interi distinti 0..26",
     "cli.error.property": "proprietà o dominio sconosciuti",
+    "cli.error.property_all": "--all verifica tutto il catalogo e accetta solo --csv: togli ID, --domain e --out",
+    "cli.error.sequence_mode": "indica --proc #,m … oppure --random N --seed S, non entrambi",
     "cli.error.seed": "--random richiede --seed",
     "cli.error.sequence": "successione non valida (usa --proc #,m …)",
     "cli.error.export": "l'esperimento non contiene i dati richiesti",
@@ -2140,6 +2139,7 @@ _ITALIAN = {
     "session.button.redo": "↷ Ripristina",
     "session.status": "Esperimento: {title}   ·   file: {path}   ·   revisione {revision}   ·   {saved}   ·   eventi: {events}   ·   annulla: {undo}   ·   ripristina: {redo}",
     "session.state.dirty": "● non salvato",
+    "session.unsaved_views": "La sessione non conserva una traccia con formula diversa da quella calcolata né un’Anteprima che non alimenta Cicli. Annulla per copiare la formula o esportare l’Anteprima. Continuare e scartare questi dati?",
     "session.state.clean": "✔ salvato",
     "session.yes": "sì",
     "session.no": "no",
@@ -2149,10 +2149,10 @@ _ITALIAN = {
     "session.discard": "Non salvare",
     "workspace.reset.title": "Reimpostare l'area di lavoro?",
     "workspace.reset.action": "Reimposta",
-    "workspace.reset.confirm": "Verranno azzerati filtri, risultati, selezioni e prove correnti.\n\nEsperimento salvato, Titolo/Nota, cronologia, successione, impostazioni, cache e file esportati non verranno eliminati. Gli stati scientifici azzerati renderanno modificato l'esperimento corrente.",
+    "workspace.reset.confirm": "Verranno azzerati filtri, risultati, selezioni e prove correnti.\n\nEsperimento salvato, Titolo/Nota, cronologia, successione, impostazioni e file esportati non verranno eliminati. Gli stati scientifici azzerati renderanno modificato l'esperimento corrente.",
     "settings.invalid": "Controlla le impostazioni: il numero di processi deve essere un intero da 1 a 256; dimensione degli aiuti e lingua devono essere tra le scelte disponibili. Nessuna modifica è stata salvata.",
     "session.help.short": "Il file conserva gli stati scientifici; non è una fotografia completa della GUI.",
-    "session.help.long": "Conserva: espressione Explorer; carta, bersaglio e disposizione fissata del Simulatore e modalità Pratica; procedura/T pubblicata dalla Tavola; T del Riconoscimento; proprietà e dominio del Laboratorio; Successione; Titolo e Nota (anche senza Applica annotazioni); cronologia e stati scientifici previsti dal formato. I risultati scientifici previsti vengono ricalcolati e verificati al caricamento. Registra inoltre livello, scheda e sottoscheda Explorer selezionata (quest'ultima non viene riaperta automaticamente).\nNon conserva tutti i filtri, risultati temporanei, selezioni di tabella, passi fisici o animazioni, né ogni stato visuale delle schede. Cache, Impostazioni e file esportati restano esterni. Applica annotazioni registra una revisione esplicita nella cronologia; Salva acquisisce sempre il testo visibile.",
+    "session.help.long": "Conserva: espressione Explorer; carta, bersaglio e disposizione fissata del Simulatore e modalità Pratica; procedura/T pubblicata dalla Tavola; T del Riconoscimento; proprietà e dominio del Laboratorio; Successione; Titolo e Nota (anche senza Applica annotazioni); cronologia e stati scientifici previsti dal formato. I risultati scientifici previsti vengono ricalcolati e verificati al caricamento. Registra inoltre livello, scheda e sottoscheda Explorer selezionata, e li riapre.\nNon conserva tutti i filtri, risultati temporanei, selezioni di tabella, passi fisici o animazioni, né ogni stato visuale delle schede. Impostazioni e file esportati restano esterni. Applica annotazioni registra una revisione esplicita nella cronologia; Salva acquisisce sempre il testo visibile.",
     "session.filetype": "Esperimento gioco27 (JSON)",
     "session.error.save": "Scrittura non riuscita: {error}",
     "session.saved": "Salvato in {path}.",
@@ -2244,24 +2244,22 @@ _ENGLISH = {
     "status.language_restart": "The new language will be applied at the next startup.",
     "dialog.settings.title": "⚙️  Settings",
     "dialog.integrity.title": "Integrity check",
-    "dialog.cache.title": "Cache",
     "settings.language": "Language:",
     "settings.italian": "Italiano",
     "settings.english": "English",
-    "settings.workers": "Parallel workers (decompositions):",
+    "settings.workers": "Export workers:",
     "settings.logical_cpus_default": "(Logical CPUs: {count}, default: {default})",
-    "settings.parallel_search": "Use parallel search:",
-    "settings.cache": "Decomposition cache:",
-    "settings.cache_info": "Cache entries: {entries}  ({size:.1f} MB)",
-    "settings.clear_cache": "Clear cache",
+    "settings.parallel_search": "Parallel export:",
     "settings.help_font_size": "Help text size:",
     "settings.scale.normal": "Normal (100%)",
     "settings.scale.large": "Large (130%)",
     "settings.scale.very_large": "Very large (160%)",
     "settings.scale.huge": "Huge (200%)",
-    "status.cache_cleared": "Cache cleared.",
+    "settings.scale.maximum": "Maximum (300%)",
     "status.saved": "Saved: {filename} ({count})",
     "error.generic": "Error",
+    "errore.imprevisto.titolo": "Unexpected error",
+    "errore.imprevisto.messaggio": "The operation was not completed ({tipo}).\n\nYou can keep using the program. Details are in the log file:\n{percorso}",
     "errore.schema.senza_intestazione": "The file has no header row: there is "
                                        "no way to know what the columns hold.",
     "errore.schema.file_vuoto": "The file is empty.",
@@ -2447,7 +2445,6 @@ _ENGLISH = {
     "explorer.decomposition.help_long": "Finds Kronecker decompositions: each row is a sequence of three transformations Aᵢ alternating with MSC that exactly reproduces the target transformation.",
     "explorer.decomposition.searching": "Searching...",
     "explorer.decomposition.progress": "{done} / 216 -- found: {found}",
-    "explorer.decomposition.progress_cache": "{done} / 216 -- found: {found} (cache)",
     "explorer.decomposition.target": "Target:",
     "explorer.decomposition.tree_mode": "Tree A0 -> A1 -> A2",
     "explorer.decomposition.filter_a1": "A1 filter:",
@@ -2455,7 +2452,6 @@ _ENGLISH = {
     "explorer.decomposition.column_a2": "A2 (double-click -> Explorer)",
     "explorer.decomposition.open": "Open in Explorer",
     "explorer.decomposition.export": "Export…",
-    "explorer.decomposition.found_cache": "Decompositions of {target} found in the cache: {count}",
     "explorer.decomposition.error": "Error: {detail}",
     "explorer.decomposition.found": "Decompositions of {target}: {count} (A₀, A₁, A₂ in GEN3 ⊗ GEN3 ⊗ GEN3)",
     "explorer.decomposition.tree_status": "Tree: {count} A0 nodes (expand for A1 -> A2)",
@@ -2783,6 +2779,7 @@ _ENGLISH = {
     "export.document.svg.arrow_title": "Permutation {label} — arrow diagram",
     "export.document.svg.initial_position": "initial position i",
     "export.document.svg.final_position": "final position {label}(i)",
+    "export.document.expression": "Expression of T: {expression}",
     "export.document.txt.permutation": "PERMUTATION {label}  —  generated by gioco27",
     "export.document.txt.indices": "Indices",
     "export.document.txt.order": "Order of {label}: {order}",
@@ -3058,8 +3055,8 @@ _ENGLISH = {
     "filter.option.R_U": "Reversal: flips the order (Left↔Right).",
     "filter.combo.tooltip": "Fix {name} to one precise value (or * = consider all options).",
     "filter.option.tooltip": "{option} — {description}",
-    "settings.help.short": "Number of parallel processes, parallel search, and cache management.",
-    "settings.help.long": "More workers speed up decomposition searches but use more CPU. Save applies all preferences together; Cancel also discards the language choice. The saved language applies on the next launch. The cache keeps calculated results: Clear cache acts on files immediately, independently of Save and Cancel.",
+    "settings.help.short": "Number of parallel processes, help text size and language.",
+    "settings.help.long": "More workers can speed up large CSV and PDF exports. Decomposition search remains sequential. Save applies all preferences together; Cancel also discards the language choice. The saved language applies on the next launch.",
     "onboarding.help.long": "The program studies the “27-card trick”: how dealing the cards into three columns and picking them up produces permutations with precise mathematical properties. No theory is needed: start at the Basic level, follow the three steps below and use the glossary for any term that is not clear.",
     "cayley.help.intro": "A ∘ B means: perform pickup B first, then pickup A (composition from right to left). Each element is a triple (f₂ ⊗ f₁ ⊗ f₀) acting on blocks of nine, groups of three, and individual cards. The calculator also shows the commutator, powers, and generated subgroup: tools for understanding how two pickup permutations interact.",
     "conjugacy.help.intro": "Two elements x and y are CONJUGATE if there is a g such that g∘x∘g⁻¹ = y: they do “the same thing” up to relabeling positions. In H = S₃×S₃×S₃, the class of an element (f₂,f₁,f₀) is the triple of the factor classes in S₃ {{{classes}}}; therefore there are exactly 3³ = 27 classes, and each class size is the product of the factor sizes (1, 3, or 2).",
@@ -3198,7 +3195,7 @@ _ENGLISH = {
     "guide.s16.subtabs.title": "  The nine sub-tabs",
     "guide.s16.subtabs.items": "  🔢 Numeric          —  permutation T and T⁻¹, order, permutation vector, normalization steps.\n  ✏️ Rewrite trace    —  step-by-step rewriting of the expression.\n  🧮 Algebraic form   —  normal form: type, MSC exponent, Kronecker factors.\n  📋 Partial steps    —  partial permutation and its vector for each subexpression.\n  ⧆ Canonical form    —  form K ∘ MSCᵏ with K = P₂ ⊗ P₁ ⊗ P₀, k ∈ {digits}; GEN3 factors; verification. For T that cannot be decomposed into pure Kronecker products, numerical decomposition is attempted.\n  📐 Matrix           —  27×27 grids of T and T⁻¹ (see section {ref_s17}).\n  🎴 Shuffle          —  step-by-step visual simulation (see section {ref_s18}).\n  🔎 Recognition      —  from the deck to the law: direct separability, sum criterion (App. D, Thm. 6.4), membership in Γ, two guide cards, A1, v → w.\n  🧪 Laboratory       —  closed catalog of properties on the group of 216 transformations, the extended group, and S₂₇: exhaustive check, cited theorem or minimal counterexample; classes, cosets and stages, local 6×6 table, and small graphs in text form.\n\n",
     "guide.s16.decompositions.title": "  🔍  T⁻¹ decompositions button",
-    "guide.s16.decompositions.body": "This command is available after every successful calculation. It finds every triple (A₀, A₁, A₂) with Aᵢ ∈ GEN3 ⊗ GEN3 ⊗ GEN3 such that A₂ ∘ MSC ∘ A₁ ∘ MSC ∘ A₀ ∘ MSC = T⁻¹.\n\nThe algorithm fixes (A₀, A₁), computes A₂ deterministically, and checks whether A₂ belongs to GEN3 ⊗ GEN3 ⊗ GEN3. It performs 216² = 46,656 NumPy iterations and, with the cache, takes less than 0.2 s.\n\nFor every T ∈ H ≅ S₃³, there are 46,656 decompositions. They correspond to 46,656 × 8³ = 23,887,872 total (P, J) combinations because each Aᵢ has eight Stage preimages, giving 8³ preimages for each triple. This result does not extend to all of Γ: MSC has no three-stage decomposition.\n\n",
+    "guide.s16.decompositions.body": "This command is available after every successful calculation. It finds every triple (A₀, A₁, A₂) with Aᵢ ∈ GEN3 ⊗ GEN3 ⊗ GEN3 such that A₂ ∘ MSC ∘ A₁ ∘ MSC ∘ A₀ ∘ MSC = T⁻¹.\n\nThe algorithm fixes (A₀, A₁), computes A₂ deterministically, and checks whether A₂ belongs to GEN3 ⊗ GEN3 ⊗ GEN3. It performs 216² = 46,656 NumPy iterations, usually in less than 0.2 s.\n\nFor every T ∈ H ≅ S₃³, there are 46,656 decompositions. They correspond to 46,656 × 8³ = 23,887,872 total (P, J) combinations because each Aᵢ has eight Stage preimages, giving 8³ preimages for each triple. This result does not extend to all of Γ: MSC has no three-stage decomposition.\n\n",
     "guide.s16.decompositions.items": "  •  The window lists the decompositions; Export… saves them as TXT, CSV(;), or HTML.\n  •  A progress bar shows progress (X/216) and the live counter.\n  •  Click an underlined row  →  the formula is sent to Explorer (the field flashes pastel yellow to signal the change).\n",
     "guide.s16.decompositions.note": "The button is disabled until the first calculation with T⁻¹ available.\n\n",
     "guide.s16.protocol.title": "  📋  Protocol button",
@@ -3322,10 +3319,10 @@ _ENGLISH = {
     "guide.s27.limits.confirmation": "\nAbove the threshold, a message explains that the filters must be narrowed, and no file is created. Below the threshold but above 100,000 elements (500 pages for the PDF, 300 combinations for the detailed PDF), confirmation is requested.\n\n",
     "guide.s27.counter": "    The live counter at the top shows the number BEFORE generation starts: always check it.\n    Speeds measured on one core: ~115,000 CSV rows/s; ~320 PDF pages/s.\n\n",
     "guide.s27.parallel.title": "Parallelism (multiprocessing)",
-    "guide.s27.parallel.intro": "Heavy calculations and exports use multiple CPU cores through parallel processes. Threads are not used because in Python the GIL prevents threads from speeding up CPU-bound code: threads serve only to keep the interface responsive. Large exports are parallelized:\n\n",
+    "guide.s27.parallel.intro": "The following tasks can be shared across processes.\n\n",
     "guide.s27.parallel.items": "  -  CSV and PDF export (for large exports)\n",
     "guide.s27.parallel.workers": "\nParallelism and the number of processes are configured in Settings. The number of workers is adaptive and is based on the estimated WORK, not on a fixed element threshold: below half a second of calculation the work stays in-process (starting processes would cost more); above it, all available cores are used, giving each worker at least a fifth of a second of useful work.\n\n",
-    "guide.s27.parallel.sequential_note": "Kronecker decomposition search and distribution are normally sequential, in a background thread to keep the GUI responsive. They have become too fast: Kronecker decomposition search takes about 0.03 s and distribution about 0.09 s. Spreading them across multiple processes, each of which re-imports NumPy, would cost ten to one hundred times the calculation itself. Only distribution can be forced to run in parallel with GIOCO27_FORZA_DISTRIB_PARALLELA and more than one worker.\n",
+    "guide.s27.parallel.sequential_note": "Kronecker decomposition search and distribution are normally sequential, in a background thread to keep the GUI responsive. The search always uses one process. Only distribution can be forced to run in parallel with GIOCO27_FORZA_DISTRIB_PARALLELA and more than one worker.\n",
     "guide.s27.parallel.dedup_note": "PDFs produced in parallel are deduplicated: each child process embeds its own copy of the fonts, and without deduplication an export of 864 pages weighs 11 MB instead of 6. pikepdf is required; without it, the file remains valid but larger.\n\n",
     "guide.s27.detailed_pdf.title": "Detailed configuration PDF export (cards, markers, order)",
     'guide.s27.detailed_pdf.intro': 'In addition to the Matrix PDF, the Generate menu offers the landscape A3 Detailed configuration PDF. It normally contains two combinations per page, with adaptive pagination and indivisible configurations. The layout keeps the connection with the C program’s list. Each configuration shows:\n\n',
@@ -4283,6 +4280,8 @@ _ENGLISH = {
     "cli.error.write": "cannot write {path}",
     "cli.error.permutation": "invalid permutation: 27 distinct integers 0..26 are needed",
     "cli.error.property": "unknown property or domain",
+    "cli.error.property_all": "--all checks the whole catalog and only accepts --csv: remove ID, --domain and --out",
+    "cli.error.sequence_mode": "give either --proc #,m … or --random N --seed S, not both",
     "cli.error.seed": "--random requires --seed",
     "cli.error.sequence": "invalid sequence (use --proc #,m …)",
     "cli.error.export": "the experiment does not contain the requested data",
@@ -4305,6 +4304,7 @@ _ENGLISH = {
     "session.button.redo": "↷ Redo",
     "session.status": "Experiment: {title}   ·   file: {path}   ·   revision {revision}   ·   {saved}   ·   events: {events}   ·   undo: {undo}   ·   redo: {redo}",
     "session.state.dirty": "● not saved",
+    "session.unsaved_views": "The session cannot retain a shuffle formula different from the calculated expression or a Preview that is not the source of Cycles. Cancel to copy the formula or export the Preview. Continue and discard this data?",
     "session.state.clean": "✔ saved",
     "session.yes": "yes",
     "session.no": "no",
@@ -4314,10 +4314,10 @@ _ENGLISH = {
     "session.discard": "Don't save",
     "workspace.reset.title": "Reset the workspace?",
     "workspace.reset.action": "Reset",
-    "workspace.reset.confirm": "Filters, results, selections and current trials will be cleared.\n\nThe saved experiment, Title/Note, history, sequence, settings, cache and exported files will not be deleted. Cleared scientific states will mark the current experiment as modified.",
+    "workspace.reset.confirm": "Filters, results, selections and current trials will be cleared.\n\nThe saved experiment, Title/Note, history, sequence, settings and exported files will not be deleted. Cleared scientific states will mark the current experiment as modified.",
     "settings.invalid": "Check the settings: the number of processes must be an integer from 1 to 256; help size and language must be available choices. No changes were saved.",
     "session.help.short": "The file preserves scientific states; it is not a complete snapshot of the GUI.",
-    "session.help.long": "Preserves: Explorer expression; Simulator card, target and fixed arrangement, and Practice mode; procedure/T published from the Table; Recognition T; Laboratory property and domain; Sequence; Title and Note (even without Apply annotations); history and scientific states supported by the format. Supported scientific results are recalculated and verified when loading. Also records the selected level, tab and Explorer subtab (the latter is not reopened automatically).\nDoes not preserve all filters, temporary results, table selections, physical steps or animations, or every visual state of the tabs. Cache, Settings and exported files remain external. Apply annotations records an explicit history revision; Save always captures the visible text.",
+    "session.help.long": "Preserves: Explorer expression; Simulator card, target and fixed arrangement, and Practice mode; procedure/T published from the Table; Recognition T; Laboratory property and domain; Sequence; Title and Note (even without Apply annotations); history and scientific states supported by the format. Supported scientific results are recalculated and verified when loading. Also records the selected level, tab and Explorer subtab, and reopens them.\nDoes not preserve all filters, temporary results, table selections, physical steps or animations, or every visual state of the tabs. Settings and exported files remain external. Apply annotations records an explicit history revision; Save always captures the visible text.",
     "session.filetype": "gioco27 experiment (JSON)",
     "session.error.save": "Writing failed: {error}",
     "session.saved": "Saved to {path}.",
@@ -4587,8 +4587,8 @@ _UX4 = {
     "help.A11.body": ("CSV/Excel: dati da confrontare in un foglio di calcolo. TXT: riepilogo leggibile. HTML: pagina da consultare nel browser. SVG: figura vettoriale da aprire nel browser o in un visualizzatore. LaTeX/TikZ: codice da compilare in un documento, non un PDF pronto. Le schede di anteprima del codice mostrano il sorgente. Prima di esportare controlla origine del risultato, contenuti selezionati, ambito tutte/visibili e limite delle decomposizioni. L'export in cartella presenta nomi e conflitti prima di sostituire file. Il Protocollo usa il risultato Explorer e le sezioni scelte: Apri nel browser, poi stampa o salva in PDF. Esportare non modifica l'esperimento; i file creati restano anche dopo Annulla/Chiudi. " + _CSV_IT, "CSV/Excel: data for comparison in a spreadsheet. TXT: readable summary. HTML: page to consult in a browser. SVG: vector figure to open in a browser or viewer. LaTeX/TikZ: source code to compile in a document, not a ready PDF. Code previews show the source. Before exporting check result origin, selected contents, all/visible scope and decomposition limits. Folder export shows names and conflicts before replacing files. Protocol uses the Explorer result and chosen sections: Open in browser, then print or save as PDF. Export does not modify the experiment; created files remain after Cancel/Close. " + _CSV_EN),
     "help.A12.title": ("Esperimento e successione", "Experiment and sequence"),
     "help.A12.body": ("Salva acquisisce anche Titolo e Nota appena scritti. Applica annotazioni registra la bozza nella cronologia senza scrivere su disco. Il file conserva espressione Explorer, parametri/procedura Simulatore e modalità Pratica, T pubblicata dalla Tavola, T Riconoscimento, proprietà/dominio Laboratorio, successione e annotazioni; al salvataggio registra anche livello, scheda e sottoscheda Explorer. Non conserva ogni gesto, riproduzione, ricerca in corso o file esportato. Annulla/Ripristina riguardano revisioni registrate, non file esterni. Successione applica più procedure allo stesso mazzo: Cumulativo è il loro effetto complessivo e vⱼ il mazzo alla tappa j. Su/Giù cambia anche i risultati successivi. Ripercorri segue le tappe; Ritorno compresso ricava una sola procedura verso l'origine, senza ripercorrere necessariamente il cammino inverso.", "Save includes newly typed Title and Note. Apply annotations records the draft in history without writing to disk. The file stores Explorer expression, Simulator parameters/procedure and Practice mode, T published from Table, Recognition T, Laboratory property/domain, sequence and annotations; saving also records level, tab and Explorer subtab. It does not store every gesture, playback, running search or exported file. Undo/Redo affects recorded revisions, not external files. Sequence applies several procedures to one deck: Cumulative is their combined effect and vⱼ the deck at stage j. Up/Down also changes subsequent results. Retrace follows stages; Compressed return finds a single procedure to the origin, without necessarily retracing the inverse path."),
-    "help.A13.title": ("Processi, cache e impostazioni", "Processes, cache and settings"),
-    "help.A13.body": ("I processi paralleli ripartiscono il lavoro delle ricerche di decomposizioni che li supportano: possono ridurre l'attesa ma consumano più CPU e memoria. Scegli da 1 al numero di processori logici indicato (massimo 256); non tutte le attività usano questa scelta. La cache conserva risultati ricalcolabili per riaprire le decomposizioni più rapidamente: Cancella cache non cancella Sessioni o esperimenti salvati. Dimensione testo aiuti ingrandisce spiegazioni e tooltip, non tutti i controlli. Salva applica le scelte insieme; la lingua si applica al prossimo avvio. Annulla scarta anche la lingua scelta nella finestra.", "Parallel processes split supported decomposition searches: they can reduce waiting but consume more CPU and memory. Choose from 1 to the displayed logical processor count (maximum 256); not every activity uses this setting. Cache stores recalculable results to reopen decompositions faster: Clear cache does not delete Sessions or saved experiments. Help text size enlarges explanations and tooltips, not every control. Save applies choices together; language applies at next launch. Cancel also discards the language choice made in this window."),
+    "help.A13.title": ("Processi e impostazioni", "Processes and settings"),
+    "help.A13.body": ("Più processi possono velocizzare le esportazioni CSV e PDF grandi e richiedono più memoria. Scegli da 1 al numero di processori logici indicato (massimo 256); non tutte le attività usano questa scelta. Dimensione testo aiuti ingrandisce spiegazioni e tooltip, non tutti i controlli. Salva applica le scelte insieme; la lingua si applica al prossimo avvio. Annulla scarta anche la lingua scelta nella finestra.", "More workers can speed up large CSV and PDF exports and use more memory. Choose from 1 to the displayed logical processor count (maximum 256); not every activity uses this setting. Help text size enlarges explanations and tooltips, not every control. Save applies choices together; language applies at next launch. Cancel also discards the language choice made in this window."),
 }
 for _key, (_it, _en) in _UX4.items():
     _ITALIAN["ux4." + _key] = _it
@@ -4742,9 +4742,8 @@ _UX4_TIPS = {
     ("session", "sequence.button.forward"): ("Mostra il mazzo alla tappa successiva; non disponibile alla fine.", "Show the deck at the next stage; unavailable at the end."),
     ("session", "sequence.button.return"): ("Ricava una sola procedura verso l'origine; non ripercorre necessariamente le tappe in ordine inverso.", "Find one procedure to the origin; does not necessarily retrace stages in inverse order."),
     ("session", "sequence.button.export"): ("Salva procedure, cumulativi e mazzi della successione; non sostituisce Salva esperimento.", "Save sequence procedures, cumulative effects and decks; does not replace Save experiment."),
-    ("settings", "settings.workers"): ("Processi per le ricerche supportate: più processi possono ridurre attesa ma richiedono CPU e memoria.", "Processes for supported searches: more can reduce waiting but require CPU and memory."),
-    ("settings", "settings.parallel_search"): ("Ripartisce le ricerche di decomposizioni tra processi; disattiva per la ricerca senza parallelismo.", "Split decomposition searches across processes; turn off to search without parallelism."),
-    ("settings", "settings.clear_cache"): ("Elimina risultati ricalcolabili delle decomposizioni; conserva esperimenti e Sessioni salvati.", "Delete recalculable decomposition results; keep saved experiments and Sessions."),
+    ("settings", "settings.workers"): ("Processi per esportazioni CSV e PDF grandi: più processi possono ridurre attesa ma richiedono CPU e memoria.", "Workers for large CSV and PDF exports: more can reduce waiting but require CPU and memory."),
+    ("settings", "settings.parallel_search"): ("Consente di dividere le esportazioni CSV e PDF grandi fra più processi.", "Allow large CSV and PDF exports to be split across workers."),
     ("settings", "settings.help_font_size"): ("Ingrandisce spiegazioni e tooltip, non tutti i controlli; applica con Salva.", "Enlarge explanations and tooltips, not all controls; apply with Save."),
     ("settings", "settings.language"): ("Salva conserva la scelta per il prossimo avvio; Annulla la scarta insieme agli altri campi.", "Save keeps the choice for next launch; Cancel discards it with other fields."),
     ("settings", "button.save"): ("Applica e conserva insieme tutte le scelte valide; lingua al prossimo avvio.", "Apply and save all valid choices together; language changes at next launch."),
@@ -5647,6 +5646,72 @@ _ENGLISH.update({
 for _catalogo in (_ITALIAN, _ENGLISH):
     for _chiave in ("read.fibres", "ux4.help.A08.body", "ux4.help.A09.body", "guide.i5.intro"):
         _catalogo[_chiave] += "\n\n" + _catalogo["inc.help"] + "\n\n"
+
+# Una stessa spiegazione nell'aiuto contestuale e nella guida, anche sul web.
+for _catalogo, _sessione, _preferenze in (
+    (_ITALIAN,
+     "Quale T ritrovi? Se calcoli prima nel Simulatore e poi in Explorer, Cicli mostra "
+     "la trasformazione di Explorer. Salva e riapri per ritrovarla. Se T viene da Anteprima, "
+     "si conservano i fattori dell’ultimo calcolo, anche se hai già modificato i campi. "
+     "Con i vecchi file la cronologia aiuta a ricostruire l’origine, che può restare incerta. "
+     "Nuova sessione azzera anche Cicli e Presentazione. Nuova e Apri conservano Analisi e "
+     "Distribuzione. Copia le formule non registrate ed esporta l’Anteprima se T proviene "
+     "da un’altra vista. Se Explorer segnala un errore, ritrovi il testo e il messaggio. "
+     "Cicli perde solo la T di Explorer. Il formato 1 resta leggibile con la 4.1.7. "
+     "Il formato 2 registra la provenienza o l’assenza di T e richiede una versione successiva. "
+     "La 4.1.7 segnala UNSUPPORTED_SCHEMA.",
+     "Prova a ingrandire gli aiuti fino al 300%. Il numero di processi può incidere sulle "
+     "esportazioni CSV e PDF grandi. La ricerca delle decomposizioni di Kronecker resta "
+     "sequenziale e si svolge in background. All’avvio il programma rimuove i vecchi file "
+     "della cache con nome dec_ seguito da 16 cifre esadecimali minuscole e .json o .pkl. Su Windows la finestra viene "
+     "ricollocata nelle aree di lavoro rilevate. Con scale DPI diverse controlla la posizione."),
+    (_ENGLISH,
+     "Which T will you see? Calculate in Simulator and then in Explorer. Cycles shows "
+     "the Explorer transformation. Save and reopen to see it again. If T comes from Preview, "
+     "the last calculated factors are saved even if you have edited the fields since then. "
+     "For older files, history helps infer the source, which can remain uncertain. "
+     "New session also clears Cycles and Presentation. New and Open preserve Analysis and "
+     "Distribution. Copy unrecorded formulas and export Preview if another view supplies T. "
+     "An Explorer error retains the expression and message and clears only an Explorer T. "
+     "Version 4.1.7 reads schema 1. Schema 2 records the source or absence of T and "
+     "requires a newer reader. Version 4.1.7 reports UNSUPPORTED_SCHEMA.",
+     "Try enlarging help text up to 300%. The worker count can affect large CSV and PDF "
+     "exports. Kronecker decomposition search stays sequential and runs in the background. "
+     "At startup the program removes old cache files named dec_ followed by 16 lowercase "
+     "hexadecimal digits and .json or .pkl. Windows uses detected monitor work areas. "
+     "Check placement when monitors use different DPI scales."),
+):
+    for _chiave in ("session.help.long", "ux4.help.A12.body", "guide.s29.session.body"):
+        _catalogo[_chiave] += "\n\n" + _sessione + "\n\n"
+    for _chiave in ("ux4.help.A13.body", "guide.s27.parallel.sequential_note"):
+        _catalogo[_chiave] += "\n\n" + _preferenze + "\n\n"
+
+for _catalogo, _libretto, _comandi in (
+    (_ITALIAN,
+     "Nell’esportazione per il libretto, T indica la trasformazione calcolata. "
+     "Nei nomi dei file e nelle formule trovi T. Per ritrovare l’espressione di Explorer "
+     "leggi il riepilogo TXT o il commento iniziale del sorgente LaTeX. Usa amsmath, booktabs e "
+     "longtable. Sono elencate al massimo 200 decomposizioni. Per tabelle larghe e cicli "
+     "lunghi verifica i margini e valuta la pagina orizzontale.",
+     "Da terminale, python -m gioco27 property --all --lang=it elenca le proprietà. "
+     "Usa --all senza ID, --domain o --out. Per sequence scegli tra una successione "
+     "esplicita con --proc e una casuale riproducibile con --random N --seed S. "
+     "Puoi indicare la lingua con --lang it oppure --lang=it."),
+    (_ENGLISH,
+     "In booklet exports, T stands for the calculated transformation. File names and "
+     "formulas use T. Look for the Explorer expression in the TXT summary or in the "
+     "opening comment of the LaTeX source. Load amsmath, booktabs and longtable. "
+     "At most 200 decompositions are listed. For wide tables and long cycles check the "
+     "margins and consider landscape orientation.",
+     "In a terminal, python -m gioco27 property --all --lang=en lists the properties. "
+     "Use --all without an ID, --domain or --out. For sequence, choose an explicit "
+     "sequence with --proc or a reproducible random one with --random N --seed S. "
+     "You can set the language with --lang en or --lang=en."),
+):
+    for _chiave in ("ux4.help.A11.body", "guide.s32.intro"):
+        _catalogo[_chiave] += "\n\n" + _libretto + "\n\n"
+    for _chiave in ("ux4.help.A12.body", "guide.s29.session.body"):
+        _catalogo[_chiave] += _comandi + "\n\n"
 
 CATALOGS: Mapping[str, Mapping[str, str]] = {
     "it": _ITALIAN,

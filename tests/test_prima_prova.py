@@ -1,6 +1,5 @@
 """L'esperimento deve funzionare per qualunque carta pensata."""
 
-import tkinter as tk
 
 import pytest
 
@@ -10,10 +9,8 @@ from gioco27.gui.prima_prova import PrimaProva
 
 @pytest.mark.parametrize("lingua", ["it", "en"])
 def test_prima_prova(lingua):
-    try:
-        root = tk.Tk()
-    except tk.TclError as errore:
-        pytest.skip(str(errore))
+    from conftest import radice_tk
+    root = radice_tk()
     precedente = i18n.get_language()
     try:
         i18n.set_language(lingua)

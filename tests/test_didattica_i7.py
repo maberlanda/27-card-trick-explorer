@@ -6,7 +6,6 @@ inesistente, una sotto-scheda non descritta, un esempio citato che non torna
 col core o un nome di gruppo legacy in un testo utente diventano test rossi.
 """
 import re
-import tkinter as tk
 from collections import Counter
 from pathlib import Path
 
@@ -102,10 +101,8 @@ def test_migrazione_esplicita_della_configurazione(tmp_path, monkeypatch, salvat
 
 @pytest.fixture(scope="module")
 def app():
-    try:
-        radice = tk.Tk()
-    except tk.TclError:
-        pytest.skip("display non disponibile")
+    from conftest import radice_tk
+    radice = radice_tk()
     radice.destroy()
     from gioco27.gui import app as app_module
     a = app_module.App()

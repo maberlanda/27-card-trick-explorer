@@ -37,7 +37,7 @@ def _lang(language):
 def test_cataloghi_simmetrici_e_placeholder_coerenti():
     it, en = i18n.CATALOGS["it"], i18n.CATALOGS["en"]
     assert set(it) == set(en)
-    assert len(it) == 2820  # Matrici delle fibre.
+    assert len(it) == 2819  # 4.1.8: -8 (cache), +7 (errori, export, CLI, scala, sessione).
     fields = lambda s: sorted(n for _, n, _, _ in Formatter().parse(s) if n)
     for key in it:
         assert fields(it[key]) == fields(en[key]), key
@@ -359,6 +359,7 @@ def test_reset_con_errori_mostra_nomi_localizzati(monkeypatch):
             _riconoscimento=SimpleNamespace(reset=lambda: None),
             _laboratorio=SimpleNamespace(reset=lambda: None),
             status_var=status)
+        fake._dimentica_T = app_module.App._dimentica_T.__get__(fake)
         app_module.App._reset(fake)
         assert status.values[-1] == expected
 
@@ -460,10 +461,8 @@ def test_ricostruzione_assi_messaggio(language, expected):
 
 def _tk_root():
     tk = pytest.importorskip("tkinter")
-    try:
-        root = tk.Tk()
-    except tk.TclError:
-        pytest.skip("display non disponibile")
+    from conftest import radice_tk
+    root = radice_tk()
     root.withdraw()
     return tk, root
 
@@ -491,6 +490,7 @@ def test_dettaglio_tavola(language):
         win = [w for w in frame.winfo_children() if isinstance(w, tk.Toplevel)][-1]
         text = win.winfo_children()[0].get("1.0", "end")
     finally:
+        root.update_idletasks()
         root.destroy()
     if language == "it":
         assert text.startswith("Trasformazione #100\n" + "=" * 60)
@@ -516,6 +516,7 @@ def test_filtri_p_j(language):
         ff = FilterFrame(root, stage_num=1)
         texts = "\n".join(_texts(ff))
     finally:
+        root.update_idletasks()
         root.destroy()
     if language == "it":
         for italian in ("  Stadio 1  ", "Permutazioni  P", "Permutazioni  J", "Fissa",
@@ -542,6 +543,7 @@ def test_nota_distribuzione(language):
                                               "total_T": 216, "total_decomp": 216 * 46656})
         text = frame._tbl_txt.get("1.0", "end")
     finally:
+        root.update_idletasks()
         root.destroy()
     if language == "it":
         assert "A2∘MSC∘A1∘MSC∘A0∘MSC" in text and "46656" in text

@@ -54,6 +54,7 @@ class SessioneMixin:
     # ── stato ────────────────────────────────────────────────────────────────
     def _sessione_init(self):
         self._sessione = SessioneLavoro()
+        self._vista_salvata = (None, None)
         self._sessione_applicando = False
         self._sessione_dialog = None
 
@@ -118,9 +119,22 @@ class SessioneMixin:
                 nuovo = (dopo or {}).get(strumento)
                 if vecchio != nuovo:
                     self._sessione_applica_strumento(strumento, nuovo)
+                    if strumento == "tavola" and nuovo is not None:
+                        self._sessione_pubblica_tavola(nuovo)
+                    elif nuovo is None and self._T_source == strumento:
+                        self._dimentica_T()
+                        fonte = self._origine_da_cronologia(self._sessione, dopo)
+                        if fonte:
+                            self._sessione_applica_strumento(fonte, dopo[fonte])
+                            if fonte == "tavola":
+                                self._sessione_pubblica_tavola(dopo[fonte])
         finally:
             self._sessione_applicando = False
         self._sessione_aggiorna_dialog()
+
+    def _sessione_pubblica_tavola(self, inp):
+        p = E.procedura_da_dati(inp)
+        self._pubblica_tavola(gr.T_da_partita(p.mescolamenti, p.rovesciamenti))
 
     def _sessione_applica_strumento(self, strumento, inp):
         if strumento == "explorer":
@@ -151,13 +165,17 @@ class SessioneMixin:
                 self._tavola_frame.vai_alla_riga(p.numero_tavola)
         elif strumento == "riconoscimento":
             ric = self._riconoscimento
+            if inp is None:
+                ric.reset()
+                return
             ric._modo_var.set("perm")
             ric._su_modo()
-            ric._imposta(ric._campo1, "" if inp is None else " ".join(map(str, inp["T"])))
-            if inp is not None:
-                ric.analizza()
+            ric._imposta(ric._campo1, " ".join(map(str, inp["T"])))
+            ric.analizza()
         elif strumento == "laboratorio":
-            if inp is not None:
+            if inp is None:
+                self._laboratorio.reset()
+            else:
                 lab = self._laboratorio
                 from ..services import laboratorio as _lab
                 indice = [p.id for p in _lab.CATALOGO].index(inp["proprieta"])
@@ -187,11 +205,22 @@ class SessioneMixin:
             sel = self._explorer_nb.select()
             sotto = next((k for k, w in self._sottoschede_explorer.items() if str(w) == sel), None)
         self._sessione.imposta_presentazione(_livelli.normalizza(self._livello), scheda, sotto)
+        pres = self._sessione.presentazione
+        origine = self._T_source
+        fonti = {"explorer", "simulatore", "tavola"}.intersection(self._sessione.stato_scientifico)
+        if origine == "anteprima" and self._prev_calculated_inputs:
+            pres["stadi_anteprima"] = [list(r) for r in self._prev_calculated_inputs]
+        elif origine not in fonti:
+            origine = None
+        # Mantieni il formato precedente quando la provenienza è univoca.
+        if origine == "anteprima" or fonti != ({origine} if origine else set()):
+            pres["origine_T"] = origine
 
     def _sessione_salva(self, percorso):
         self._sessione_sincronizza_annotazioni()
         self._sessione_presentazione()
         self._sessione.salva(percorso, fonti_disponibili())
+        self._vista_salvata = self._vista_corrente()
         self._sessione_aggiorna_dialog()
 
     def _sessione_acquisisci_bozza(self):
@@ -223,9 +252,21 @@ class SessioneMixin:
             d._scrivi(d._esito, [tr("session.saved", path=percorso)])
         return percorso
 
+    def _vista_corrente(self):
+        return (self._T_source, self._prev_calculated_inputs if self._T_source == "anteprima" else None)
+
+    def _sessione_modificata(self):
+        return self._sessione.modificata or self._vista_corrente() != self._vista_salvata
+
     def _sessione_conferma_sostituzione(self):
         self._sessione_acquisisci_bozza()
-        if not self._sessione.modificata:
+        formula = getattr(self._shuffle_viewer, "_formula_caricata", None)
+        testo = self._sessione.stato_scientifico.get("explorer", {}).get("testo")
+        if ((formula and formula != testo) or
+                (self._prev_calculated_inputs is not None and self._T_source != "anteprima")):
+            if not messagebox.askokcancel(tr("session.title"), tr("session.unsaved_views"), parent=self):
+                return False
+        if not self._sessione_modificata():
             return True
         scelta = conferma_abbandono(self)
         if scelta == "discard":
@@ -234,16 +275,70 @@ class SessioneMixin:
             return self._sessione_salva_file() is not None
         return False
 
+    @staticmethod
+    def _origine_salvata(nuova, stato):
+        pres = nuova.presentazione or {}
+        if "origine_T" in pres:
+            return pres["origine_T"]
+        return SessioneMixin._origine_da_cronologia(nuova, stato)
+
+    @staticmethod
+    def _origine_da_cronologia(nuova, stato):
+        pres = nuova.presentazione or {}
+        # File precedenti alla 4.1.8: la cronologia è la migliore indicazione
+        # disponibile, ma non registra due calcoli con lo stesso input.
+        fonti = ("explorer", "simulatore", "tavola")
+        for evento in reversed(nuova.cronologia.eventi):
+            origine = evento["origine"]
+            if origine in fonti and origine in stato:
+                return origine
+        scheda = pres.get("scheda")
+        if scheda in fonti and scheda in stato:
+            return scheda
+        return next((k for k in fonti if k in stato), None)
+
     def _sessione_adotta(self, nuova):
-        """Commit logico unico: nuova sessione + stato nelle viste + presentazione."""
-        prima = self._sessione.stato_scientifico
-        self._sessione = nuova
-        self._sessione_applica(prima, nuova.stato_scientifico)
+        """Ripristina per ultima la vista che aveva pubblicato la T corrente."""
+        stato = nuova.stato_scientifico
+        origine = self._origine_salvata(nuova, stato)
         pres = nuova.presentazione
+        self._sessione = nuova
+        self._sessione_applicando = True
+        try:
+            self._dimentica_T()
+            self._reset_anteprima()
+            self._shuffle_viewer.clear_all()
+            self._tavola_frame.reset()
+            self._riconoscimento.reset()
+            self._laboratorio.reset()
+            for strumento in E.STRUMENTI:
+                if strumento != origine and (strumento in stato or strumento in ("explorer", "simulatore")):
+                    self._sessione_applica_strumento(strumento, stato.get(strumento))
+            if origine == "anteprima":
+                for riga, valori in zip(self._prev_vars, pres["stadi_anteprima"], strict=True):
+                    for k, v in zip(("p0", "p1", "p2", "j0", "j1", "j2"), valori, strict=True):
+                        riga[k].set(v)
+                self._calcola_anteprima()
+            elif origine is not None:
+                self._sessione_applica_strumento(origine, stato[origine])
+                if origine == "tavola":
+                    self._sessione_pubblica_tavola(stato[origine])
+            if self._T_source != origine or (origine is None and self._last_T_perm is not None):
+                self._dimentica_T()
+        finally:
+            self._sessione_applicando = False
+        self._vista_salvata = self._vista_corrente()
         if pres:
             self._imposta_livello(pres["livello"])
             if pres["scheda"] and self._scheda_disponibile(pres["scheda"]):
                 self._seleziona_scheda(pres["scheda"])
+                sotto = self._sottoschede_explorer.get(pres.get("sottoscheda"))
+                if pres["scheda"] == "explorer" and sotto is not None:
+                    try:
+                        if self._explorer_nb.tab(sotto, "state") != "hidden":
+                            self._explorer_nb.select(sotto)
+                    except tk.TclError:
+                        pass
         self._sessione_aggiorna_dialog()
 
     def _sessione_carica(self, percorso):
@@ -382,7 +477,7 @@ class SessioneDialog(tk.Toplevel):
         titolo = s.annotazioni["titolo"] or s.id[:8]
         self._stato_lbl.configure(text=tr(
             "session.status", title=titolo, path=s.percorso or "—", revision=c.revisione,
-            saved=tr("session.state.dirty") if s.modificata else tr("session.state.clean"),
+            saved=tr("session.state.dirty") if self.app._sessione_modificata() else tr("session.state.clean"),
             events=c.numero_eventi,
             undo=tr("session.yes") if c.puo_annullare() else tr("session.no"),
             redo=tr("session.yes") if c.puo_ripristinare() else tr("session.no")))
@@ -451,6 +546,7 @@ class SessioneDialog(tk.Toplevel):
         return self.app._sessione_salva_file(percorso, scegli=True)
 
     def verifica(self):
+        self.app._sessione_presentazione()
         doc = self.app._sessione.documento(fonti_disponibili())
         self.mostra_rapporto(E.verifica_testo(E.json_canonico(doc)))
 

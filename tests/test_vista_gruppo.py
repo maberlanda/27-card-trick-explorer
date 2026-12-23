@@ -60,10 +60,8 @@ def test_modello_gruppo():
 
 @pytest.mark.parametrize("lingua", ["it", "en"])
 def test_interazione_e_export(lingua, monkeypatch, tmp_path):
-    try:
-        root = tk.Tk()
-    except tk.TclError as errore:
-        pytest.skip(str(errore))
+    from conftest import radice_tk
+    root = radice_tk()
     prima = i18n.get_language()
     i18n.set_language(lingua)
     try:

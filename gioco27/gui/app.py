@@ -18,10 +18,11 @@ from ..core.detail_pdf import MAX_DETAIL_COMBOS, generate_detail_pdf_parallel
 from ..core.config import ConfigNonSalvata, get_config
 from ..core.parallel import (MAX_EXPORT_ITEMS, ExportAnnullato,
                              ExportTooLarge)
-from ..core.log import get_logger
+from ..core.cache import rimuovi_cache_storica
+from ..core.log import get_logger, percorso_log
 from .common import (EtaEstimator, prepara_dialogo, rendi_menu_apribile,
                      run_in_thread, ui_call)
-from .errori import per_file, per_utente
+from .errori import per_utente
 from .filter_frame import FilterFrame
 from .cycles_tab import CyclesFrame
 from .distribution_tab import DistributionFrame
@@ -49,6 +50,8 @@ from . import guidance
 from .glossary import TAB_HELP, testo_aiuto_scheda
 from . import livelli as _livelli
 from . import uifont
+from . import geometria as _geometria
+from .raccolta import RaccoltaSulThreadTk
 
 _log = get_logger(__name__)
 
@@ -139,6 +142,7 @@ class App(PreviewTabMixin, AnalysisTabMixin, ExplorerTabMixin,
         self._presentation_win = None   # finestra presentazione (singleton)
         self._last_T_perm      = None   # T corrente condivisa; Protocollo usa Explorer
         self._T_origin = ""
+        self._T_source = None
         # Un solo export massivo alla volta: due export concorrenti si
         # rubavano la progress bar e saturavano la CPU con 2xN processi.
         self._export_busy      = False
@@ -146,15 +150,9 @@ class App(PreviewTabMixin, AnalysisTabMixin, ExplorerTabMixin,
         # Impostato dal pulsante «Annulla»; letto dal thread di lavoro tramite
         # la callback `annullato` passata alle funzioni di export.
         self._export_stop      = threading.Event()
-        self._last_inv_perm    = None   # ultima T⁻¹ calcolata
 
         # Ripristina geometria finestra
-        geom = self._cfg.get("window_geometry")
-        if geom:
-            try:
-                self.geometry(geom)
-            except Exception:
-                pass
+        _geometria.ripristina(self, self._cfg)
 
         self._configure_styles()
         self._sessione_init()      # J: sessione scientifica e cronologia
@@ -170,6 +168,37 @@ class App(PreviewTabMixin, AnalysisTabMixin, ExplorerTabMixin,
 
         # Salva config alla chiusura
         self.protocol("WM_DELETE_WINDOW", self._on_close)
+
+        # Da qui in poi possono partire thread di lavoro: gli oggetti Tk vanno
+        # distrutti soltanto da questo (vedi raccolta.py).
+        self._raccolta = RaccoltaSulThreadTk(self)
+        threading.Thread(target=rimuovi_cache_storica, daemon=True).start()
+
+    def report_callback_exception(self, exc, val, tb):
+        """Errore imprevisto in un comando: nel log sempre, a video una volta.
+
+        Tkinter lo scrive solo su stderr, che nell'eseguibile Windows non
+        esiste: il comando sembrava non fare nulla. Lo stesso errore ripetuto
+        (per esempio da un timer) non riapre l'avviso.
+        """
+        _log.error("Errore imprevisto nell'interfaccia", exc_info=(exc, val, tb))
+        if getattr(self, "_closing", False):
+            return
+        ultimo = tb
+        while ultimo is not None and ultimo.tb_next is not None:
+            ultimo = ultimo.tb_next
+        firma = (exc, ultimo and (ultimo.tb_frame.f_code.co_filename, ultimo.tb_lineno))
+        visti = self.__dict__.setdefault("_errori_mostrati", set())
+        if firma in visti:
+            return
+        visti.add(firma)
+        try:
+            messagebox.showerror(
+                tr("errore.imprevisto.titolo"),
+                tr("errore.imprevisto.messaggio", tipo=exc.__name__,
+                   percorso=percorso_log()))
+        except tk.TclError:                       # finestra gia' distrutta
+            pass
 
     # ── Stili ttk ─────────────────────────────────────────────────────────────
 
@@ -813,9 +842,7 @@ class App(PreviewTabMixin, AnalysisTabMixin, ExplorerTabMixin,
         self._sessione_aggiorna_dialog()
 
         # anche lo stato "ultima T" viene dimenticato
-        self._last_T_perm = None
-        self._T_origin = ""
-        self._last_inv_perm = None
+        self._dimentica_T(reset_cicli=False)
         if hasattr(self, "_last_decompositions"):
             self._last_decompositions = None
         self._prev_T_perm = None
@@ -1168,6 +1195,7 @@ class App(PreviewTabMixin, AnalysisTabMixin, ExplorerTabMixin,
     def _on_simulator_T(self, perm_27):
         """Il simulatore ha calcolato una nuova sequenza di gioco."""
         self._T_origin = tr("tab.simulator")
+        self._T_source = "simulatore"
         self._notify_T_changed(perm_27)
         sessione = getattr(getattr(self, "_simulator_frame", None), "_sessione", None)
         vista = getattr(getattr(self, "_cycles_frame", None), "_prefissi", None)
@@ -1183,8 +1211,7 @@ class App(PreviewTabMixin, AnalysisTabMixin, ExplorerTabMixin,
         # I2d: callback tardivi (lambda), perche' le schede di destinazione
         # si costruiscono dopo e i test possono sostituire _notify_T_changed.
         self._tavola_frame = TavolaFrame(
-            nb, on_usa_T=lambda perm: (self._pubblica_tavola(perm),
-                                       self._sessione_nota("tavola", perm)),
+            nb, on_usa_T=lambda perm: self._pubblica_tavola(perm),
             on_apri_explorer=lambda espr: self._apri_nell_explorer(espr),
             on_apri_cicli=lambda perm: self._apri_nei_cicli(perm),
             scheda_disponibile=lambda k: self._scheda_disponibile(k),
@@ -1227,7 +1254,9 @@ class App(PreviewTabMixin, AnalysisTabMixin, ExplorerTabMixin,
 
     def _pubblica_tavola(self, perm):
         self._T_origin = tr("ux2.origin.table", number=self._tavola_frame.pannello.numero)
+        self._T_source = "tavola"
         self._notify_T_changed(perm)
+        self._sessione_nota("tavola", perm)
 
     # ── Notifica cambio T ───────────────────────────────────────────────────
     def _notify_T_changed(self, perm_27):
@@ -1260,11 +1289,26 @@ class App(PreviewTabMixin, AnalysisTabMixin, ExplorerTabMixin,
                 # l'unico errore atteso, e il rimedio e' dimenticarla.
                 self._presentation_win = None
 
+    def _dimentica_T(self, *, reset_cicli=True):
+        """Nessuna T corrente: le viste che la rappresentano tornano vuote."""
+        self._last_T_perm = None
+        self._T_origin = ""
+        self._T_source = None
+        if reset_cicli and hasattr(self, "_cycles_frame"):
+            self._cycles_frame.reset()
+        if getattr(self, "_presentation_win", None) is not None:
+            try:
+                self._presentation_win.update_from_T({})
+            except tk.TclError:
+                self._presentation_win = None
+
     # ── Export dialog ────────────────────────────────────────────────────────
     def _open_export_dialog(self, perm=None, inv_perm=None,
-                             decompositions=None, title_label="T", origin=""):
+                             decompositions=None, title_label="T", origin="",
+                             expression=""):
         ExportDialog(self, perm=perm, inv_perm=inv_perm,
-                     decompositions=decompositions, title_label=title_label, origin=origin)
+                     decompositions=decompositions, title_label=title_label,
+                     origin=origin, expression=expression)
 
     # ── Analisi gruppo ────────────────────────────────────────────────────────
     def _open_conjugacy(self):
@@ -1398,7 +1442,7 @@ class App(PreviewTabMixin, AnalysisTabMixin, ExplorerTabMixin,
             parent=parent)
 
     def _open_settings(self):
-        """Dialog impostazioni: worker paralleli e cache."""
+        """Dialog impostazioni: processi, dimensione degli aiuti e lingua."""
         import multiprocessing
         dlg = tk.Toplevel(self)
         dlg.title(tr("dialog.settings.title"))
@@ -1436,39 +1480,8 @@ class App(PreviewTabMixin, AnalysisTabMixin, ExplorerTabMixin,
         ttk.Checkbutton(fr, variable=par_var).grid(
             row=1, column=1, sticky="w", padx=10)
 
-        # Cache info
-        try:
-            from ..core.cache import cache_size_mb, cache_entries, clear_cache
-            mb  = cache_size_mb()
-            ent = cache_entries()
-            cache_info = f"{ent} file  ({mb:.1f} MB)"
-        except Exception:
-            cache_info = "—"
-            clear_cache = None
-
         ttk.Separator(fr, orient="horizontal").grid(
             row=2, column=0, columnspan=3, sticky="ew", pady=8)
-        ttk.Label(fr, text=tr("settings.cache"),
-                  font=("Segoe UI", 10)).grid(row=3, column=0, sticky="w")
-        ttk.Label(fr, text=(tr("settings.cache_info", entries=ent, size=mb)
-                           if clear_cache is not None else cache_info),
-                  foreground="#444", font=("Segoe UI", 9)).grid(
-                      row=3, column=1, columnspan=2, sticky="w", padx=10)
-
-        def do_clear_cache():
-            if clear_cache is not None:
-                try:
-                    clear_cache()
-                    messagebox.showinfo(tr("dialog.cache.title"),
-                                        tr("status.cache_cleared"), parent=dlg)
-                except Exception as e:
-                    messagebox.showerror(
-                        *per_file(e, "", titolo=tr("error.generic")),
-                        parent=dlg)
-
-        ttk.Button(fr, text=f"🗑️  {tr('settings.clear_cache')}",
-                   command=do_clear_cache).grid(
-                       row=4, column=0, columnspan=2, sticky="w", pady=4)
 
         # Dimensione testo aiuti (scalabile, utile su monitor 4K)
         ttk.Label(fr, text=tr("settings.help_font_size"),
@@ -1476,7 +1489,8 @@ class App(PreviewTabMixin, AnalysisTabMixin, ExplorerTabMixin,
         _scale_opts = [(tr("settings.scale.normal"), 1.0),
                        (tr("settings.scale.large"), 1.3),
                        (tr("settings.scale.very_large"), 1.6),
-                       (tr("settings.scale.huge"), 2.0)]
+                       (tr("settings.scale.huge"), 2.0),
+                       (tr("settings.scale.maximum"), 3.0)]
         _scale_map = dict(_scale_opts)
         cur_scale = float(self._cfg.get("help_font_scale", 1.0))
         _cur_lbl = min(_scale_opts, key=lambda o: abs(o[1] - cur_scale))[0]
@@ -1553,7 +1567,13 @@ class App(PreviewTabMixin, AnalysisTabMixin, ExplorerTabMixin,
                 worker_box.focus_set()
                 return
             try:
-                scale = _scale_map[hs_var.get()]
+                # Un valore non toccato resta com'e': una scala intermedia
+                # scritta nel file e il numero «automatico» di processi non
+                # devono cambiare solo perche' si e' premuto Salva.
+                scale = (cur_scale if hs_var.get() == _cur_lbl
+                         else _scale_map[hs_var.get()])
+                if workers == cur_w and self._cfg.get("n_workers") is None:
+                    workers = None
                 code = language_codes[language_var.get()]
                 self._cfg.commit({"n_workers": workers,
                                   "use_parallel": bool(par_var.get()),
@@ -1591,7 +1611,7 @@ class App(PreviewTabMixin, AnalysisTabMixin, ExplorerTabMixin,
         if stop is not None and not stop.is_set():
             stop.set()
         try:
-            self._cfg["window_geometry"] = self.geometry()
+            _geometria.ricorda(self, self._cfg)
             self._cfg.save()
         except Exception:
             # Un salvataggio fallito non deve impedire di chiudere, e in

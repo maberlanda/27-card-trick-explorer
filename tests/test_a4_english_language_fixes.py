@@ -27,12 +27,10 @@ def test_type3_e_riga_tavola_sono_espliciti_e_equivalenti():
     assert i18n.tr("nav.in_table", number=17) == "Table row #17"
 
 
-def test_diciotto_template_dinamici_restano_naturali_per_0_1_2():
+def test_sedici_template_dinamici_restano_naturali_per_0_1_2():
     i18n.set_language("en")
     cases = {
         "status.count_summary": lambda n: dict(count=n),
-        "settings.cache_info": lambda n: dict(entries=n, size=1.0),
-        "explorer.decomposition.found_cache": lambda n: dict(count=n, target="T⁻¹"),
         "explorer.decomposition.found": lambda n: dict(count=n, target="T⁻¹"),
         "explorer.decomposition.combinations": lambda n: dict(count=n),
         "explorer.decomposition.table_status": lambda n: dict(count=n),
@@ -55,7 +53,7 @@ def test_diciotto_template_dinamici_restano_naturali_per_0_1_2():
         r"\b1\s+(?:combinations|files|decompositions|rows|processes|"
         r"procedures|Procedures|stages|changes|collections|pickups)\b"
     )
-    assert len(cases) == 18
+    assert len(cases) == 16
     for key, values in cases.items():
         for count in (0, 1, 2):
             rendered = i18n.tr(key, **values(count))

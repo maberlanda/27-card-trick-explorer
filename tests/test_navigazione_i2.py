@@ -28,10 +28,8 @@ RADICE = pathlib.Path(__file__).resolve().parents[1]
 
 @pytest.fixture(scope="module")
 def app():
-    try:
-        radice = tk.Tk()
-    except tk.TclError:
-        pytest.skip("display non disponibile")
+    from conftest import radice_tk
+    radice = radice_tk()
     radice.destroy()
     from gioco27.gui import app as app_module
     a = app_module.App()
