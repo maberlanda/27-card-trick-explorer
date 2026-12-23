@@ -1,6 +1,6 @@
 # 4.1.8 — Correzioni di affidabilità
 
-Versione in preparazione. [Ultima versione pubblicata](https://github.com/maberlanda/27-card-trick-explorer/releases/latest).
+[Versione pubblicata e pacchetti 4.1.8](https://github.com/maberlanda/27-card-trick-explorer/releases/tag/v4.1.8) · [Verifiche Linux e Windows](https://github.com/maberlanda/27-card-trick-explorer/actions/runs/51445232386)
 
 Nessuna novità matematica: i risultati sono quelli della 4.1.7.
 
