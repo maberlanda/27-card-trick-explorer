@@ -1,12 +1,12 @@
 # Gioco delle 27 carte
 
-[Scarica la versione 4.1.7 per Windows x64](https://github.com/maberlanda/27-card-trick-explorer/releases/download/v4.1.7/27-card-trick-explorer-4.1.7.zip) ·
-[Release e pacchetti Python](https://github.com/maberlanda/27-card-trick-explorer/releases/tag/v4.1.7) ·
-[Note della versione](docs/release/NOTE_VERSIONE_4.1.7.md)
+[Scarica la versione 4.1.8 per Windows x64](https://github.com/maberlanda/27-card-trick-explorer/releases/download/v4.1.8/27-card-trick-explorer-4.1.8.zip) ·
+[Release e pacchetti Python](https://github.com/maberlanda/27-card-trick-explorer/releases/tag/v4.1.8) ·
+[Note della versione](docs/release/NOTE_VERSIONE_4.1.8.md)
 
 Estrai tutto lo ZIP e avvia `Gioco27/Gioco27.exe`. Python è incluso.
 
-**[4.1.8 in preparazione](docs/release/NOTE_VERSIONE_4.1.8.md)** — Gli errori imprevisti
+**[Novità della 4.1.8](docs/release/NOTE_VERSIONE_4.1.8.md)** — Gli errori imprevisti
 lasciano una traccia nel log, l'esportazione per il libretto usa nomi e formule
 corretti, le sessioni ripristinano la trasformazione corrente e la sottoscheda
 dell'Explorer. La verifica delle decomposizioni avviene in background.
