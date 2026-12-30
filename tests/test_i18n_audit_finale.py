@@ -37,7 +37,7 @@ def _lang(language):
 def test_cataloghi_simmetrici_e_placeholder_coerenti():
     it, en = i18n.CATALOGS["it"], i18n.CATALOGS["en"]
     assert set(it) == set(en)
-    assert len(it) == 2819  # 4.1.8: -8 (cache), +7 (errori, export, CLI, scala, sessione).
+    assert len(it) == 2855  # 4.1.8: 2819; EXP-01: +36 (dimensione, recupero, diagnosi, espressioni, mazzo).
     fields = lambda s: sorted(n for _, n, _, _ in Formatter().parse(s) if n)
     for key in it:
         assert fields(it[key]) == fields(en[key]), key

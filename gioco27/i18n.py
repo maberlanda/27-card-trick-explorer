@@ -253,6 +253,7 @@ _ITALIAN = {
     "explorer.inverse_unavailable_title": "T⁻¹ non disponibile",
     "explorer.inverse_unavailable": "T⁻¹ non disponibile per questa espressione.",
     "explorer.status.empty_expression": "Nessuna espressione inserita.",
+    "explorer.status.too_long": "Espressione di {count} caratteri: il massimo è {limit}. Non è stata calcolata né aggiunta alla sessione.",
     "explorer.status.error_log": "Errore — vedi scheda Numerico (Log)",
     "explorer.status.result": "Ordine: {period}   Vettore: {signature}…",
     "explorer.period_not_found": "Non trovato (limite 200 iter.)",
@@ -1355,6 +1356,7 @@ _ITALIAN = {
     "explorer.error.parsing": "Errore di parsing:\n{detail}",
     "explorer.error.evaluation": "Errore di valutazione:\n{detail}",
     "explorer.error.internal": "Errore interno:\n{detail}",
+    "explorer.error.nesting": "L'espressione ha troppe parentesi una dentro l'altra e non si può calcolare. Togli quelle superflue: la composizione è associativa.",
     "explorer.error.type3_result": "L'espressione restituisce una permutazione su 3 elementi. Per ottenere una trasformazione su 27 posizioni, usa un prodotto di Kronecker con tre fattori.",
     "explorer.parse.unknown_symbol": "Simbolo sconosciuto: '{symbol}'\nSimboli validi: {valid}",
     "explorer.parse.unknown_char": "Carattere non riconosciuto: '{char}' (posizione {position})",
@@ -2096,6 +2098,8 @@ _ITALIAN = {
     # ── J: riga di comando batch ──
     "cli.description": "Comandi batch del Gioco delle 27 carte (senza interfaccia grafica).",
     "cli.help.json": "uscita JSON con codici stabili",
+    "cli.help.recover": "legge anche un documento oltre il limite ordinario di 5 MiB, fino a 32 MiB, senza modificarlo",
+    "cli.recover.hint": "Per leggerlo comunque ripeti il comando con --recover: il file non viene modificato.",
     "cli.help.validate": "valida un esperimento: schema, convenzioni, digest e ricalcolo",
     "cli.help.replay": "ricalcola un esperimento e ne mostra i risultati",
     "cli.help.recognize": "riconosce una permutazione (I5)",
@@ -2162,6 +2166,37 @@ _ITALIAN = {
     "session.state.incompatible_convention": "convenzioni scientifiche diverse: esperimento non caricato",
     "session.state.unsupported_schema": "versione del formato non supportata: esperimento non caricato",
     "session.state.corrupt": "file non valido o danneggiato: esperimento non caricato",
+    "session.state.corrupt.coerenza": "contenuto non coerente: esperimento non accettato",
+    "session.state.corrupt.limite": "oltre un limite del programma: esperimento non accettato",
+    "session.state.corrupt.file": "file non leggibile: esperimento non caricato",
+    "session.state.internal_error": "errore interno del programma: esperimento non caricato",
+    "session.oversize.title": "Esperimento troppo grande",
+    "session.oversize.text": "L'esperimento completo occupa {byte} byte. Il massimo per un file che si possa riaprire è {massimo} byte. Non è stato scritto nulla: il file precedente è intatto e la sessione resta aperta.\n\nPuoi creare in un altro file una copia senza cronologia. La copia conserva lo stato scientifico corrente, titolo, nota, seme, provenienza e vista. Non include la cronologia:\n  •  modifiche annullabili: {annullabili}\n  •  modifiche ripristinabili: {ripristinabili}\n  •  export e caricamenti registrati: {esterni}\n\nLa copia non sostituisce il salvataggio: la sessione completa resta aperta e non salvata.",
+    "session.oversize.copy": "Crea copia senza cronologia…",
+    "session.oversize.suffix": "-senza-cronologia",
+    "session.oversize.done": "Copia senza cronologia creata in {path}.\nLa sessione completa resta aperta e non è stata salvata.",
+    "session.recover.title": "Documento oltre il limite",
+    "session.recover.text": "«{nome}» occupa {byte} byte, oltre il limite ordinario di {massimo} byte. Può averlo scritto una versione precedente del programma.\n\nPuoi aprirlo comunque: servono più memoria e qualche secondo, e ogni risultato viene verificato come sempre. Il file originale non viene modificato.\n\nFinché supera il limite non potrai salvare la sessione completa, ma solo crearne una copia senza cronologia.",
+    "session.recover.action": "Apri comunque",
+    "session.verify.oversize": "La sessione completa occupa {byte} byte, oltre il massimo di {massimo}: non si può salvare per intero, ma si può creare una copia senza cronologia.",
+    "diag.troppo_grande": "Il documento occupa {byte} byte, oltre il limite ordinario di {massimo}. Il contenuto non è stato esaminato.",
+    "diag.oltre_limite_recupero": "Il documento occupa {byte} byte e supera anche il limite di recupero di {massimo}: non si può leggere.",
+    "diag.espressione_troppo_lunga": "L'espressione dell'Explorer ha {lunghezza} caratteri: il massimo è {massimo}.",
+    "diag.annotazione_troppo_grande": "Il titolo o la nota ha {lunghezza} caratteri: il massimo è {massimo}.",
+    "diag.sequenza_troppo_lunga": "La successione ha {lunghezza} Procedure: il massimo è {massimo}.",
+    "diag.cronologia_troppo_lunga": "La cronologia ha {lunghezza} eventi: il massimo è {massimo}.",
+    "diag.cronologia_interrotta": "La cronologia è interrotta: un evento non comincia dallo stato lasciato dal precedente.",
+    "diag.stato_incoerente": "La cronologia non porta allo stato corrente del documento.",
+    "diag.testo_non_codificabile": "Il documento contiene un carattere Unicode incompleto, che non si può scrivere in UTF-8.",
+    "diag.json_invalido": "Il file non contiene un documento JSON leggibile.",
+    "diag.file_non_leggibile": "Il file non esiste o non si può leggere.",
+    "diag.copia_su_originale": "La copia deve stare in un file diverso da quello della sessione.",
+    "diag.categoria.struttura": "La struttura del documento non è valida: un campo manca, è sconosciuto o ha un tipo inatteso.",
+    "diag.categoria.coerenza": "Il documento contiene valori non ammessi o che si contraddicono.",
+    "diag.categoria.formato": "Il documento usa un formato o convenzioni che questa versione non accetta.",
+    "diag.interno": "Il programma ha avuto un errore interno e non ha giudicato il documento, che può essere valido. I dettagli sono nel file di log: {percorso}",
+    "diag.discrepanze": "Discrepanze: {totale}.",
+    "diag.discrepanze.parziali": "Discrepanze: {totale}. Sono elencate le prime {elencate}; altre {altre} non sono mostrate.",
     "session.history.intro": "Modifiche scientifiche della sessione, dalla più vecchia. ↷ = annullate (ripristinabili); ⤓ = effetti esterni (export, caricamenti): si registrano ma annulla non li cancella mai.",
     "session.export_csv": "Esporta CSV…",
     "session.event": "#{id}  {kind}  {origin}  (revisione {revision})",
@@ -2182,6 +2217,7 @@ _ITALIAN = {
     "sequence.col.disposizione": "Disposizione vⱼ",
     "sequence.stage": "Tappa v{k} su {n}",
     "sequence.deck": "Disposizione v{k} (carta in ogni posizione):",
+    "sequence.custom_deck": "Mazzo iniziale personalizzato, v₀ (carta in ogni posizione):",
     "sequence.return": "Ritorno compresso all'origine: C{n}⁻¹, una sola Procedura {codes} (riga #{row}) al posto di {stages} stadi.",
     "sequence.origin_vs_path": "Il cumulativo recupera l'ORIGINE v₀ ma non il cammino: le tappe intermedie si ritrovano solo ripercorrendo a ritroso la successione conservata. v₀ =",
     # J: guida della finestra Sessione
@@ -2418,6 +2454,7 @@ _ENGLISH = {
     "explorer.inverse_unavailable_title": "T⁻¹ unavailable",
     "explorer.inverse_unavailable": "T⁻¹ is unavailable for this expression.",
     "explorer.status.empty_expression": "No expression entered.",
+    "explorer.status.too_long": "Expression of {count} characters: the maximum is {limit}. It was neither calculated nor added to the session.",
     "explorer.status.error_log": "Error — see the Numeric tab (Log)",
     "explorer.status.result": "Order: {period}   Vector: {signature}…",
     "explorer.period_not_found": "Not found (200-iteration limit)",
@@ -3520,6 +3557,7 @@ _ENGLISH = {
     "explorer.error.parsing": "Parsing error:\n{detail}",
     "explorer.error.evaluation": "Evaluation error:\n{detail}",
     "explorer.error.internal": "Internal error:\n{detail}",
+    "explorer.error.nesting": "The expression has too many nested parentheses and cannot be calculated. Remove the redundant ones: composition is associative.",
     "explorer.error.type3_result": "The expression produces a permutation of 3 elements. A transformation of the 27 positions requires a Kronecker product with three factors.",
     "explorer.parse.unknown_symbol": "Unknown symbol: '{symbol}'\nValid symbols: {valid}",
     "explorer.parse.unknown_char": "Unrecognized character: '{char}' (position {position})",
@@ -4261,6 +4299,8 @@ _ENGLISH = {
     # ── J: riga di comando batch ──
     "cli.description": "Batch commands of the 27-card trick (no graphical interface).",
     "cli.help.json": "JSON output with stable codes",
+    "cli.help.recover": "also read a document beyond the ordinary 5 MiB limit, up to 32 MiB, without modifying it",
+    "cli.recover.hint": "To read it anyway, repeat the command with --recover: the file is not modified.",
     "cli.help.validate": "validate an experiment: schema, conventions, digests and recomputation",
     "cli.help.replay": "recompute an experiment and show its results",
     "cli.help.recognize": "recognize a permutation (I5)",
@@ -4327,6 +4367,37 @@ _ENGLISH = {
     "session.state.incompatible_convention": "different scientific conventions: experiment not loaded",
     "session.state.unsupported_schema": "unsupported format version: experiment not loaded",
     "session.state.corrupt": "invalid or damaged file: experiment not loaded",
+    "session.state.corrupt.coerenza": "inconsistent content: experiment not accepted",
+    "session.state.corrupt.limite": "beyond a program limit: experiment not accepted",
+    "session.state.corrupt.file": "unreadable file: experiment not loaded",
+    "session.state.internal_error": "internal program error: experiment not loaded",
+    "session.oversize.title": "Experiment too large",
+    "session.oversize.text": "The complete experiment takes {byte} bytes. The maximum for a file that can be reopened is {massimo} bytes. Nothing was written: the previous file is intact and the session stays open.\n\nYou can create a copy without history in another file. The copy keeps the current scientific state, title, note, seed, provenance, and view. It does not include the history:\n  •  changes that can be undone: {annullabili}\n  •  changes that can be redone: {ripristinabili}\n  •  recorded exports and loads: {esterni}\n\nThe copy does not replace saving: the complete session stays open and unsaved.",
+    "session.oversize.copy": "Create copy without history…",
+    "session.oversize.suffix": "-without-history",
+    "session.oversize.done": "Copy without history created in {path}.\nThe complete session stays open and has not been saved.",
+    "session.recover.title": "Document beyond the limit",
+    "session.recover.text": "“{nome}” takes {byte} bytes, beyond the ordinary limit of {massimo} bytes. An earlier version of the program may have written it.\n\nYou can open it anyway: it needs more memory and a few seconds, and every result is verified as usual. The original file is not modified.\n\nWhile it exceeds the limit you cannot save the complete session; you can only create a copy without history.",
+    "session.recover.action": "Open anyway",
+    "session.verify.oversize": "The complete session takes {byte} bytes, beyond the maximum of {massimo}: it cannot be saved in full, but you can create a copy without history.",
+    "diag.troppo_grande": "The document takes {byte} bytes, beyond the ordinary limit of {massimo}. Its content was not examined.",
+    "diag.oltre_limite_recupero": "The document takes {byte} bytes and exceeds the recovery limit of {massimo} as well: it cannot be read.",
+    "diag.espressione_troppo_lunga": "The Explorer expression has {lunghezza} characters: the maximum is {massimo}.",
+    "diag.annotazione_troppo_grande": "The title or the note has {lunghezza} characters: the maximum is {massimo}.",
+    "diag.sequenza_troppo_lunga": "The sequence has {lunghezza} Procedures: the maximum is {massimo}.",
+    "diag.cronologia_troppo_lunga": "The history has {lunghezza} events: the maximum is {massimo}.",
+    "diag.cronologia_interrotta": "The history is broken: an event does not start from the state left by the previous one.",
+    "diag.stato_incoerente": "The history does not lead to the current state of the document.",
+    "diag.testo_non_codificabile": "The document contains an incomplete Unicode character, which cannot be written in UTF-8.",
+    "diag.json_invalido": "The file does not contain a readable JSON document.",
+    "diag.file_non_leggibile": "The file does not exist or cannot be read.",
+    "diag.copia_su_originale": "The copy must be in a different file from the session's own.",
+    "diag.categoria.struttura": "The document structure is invalid: a field is missing, unknown, or of an unexpected type.",
+    "diag.categoria.coerenza": "The document contains values that are not allowed or contradict each other.",
+    "diag.categoria.formato": "The document uses a format or conventions that this version does not accept.",
+    "diag.interno": "The program had an internal error and did not judge the document, which may be valid. Details are in the log file: {percorso}",
+    "diag.discrepanze": "Discrepancies: {totale}.",
+    "diag.discrepanze.parziali": "Discrepancies: {totale}. The first {elencate} are listed; {altre} more are not shown.",
     "session.history.intro": "Scientific changes of the session, oldest first. ↷ = undone (can be redone); ⤓ = external effects (exports, loads): recorded, but undo never deletes them.",
     "session.export_csv": "Export CSV…",
     "session.event": "#{id}  {kind}  {origin}  (revision {revision})",
@@ -4347,6 +4418,7 @@ _ENGLISH = {
     "sequence.col.disposizione": "Arrangement vⱼ",
     "sequence.stage": "Checkpoint v{k} of {n}",
     "sequence.deck": "Arrangement v{k} (card in each position):",
+    "sequence.custom_deck": "Custom initial deck, v₀ (card in each position):",
     "sequence.return": "Compressed return to the origin: C{n}⁻¹, a single Procedure {codes} (row #{row}); original stage count: {stages}.",
     "sequence.origin_vs_path": "The cumulative board recovers the ORIGIN v₀, but not the path. The intermediate checkpoints can be reconstructed only by replaying the stored sequence in reverse. v₀ =",
     # J: guida della finestra Sessione
@@ -4661,7 +4733,7 @@ _UX4_TIPS = {
     ("*", "ternary.tab.card"): ("Segui una carta attraverso le tre fasi della procedura.", "Follow one card through the three phases of the procedure."),
     ("*", "ternary.tab.positions"): ("Confronta origini e destinazioni; espandi i gruppi e seleziona una posizione per i passaggi.", "Compare sources and destinations; expand groups and select a position for its steps."),
     ("explorer", "button.calculate"): ("Analizza la formula digitata e aggiorna le viste; scrivere non ricalcola automaticamente.", "Analyze the typed formula and update views; typing does not recalculate automatically."),
-    ("explorer", "explorer.button.clear"): ("Cancella formula e risultati dell'Explorer; salva prima l'esperimento se vuoi conservarli.", "Clear Explorer formula and results; save the experiment first to keep them."),
+    ("explorer", "explorer.button.clear"): ("Cancella formula e risultati dell'Explorer e lo registra nella sessione; Annulla li riporta.", "Clear Explorer formula and results and record it in the session; Undo brings them back."),
     ("explorer", "explorer.button.export"): ("Esporta l'ultimo risultato Explorer scegliendo contenuti e formati; prima occorre calcolare.", "Export the last Explorer result with chosen contents and formats; calculate first."),
     ("explorer", "explorer.button.decompositions_inverse"): ("Cerca scritture dell'inversa del risultato calcolato; nella finestra puoi scegliere anche T.", "Find expressions of the calculated result's inverse; you can also select T in the dialog."),
     ("explorer", "ux3.example.load"): ("Sostituisce la formula con la procedura della riga #100 e ne calcola il risultato.", "Replace the formula with row #100's procedure and calculate its result."),
@@ -5712,6 +5784,40 @@ for _catalogo, _libretto, _comandi in (
         _catalogo[_chiave] += "\n\n" + _libretto + "\n\n"
     for _chiave in ("ux4.help.A12.body", "guide.s29.session.body"):
         _catalogo[_chiave] += _comandi + "\n\n"
+
+# EXP-01: dimensione, recupero, limite delle espressioni, annullamento del testo.
+for _catalogo, _dimensioni in (
+    (_ITALIAN,
+     "Dimensione del file. Salva e Apri accettano documenti fino a 5 MiB. Se la sessione è più "
+     "grande, il file precedente resta intatto e puoi creare in un altro file una copia senza "
+     "cronologia. La copia conserva stato scientifico corrente, titolo, nota, seme, provenienza "
+     "e vista, ma non le modifiche da annullare o ripristinare né l’elenco degli effetti esterni. "
+     "La sessione completa resta aperta e non salvata. Un documento oltre 5 MiB, scritto da una "
+     "versione precedente, si apre dopo una conferma fino a 32 MiB. L’originale non cambia. "
+     "Da terminale usa --recover con validate, replay, export e compare.\n\n"
+     "Un’espressione può avere al massimo 4 096 caratteri. Se è più lunga non viene calcolata né "
+     "registrata, e il lavoro precedente si può ancora salvare. Pulisci registra l’assenza "
+     "dell’espressione: dopo la riapertura non ricompare, ma Annulla la riporta. Una successione "
+     "aperta da file conserva il suo mazzo iniziale. Mentre scrivi la Nota, Ctrl+Z corregge il "
+     "testo e non tocca la cronologia. L’esito INTERNAL_ERROR segnala un guasto del programma, "
+     "non del file.\n\n"),
+    (_ENGLISH,
+     "File size. Save and Open accept documents up to 5 MiB. If the session is larger, the "
+     "previous file stays intact and you can create a copy without history in another file. "
+     "The copy keeps the current scientific state, title, note, seed, provenance and view, but "
+     "not the changes to undo or redo, nor the list of external effects. The complete session "
+     "stays open and unsaved. A document above 5 MiB written by an earlier version opens after "
+     "a confirmation, up to 32 MiB. The original does not change. In a terminal use --recover "
+     "with validate, replay, export and compare.\n\n"
+     "An expression can have at most 4,096 characters. A longer one is neither calculated nor "
+     "recorded, and the earlier work can still be saved. Clear records that there is no "
+     "expression: it does not come back after reopening, but Undo restores it. A sequence "
+     "opened from a file keeps its initial deck. While you type the Note, Ctrl+Z corrects the "
+     "text and does not touch the history. The INTERNAL_ERROR outcome reports a fault of the "
+     "program, not of the file.\n\n"),
+):
+    for _chiave in ("session.help.long", "ux4.help.A12.body", "guide.s29.session.body"):
+        _catalogo[_chiave] += _dimensioni
 
 CATALOGS: Mapping[str, Mapping[str, str]] = {
     "it": _ITALIAN,

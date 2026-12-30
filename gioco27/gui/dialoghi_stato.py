@@ -1,9 +1,9 @@
-"""Scelte esplicite per reset e abbandono dell'esperimento (UX-1)."""
+"""Scelte esplicite su reset, abbandono e dimensione dell'esperimento (UX-1, EXP-01)."""
 import tkinter as tk
 from tkinter import ttk
 
 from .common import prepara_dialogo
-from .i18n import tr
+from .i18n import format_integer, tr
 
 
 def _scegli(parent, titolo, testo, scelte):
@@ -37,6 +37,23 @@ def _scegli(parent, titolo, testo, scelte):
 def conferma_reset(parent):
     return _scegli(parent, tr("workspace.reset.title"), tr("workspace.reset.confirm"),
                    ((True, "workspace.reset.action"), (None, "button.cancel"))) is True
+
+
+def conferma_copia(parent, errore, numeri):
+    """La sessione non sta nel limite: annullare o farne una copia senza cronologia?"""
+    return _scegli(parent, tr("session.oversize.title"), tr(
+        "session.oversize.text", byte=format_integer(errore.dati["byte"]),
+        massimo=format_integer(errore.dati["massimo"]),
+        **{k: format_integer(v) for k, v in numeri.items()}),
+        ((True, "session.oversize.copy"), (None, "button.cancel"))) is True
+
+
+def conferma_recupero(parent, nome, dati):
+    """Aprire comunque un documento oltre il limite ordinario?"""
+    return _scegli(parent, tr("session.recover.title"), tr(
+        "session.recover.text", nome=nome, byte=format_integer(dati["byte"]),
+        massimo=format_integer(dati["massimo"])),
+        ((True, "session.recover.action"), (None, "button.cancel"))) is True
 
 
 def conferma_abbandono(parent):

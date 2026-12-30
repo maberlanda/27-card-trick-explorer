@@ -3,11 +3,15 @@
 Salvataggio: serializza → file temporaneo accanto alla destinazione → replace
 atomico, con la primitiva gia' usata da tutti gli export
 (`core.parallel.atomic_write`). Un errore prima del replace lascia intatta la
-destinazione precedente e cancella il temporaneo.
+destinazione precedente e cancella il temporaneo. Un documento piu' grande di
+quanto il programma accetti in lettura viene rifiutato prima di toccare il
+disco: cio' che risulta salvato si puo' sempre riaprire.
 
 Caricamento: dimensione controllata prima di leggere, JSON rigoroso, poi
 `esperimento.verifica_documento` (ricalcolo). Restituisce sempre un rapporto:
-chi chiama decide se adottare il documento, e lo fa solo se VERIFIED.
+chi chiama decide se adottare il documento, e lo fa solo se VERIFIED. Con
+``recupero=True`` vale il limite piu' ampio ``LIMITI["byte_recupero"]``; il
+file letto non viene mai modificato.
 
 CSV: solo dati tabellari (successione, replay, cronologia, verifiche I6,
 mapping di T), separatore «;» come il resto del programma, sempre con un
@@ -37,28 +41,32 @@ EXPORT_SCHEMA = "gioco27.export"
 
 
 def salva_documento(doc: dict, percorso) -> str:
-    """Scrive il documento (valido) in modo atomico; restituisce il digest del file."""
+    """Scrive il documento (valido) in modo atomico; restituisce il digest del file.
+
+    Solleva `E.DocumentoTroppoGrande` se i byte serializzati superano il limite
+    di lettura ordinario: la destinazione resta com'era.
+    """
     E.valida_documento(doc)
     dati = E.json_canonico(doc)                  # serializza PRIMA di toccare il disco
+    massimo = E.LIMITI["byte"]
+    if len(dati) > massimo:
+        raise E.DocumentoTroppoGrande("troppo_grande", "$", byte=len(dati), massimo=massimo)
     with atomic_write(percorso, "wb", sincronizza=True) as f:
         f.write(dati)
     return E.sha256(dati)
 
 
-def carica_documento(percorso) -> E.RapportoVerifica:
+def carica_documento(percorso, recupero: bool = False) -> E.RapportoVerifica:
     p = Path(percorso)
     try:
-        dimensione = p.stat().st_size
-    except OSError:
-        return E.RapportoVerifica(E.Stato.CORRUPT, "file_non_leggibile")
-    if dimensione > E.LIMITI["byte"]:
-        return E.RapportoVerifica(E.Stato.CORRUPT, "troppo_grande")
-    try:
+        E.controlla_dimensione(p.stat().st_size, recupero)
         with open(p, "rb") as f:
-            dati = f.read(E.LIMITI["byte"] + 1)
+            dati = f.read(E.LIMITI["byte_recupero" if recupero else "byte"] + 1)
+    except E.DocumentoTroppoGrande as e:
+        return E.rapporto_di(e)
     except OSError:
         return E.RapportoVerifica(E.Stato.CORRUPT, "file_non_leggibile")
-    return E.verifica_testo(dati)
+    return E.verifica_testo(dati, recupero)
 
 
 # ═══════════════════════════════ CSV ═══════════════════════════════════════

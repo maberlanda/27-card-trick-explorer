@@ -95,8 +95,15 @@ integrata** organizzata come percorso (scheda «Inizia qui»).
   Con lo schema 1 la fonte si deduce dalla cronologia, talvolta ambigua.
   Lo schema 2 memorizza la fonte esplicita, i fattori calcolati di Anteprima
   o l’assenza di T. Richiede la 4.1.8 (la 4.1.7 indica UNSUPPORTED_SCHEMA).
+  Un file occupa al massimo **5 MiB**. Una sessione più grande non sostituisce
+  il file precedente: puoi crearne una copia senza cronologia, che conserva lo
+  stato corrente e le annotazioni. Un documento più grande scritto da una
+  versione precedente si apre dopo una conferma, fino a **32 MiB**, senza
+  modificare l’originale. Un’espressione ha al massimo 4 096 caratteri.
 * **Riga di comando** — `validate`, `replay`, `recognize`, `property`,
   `sequence`, `export`, `compare`, `selftest`, senza interfaccia grafica.
+  `--recover` legge i documenti oltre 5 MiB. L’uscita 8 (`INTERNAL_ERROR`)
+  indica un guasto del programma, non un file danneggiato (3, `CORRUPT`).
 * **Export** — CSV, PDF matriciale, PDF dettagliato delle configurazioni, Excel, LaTeX, SVG,
   HTML (protocollo), TXT, JSON.
 

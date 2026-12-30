@@ -11,11 +11,12 @@ from tkinter import ttk, messagebox
 from ..core.algebra import (AlgebraEngine, Controller, CanonicalForm,
                             display_normal_form_kind)
 from ..core.constants import PERM3
+from ..core.espressione import LIMITE_ESPRESSIONE, lunghezza_espressione
 from ..core.kronecker import try_kron_decompose, decomposition_context
 from ..services import tabellone as _tb
 from .common import configure_matrix_tags, insert_colored
 from .decomposition import DecompositionDialog
-from .i18n import tr
+from .i18n import tr, format_integer
 from .riconoscimento_tab import RiconoscimentoFrame
 from .laboratorio_tab import LaboratorioFrame
 from . import livelli as _livelli
@@ -746,6 +747,11 @@ class ExplorerTabMixin:
             self._aggiorna_link_tavola(None)
             self._explorer_status.set(
                 f"⚠  {tr('explorer.status.empty_expression')}")
+            self._explorer_registra_assenza()
+            return
+        lunghezza = lunghezza_espressione(text)
+        if lunghezza > LIMITE_ESPRESSIONE:
+            self._explorer_rifiuta(lunghezza)
             return
         result = self._explorer_ctrl.process(text)
         self._explorer_last_result = result
@@ -780,6 +786,37 @@ class ExplorerTabMixin:
         if hasattr(self, "_sessione_nota"):
             self._sessione_nota("explorer")
 
+    def _explorer_rifiuta(self, lunghezza):
+        """Espressione oltre il limite: non si calcola e non entra nella sessione.
+
+        Restano l'ultimo risultato e l'ultima espressione registrata, che si
+        puo' ancora salvare. Solo tornando con Annulla a un testo simile, che
+        le versioni fino alla 4.1.8 registravano, non c'e' un risultato suo da
+        mostrare: i riquadri si svuotano.
+        """
+        messaggio = tr("explorer.status.too_long", count=format_integer(lunghezza),
+                       limit=format_integer(LIMITE_ESPRESSIONE))
+        if getattr(self, "_sessione_applicando", False):
+            self._explorer_clear_results()
+            self._aggiorna_link_tavola(None)
+            if self._T_source == "explorer":
+                self._dimentica_T()
+        self._explorer_status.set(f"✗  {messaggio}")
+        self._exp_set(self._exp_log, messaggio)
+
+    def _explorer_registra_assenza(self):
+        """Nessuna espressione: la sessione lo registra e la T di Explorer decade.
+
+        Durante annulla, ripristina, apertura e reimpostazione lo stato lo
+        decide chi applica: qui non si registra nulla.
+        """
+        if getattr(self, "_sessione_applicando", False):
+            return
+        if getattr(self, "_T_source", None) == "explorer":
+            self._dimentica_T()
+        if hasattr(self, "_sessione_nota"):
+            self._sessione_nota("explorer")
+
     def _aggiorna_link_tavola(self, result=None):
         """Abilita «Mostra nella Tavola» solo se T e' una delle 216 (via (R))."""
         if not hasattr(self, "_exp_tavola_btn"):   # stesso riguardo degli altri
@@ -811,6 +848,7 @@ class ExplorerTabMixin:
         self._explorer_entry.delete("1.0", "end")
         self._explorer_clear_results()
         self._explorer_status.set(tr("ux2.result.absent"))
+        self._explorer_registra_assenza()
 
     def _explorer_export(self):
         r = getattr(self, "_explorer_last_result", None)
