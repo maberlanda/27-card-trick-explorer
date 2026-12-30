@@ -23,9 +23,55 @@ if not defined GIOCO27_PY (
 
 if not defined GIOCO27_PY goto :senza_python
 
+REM Controllo rapido e senza rete di librerie e versioni (requirements.txt). Esce
+REM con 3 se pip puo' rimediare: si propone l'installazione nello stesso
+REM interprete, solo con il consenso. Esce con 4 se manca tkinter, che serve
+REM alla finestra ma non ai comandi. Se e' tutto a posto non scrive nulla.
+%GIOCO27_PY% controlla_requisiti.py --avvio
+if %ERRORLEVEL%==3 goto :librerie
+if %ERRORLEVEL%==4 if "%~1"=="" goto :fine
+
+:avvio
 %GIOCO27_PY% gioco27.py %*
 if errorlevel 1 goto :errore
 exit /b 0
+
+:librerie
+echo.
+echo Si possono installare ora le librerie di requirements.txt: quelle
+echo indispensabili e quelle facoltative per gli export. Serve la connessione a
+echo Internet.
+echo.
+choice /C SN /N /M "Installarle adesso? [S/N] "
+if errorlevel 2 goto :senza_librerie
+if not errorlevel 1 goto :senza_librerie
+echo.
+%GIOCO27_PY% -m pip install -r requirements.txt
+if errorlevel 1 goto :installazione_fallita
+%GIOCO27_PY% controlla_requisiti.py --avvio
+if %ERRORLEVEL%==3 goto :installazione_fallita
+if %ERRORLEVEL%==4 if "%~1"=="" goto :fine
+echo.
+echo Librerie installate. Avvio del programma...
+goto :avvio
+
+:installazione_fallita
+echo.
+echo Installazione non riuscita: il motivo e' nelle righe qui sopra.
+goto :comando_librerie
+
+:senza_librerie
+echo.
+echo Nessuna libreria installata.
+
+:comando_librerie
+echo Per installarle in seguito, da questa cartella:
+echo     %GIOCO27_PY% -m pip install -r requirements.txt
+
+:fine
+echo.
+pause
+exit /b 1
 
 :senza_python
 echo.

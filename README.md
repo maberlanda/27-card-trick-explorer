@@ -149,6 +149,11 @@ installa runtime + export, `requirements-dev.txt` aggiunge test e build.
     python -m gioco27 --help   # riga di comando dal sorgente
     python -m gioco27 --version
 
+Prima di avviare il programma, `avvia.bat` controlla senza rete le librerie e le
+versioni richieste da `requirements.txt`. Se una indispensabile manca o è troppo
+vecchia, chiede se installarle nello stesso Python; senza consenso non installa
+nulla. Le facoltative sono soltanto segnalate.
+
 ## Verifica di integrità
 
     python -m gioco27 --selftest       # anche: gioco27-cli selftest --json
