@@ -1,13 +1,15 @@
 name: Guida e aiuto web
 
+# La Guida pubblica descrive il programma che si puo' scaricare: si pubblica dal
+# codice dell'ultima release, mai da main. Pubblicando una release parte da sola;
+# l'avvio manuale ripubblica la stessa. Le modifiche su main aspettano la release.
+#
+# L'ambiente github-pages accetta solo il ramo main, mentre l'evento `release`
+# corre sull'etichetta: per questo il primo job avvia di nuovo il flusso su main.
+
 on:
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/help-pages.yml"
-      - "gioco27/**"
-      - "tools/export_help.py"
-      - "tools/help_web.css"
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
@@ -18,10 +20,33 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  avvia:
+    if: github.event_name == 'release' && !github.event.release.prerelease
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Avvia la pubblicazione dal ramo main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run help-pages.yml --repo "$GITHUB_REPOSITORY" --ref main
+
   export:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
+      - name: Ultima release pubblicata
+        id: release
+        # L'API esclude le bozze e le versioni preliminari.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          etichetta=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          [[ "$etichetta" =~ ^v[0-9]+(\.[0-9]+)+$ ]]
+          echo "etichetta=$etichetta" | tee -a "$GITHUB_OUTPUT" "$GITHUB_STEP_SUMMARY"
       - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ steps.release.outputs.etichetta }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

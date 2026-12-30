@@ -52,6 +52,9 @@ La [4.1.2 interna](release/NOTE_VERSIONE_4.1.2.md) aggiunge il Cayley di H e le 
 Il codice applicativo è in `gioco27/`, i test e le fixture sono in `tests/`
 e il benchmark manuale è in [tools/](../tools/benchmark_k.py).
 
+[Pacchetti e pubblicazione](PACCHETTI.md) spiega come si costruiscono, si provano e si
+pubblicano i file di una release, quali sistemi sono collaudati e quali licenze contengono.
+
 ## Guida e aiuto sul web
 
 Per ogni modifica visibile all'utente, aggiornare insieme l'Aiuto contestuale
@@ -63,4 +66,5 @@ generate con `python -m pytest -q tests/test_help_web.py tests/test_guida_alline
 `build/help-web/`. Apri `build/help-web/index.html` per consultarle anche
 offline. L’esportazione usa i testi dell’app e conserva l’indice, i
 collegamenti agli argomenti e il passaggio fra italiano e inglese.
-Gli aggiornamenti ai testi su `main` avviano la pubblicazione su GitHub Pages.
+La Guida pubblica corrisponde sempre all'ultima release: si aggiorna quando se ne pubblica
+una nuova, non con le modifiche su `main`.

@@ -1,15 +1,16 @@
 # Contenuto della sdist (compartimento K): tutto cio' che serve per
 # ricostruire, verificare e impacchettare il programma dal solo archivio.
 include README.md CONTRIBUTORS.md LICENSE pyproject.toml
-include requirements.txt requirements-dev.txt
+include requirements.txt requirements-dev.txt requirements-pacchetto.txt
 include gioco27.py avvia.bat controlla_requisiti.py conftest.py gioco27.spec
 include gioco27/assets/LICENSE-DejaVu.txt
 recursive-include gioco27/assets *.ttf
 recursive-include tests *.py *.json
 recursive-include tools *.py *.css
+include tools/licenze/*
 # Documentazione pubblica, cartella per cartella: una cartella nuova sotto docs/
 # (o una sottocartella di docs/audits/) resta fuori finche' non e' elencata qui.
-include docs/README.md
+include docs/README.md docs/PACCHETTI.md
 include docs/audits/*.md docs/audits/*.csv
 recursive-include docs/archive *.md *.csv
 recursive-include docs/decisions *.md *.csv

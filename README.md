@@ -112,15 +112,22 @@ Il menu Genera offre **PDF matriciale** (tre stadi affiancati, matrici, riepilog
 
 ## Requisiti
 
-* **Python 3.10 o superiore** (certificato 3.10–3.14).
+Il pacchetto per Windows contiene già Python e tutte le librerie: non serve altro.
+È provato su Windows 11 a 64 bit. Per eseguire i sorgenti servono:
+
+* **Python 3.10 o superiore**. La suite corre su Ubuntu con le versioni 3.10–3.14;
+  su Windows con la 3.12, la stessa del pacchetto.
 * **numpy** — l'unica dipendenza obbligatoria.
 * **tkinter / Tk** per l'interfaccia grafica: fa parte di Python
-  (Windows/macOS da python.org, opzione «tcl/tk») o del sistema (Linux:
+  (python.org, opzione «tcl/tk») o del sistema (Linux:
   `sudo apt install python3-tk`); non si installa con pip. Senza Tk funziona
   la riga di comando.
 * Facoltative, solo per gli export: `reportlab` (PDF), `openpyxl` (Excel),
   `pypdf` e `pikepdf` (unione e deduplica dei PDF). Senza, il programma parte
   e l'export interessato dice quale libreria manca.
+
+Windows 10, macOS e altre distribuzioni Linux dovrebbero funzionare, ma non sono
+stati collaudati.
 
 Verifica dell'ambiente:
 
@@ -140,6 +147,8 @@ oppure come pacchetto:
 
 Politica: `pyproject.toml` è la fonte delle dipendenze; `requirements.txt`
 installa runtime + export, `requirements-dev.txt` aggiunge test e build.
+`requirements-pacchetto.txt` serve solo a costruire la distribuzione, con versioni
+esatte e impronte.
 
 ## Avvio
 
@@ -154,6 +163,38 @@ Prima di avviare il programma, `avvia.bat` controlla senza rete le librerie e le
 versioni richieste da `requirements.txt`. Se una indispensabile manca o è troppo
 vecchia, chiede se installarle nello stesso Python; senza consenso non installa
 nulla. Le facoltative sono soltanto segnalate.
+
+## Riga di comando
+
+I comandi non aprono finestre. Con `--json` l'uscita è adatta a un altro programma;
+senza, è un testo in italiano o in inglese (`--lang en`). Il risultato si legge dal
+codice di uscita:
+
+| Codice | Significato |
+|---|---|
+| 0 | Riuscito; per un documento, verificato |
+| 1 | Il controllo di integrità ha trovato un errore |
+| 2 | Comando scritto in modo errato |
+| 3 | Dati o documento non validi |
+| 4 | Documento leggibile, ma diverso dal ricalcolo |
+| 5 | Convenzioni matematiche diverse |
+| 6 | Versione del formato non supportata |
+| 7 | File non scrivibile |
+| 8 | Guasto interno del programma, descritto nel log |
+
+`avvia.bat` seguito da un comando restituisce lo stesso codice.
+
+L'uscita rediretta è in UTF-8 senza BOM su tutti i sistemi; la variabile
+`PYTHONIOENCODING`, se impostata, ha la precedenza. In una console si usa la codifica
+della console. Un carattere che la codifica scelta non possiede appare come sequenza
+`\u….` e non cambia il codice di uscita.
+
+Windows PowerShell 5.1 rilegge e riscrive ciò che si redirige con `>`: per conservare
+gli accenti e le lettere greche eseguire prima
+`[Console]::OutputEncoding = [Text.Encoding]::UTF8`, oppure usare il Prompt dei comandi.
+
+`Gioco27.exe` accetta gli stessi comandi ma non ha una console: l'uscita si vede solo
+se rediretta.
 
 ## Verifica di integrità
 
@@ -202,9 +243,13 @@ La ricetta PyInstaller `gioco27.spec` è versionata; include i font DejaVu con
 la loro licenza e la licenza del programma, mai i PDF delle fonti. Una build
 per Windows va prodotta su Windows.
 
-Il controllo del bundle Windows avvia l'interfaccia e genera un PDF
-matriciale e un PDF dettagliato di prova. Richiede un desktop disponibile
-e le dipendenze di export.
+I file che si pubblicano si costruiscono e si provano con `tools/pacchetto.py`,
+che fissa le versioni, raccoglie le licenze di tutti i componenti e calcola le
+impronte: vedi [Pacchetti e pubblicazione](docs/PACCHETTI.md).
+
+Il collaudo dell'eseguibile apre la finestra, esporta PDF ed Excel, usa più
+processi, salva e riapre una sessione. Richiede un desktop disponibile e le
+dipendenze di export.
 
     .\dist\Gioco27\Gioco27.exe --smoke-gui
 
@@ -241,7 +286,8 @@ ed estensione `.json` o `.pkl`.
   216 (l'alias `appartiene_a_G`) o il nome tecnico `classe_estesa` per Γ
   (anche come chiave JSON degli esperimenti, per compatibilità); i testi per
   l'utente e gli export usano H e Γ.
-* L'eseguibile Windows è distribuito con la relativa GitHub Release.
+* L'eseguibile Windows è distribuito con la relativa GitHub Release. Non è firmato:
+  al primo avvio Windows può mostrare un avviso.
 
 ## Visualizzazioni strutturali
 
@@ -267,3 +313,5 @@ Copyright © 2026 Maurizio Berlanda.
 Il software è distribuito sotto GNU General Public License v3.0 (SPDX
 `GPL-3.0-only`, file `LICENSE`). I font DejaVu inclusi in `gioco27/assets/`
 hanno una licenza propria, riportata in `gioco27/assets/LICENSE-DejaVu.txt`.
+Il pacchetto per Windows incorpora anche Python e altri componenti: le loro
+licenze sono nella cartella `LICENZE/` dello ZIP, con versioni e sorgenti.

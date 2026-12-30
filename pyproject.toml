@@ -10,7 +10,8 @@ name = "gioco27"
 dynamic = ["version"]
 description = "Gioco delle 27 carte — analisi combinatoria e algebrica del trucco delle 27 carte"
 readme = "README.md"
-# 3.10–3.14 certificate dalla suite (docs/archive/releases/K_RELEASE_CANDIDATE_CLOSED.md § 6).
+# La suite corre su Linux con le versioni 3.10–3.14 e su Windows con quella del pacchetto
+# (docs/PACCHETTI.md).
 requires-python = ">=3.10"
 license = "GPL-3.0-only"
 license-files = ["LICENSE", "gioco27/assets/LICENSE-DejaVu.txt"]
@@ -18,7 +19,9 @@ authors = [{ name = "Maurizio Berlanda" }]
 classifiers = [
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
-    "Operating System :: OS Independent",
+    # Solo i sistemi collaudati; il codice non esclude gli altri.
+    "Operating System :: Microsoft :: Windows :: Windows 11",
+    "Operating System :: POSIX :: Linux",
     "Environment :: X11 Applications",
     "Environment :: Win32 (MS Windows)",
     "Intended Audience :: Education",

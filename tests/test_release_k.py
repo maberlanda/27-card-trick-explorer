@@ -203,7 +203,9 @@ def test_ogni_import_esterno_e_dichiarato():
             elif (isinstance(n, ast.Call) and getattr(n.func, "attr", "") == "importorskip"
                   and n.args and isinstance(n.args[0], ast.Constant)):
                 importati.add(n.args[0].value.split(".")[0])
-    esterni = importati - std - {"gioco27", "conftest", "tools"}
+    # Un modulo di prova puo' riusare gli aiuti di un altro: non e' una libreria.
+    prove = {p.stem for p in (ROOT / "tests").glob("test_*.py")}
+    esterni = importati - std - {"gioco27", "conftest", "tools", "pacchetto"} - prove
     assert esterni - dichiarate == set(), esterni - dichiarate
     # 'build' e PyInstaller servono agli strumenti, non al codice
     assert dichiarate - esterni <= {"build", "PyInstaller", "PIL"}, dichiarate - esterni

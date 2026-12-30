@@ -1,6 +1,9 @@
 """Compartimento K — sdist/wheel costruite da una copia pulita e installazione
 in un ambiente virtuale nuovo, usate da una cartella fuori dal checkout.
 
+Con GIOCO27_ARTEFATTI=cartella si provano proprio la sdist e la wheel di quella
+cartella, senza ricostruirle: cosi' la CI prova i file che saranno pubblicati.
+
 Costoso (build + due ambienti virtuali): richiede il modulo `build` (extra
 `build`) e l'accesso all'indice dei pacchetti o a una cache locale. Senza
 `build` i test sono saltati con il motivo; qualunque altro fallimento e' un
@@ -48,6 +51,10 @@ def _file_tracciati():
 def artefatti(tmp_path_factory):
     """sdist e wheel costruite da una copia dei soli file versionati."""
     import importlib.util
+    pronti = os.environ.get("GIOCO27_ARTEFATTI")
+    if pronti:
+        assert (Path(pronti) / WHEEL).is_file() and (Path(pronti) / SDIST).is_file(), pronti
+        return Path(pronti).resolve()
     spec = importlib.util.find_spec("build")
     # una cartella `build/` nella directory corrente sarebbe un namespace package vuoto
     if spec is None or spec.origin is None:
@@ -149,14 +156,16 @@ def test_contenuto_della_sdist(artefatti):
     assert not [n for n in nomi if any(v in n for v in VIETATI if v != ".egg-info/")]
     for atteso in ("pyproject.toml", "README.md", "CONTRIBUTORS.md", "LICENSE", "MANIFEST.in", "gioco27.spec",
                    "gioco27.py", "avvia.bat", "controlla_requisiti.py", "conftest.py",
-                   "requirements.txt", "requirements-dev.txt",
+                   "requirements.txt", "requirements-dev.txt", "requirements-pacchetto.txt",
+                   "tools/pacchetto.py", "tools/licenze/python-3.12-license.rst",
+                   "tools/licenze/LGPL-2.1.txt", "docs/PACCHETTI.md",
                    "gioco27/assets/LICENSE-DejaVu.txt", "gioco27/assets/DejaVuSans.ttf",
                    "tests/fixtures/esperimento_j1_programma_3.1.3.json",
                    "tools/benchmark_k.py", "tools/export_help.py", "tools/help_web.css",
                    "docs/README.md", "docs/audits/V4_COVERAGE_MATRIX.csv",
                    "docs/archive/README.md", "docs/archive/releases/NOTE_VERSIONE_3.1.1.md"):
         assert atteso in nomi, atteso
-    assert not [n for n in nomi if n.startswith((".github", ".local-archive/", "build/", "dist/"))]
+    assert not [n for n in nomi if n.startswith((".github", ".local-archive/", ".private", "build/", "dist/"))]
 
 
 # ───────────────────────── installazione pulita ──────────────────────────────

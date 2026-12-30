@@ -1183,7 +1183,7 @@ def test_twelfth_block_catalog_additions_are_symmetric_and_counted():
     assert len([k for k in i18n.CATALOGS["it"] if k.startswith("glossary.long.")]) == 63
     assert len([k for k in i18n.CATALOGS["it"] if k.startswith("help.tab.")]) == 16
     assert len([k for k in i18n.CATALOGS["it"] if k.startswith("filter.")]) == 29  # +7 audit finale, +1 H1 (filter.never_empty), +3 EXP-02B (filter.included*)
-    assert len(i18n.CATALOGS["it"]) == 2874  # 4.1.8: 2819; EXP-01: +36; EXP-02B: +19 (Pratica, filtri, limite del PDF).
+    assert len(i18n.CATALOGS["it"]) == 2875  # 4.1.8: 2819; EXP-01: +36; EXP-02B: +19 (Pratica, filtri, limite del PDF); EXP-02C: +1.
 
 
 def _use_config_file(monkeypatch, tmp_path):

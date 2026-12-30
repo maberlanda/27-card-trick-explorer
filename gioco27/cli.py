@@ -23,6 +23,9 @@ dimensione, fino a `LIMITI["byte_recupero"]`, senza modificarli. Codici di uscit
     3  input non valido / CORRUPT     8  INTERNAL_ERROR (guasto del programma)
     4  MISMATCH
 
+L'uscita rediretta su un file o verso un altro programma e' sempre UTF-8, senza
+BOM, anche su Windows (vedi `prepara_flussi`).
+
 I file letti sono solo quelli indicati sulla riga di comando: i percorsi o
 i nomi dentro un esperimento sono dati e non vengono mai aperti.
 """
@@ -31,12 +34,13 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 
 from . import __version__
 from .i18n import set_language, tr
 
-__all__ = ["main", "COMANDI", "USCITA"]
+__all__ = ["main", "prepara_flussi", "COMANDI", "USCITA"]
 
 COMANDI = ("validate", "replay", "recognize", "property", "sequence", "export",
            "compare", "selftest")
@@ -44,6 +48,29 @@ COMANDI = ("validate", "replay", "recognize", "property", "sequence", "export",
 USCITA = {"OK": 0, "SELFTEST": 1, "USAGE": 2, "INVALID": 3, "MISMATCH": 4,
           "INCOMPATIBLE_CONVENTION": 5, "UNSUPPORTED_SCHEMA": 6, "WRITE_ERROR": 7,
           "INTERNAL_ERROR": 8}
+
+
+def prepara_flussi() -> None:
+    """UTF-8 per stdout e stderr quando non vanno a una console.
+
+    Con l'uscita rediretta Python su Windows usa la codifica ANSI del sistema,
+    che non ha Γ, ≠ o ✗: la scrittura falliva e il codice di uscita diventava 1.
+    Una scelta esplicita con PYTHONIOENCODING resta valida; in ogni caso un
+    carattere non rappresentabile diventa una sequenza di escape e non cambia
+    mai il codice di uscita. Riguarda solo il processo: si chiama nei punti di
+    ingresso, non in `main`.
+    """
+    for flusso in (sys.stdout, sys.stderr):
+        # None nell'eseguibile senza console; altri oggetti se qualcuno li ha sostituiti.
+        if not hasattr(flusso, "reconfigure"):
+            continue
+        try:
+            if flusso.isatty() or os.environ.get("PYTHONIOENCODING"):
+                flusso.reconfigure(errors="backslashreplace")
+            else:
+                flusso.reconfigure(encoding="utf-8", errors="backslashreplace")
+        except (OSError, ValueError):            # flusso chiuso o gia' staccato
+            continue
 
 
 def _codice_uscita(stato) -> int:
@@ -366,11 +393,22 @@ def main(argv=None, flusso=None) -> int:
     comandi = {"validate": _cmd_validate, "recognize": _cmd_recognize,
                "property": _cmd_property, "sequence": _cmd_sequence,
                "export": _cmd_export, "compare": _cmd_compare, "selftest": _cmd_selftest}
-    if a.comando == "replay":
-        return _cmd_validate(a, out, replay=True)
-    return comandi[a.comando](a, out)
+    try:
+        if a.comando == "replay":
+            return _cmd_validate(a, out, replay=True)
+        return comandi[a.comando](a, out)
+    except BrokenPipeError:                         # chi leggeva ha smesso di leggere
+        raise
+    except Exception:
+        # Un guasto non deve sembrare un selftest fallito (1) ne' un documento
+        # sbagliato (3, 4): ha il suo codice, e i dettagli vanno nel log.
+        from .core.log import get_logger, percorso_log
+        get_logger("cli").exception("Comando %s interrotto", a.comando)
+        return out.fine(USCITA["INTERNAL_ERROR"], "INTERNAL_ERROR",
+                        messaggio=tr("cli.error.internal", path=percorso_log()))
 
 
 def main_console() -> None:
     """Entry point installato `gioco27-cli` (console): esce col codice di `main`."""
+    prepara_flussi()
     sys.exit(main())

@@ -33,8 +33,14 @@ if %ERRORLEVEL%==4 if "%~1"=="" goto :fine
 
 :avvio
 %GIOCO27_PY% gioco27.py %*
-if errorlevel 1 goto :errore
-exit /b 0
+set "GIOCO27_ESITO=%ERRORLEVEL%"
+if "%GIOCO27_ESITO%"=="0" exit /b 0
+REM Con un comando i codici da 2 a 7 sono un risultato (per esempio 4: un documento
+REM diverso dal ricalcolo), gia' spiegato dal programma: si restituiscono e basta.
+REM L'elenco e' nel README, "Riga di comando". Gli altri sono guasti.
+if "%~1"=="" goto :errore
+for %%C in (2 3 4 5 6 7) do if "%GIOCO27_ESITO%"=="%%C" exit /b %%C
+goto :errore
 
 :librerie
 echo.
@@ -86,10 +92,11 @@ exit /b 1
 
 :errore
 echo.
-echo Il programma si e' chiuso con un errore. Controllo delle dipendenze:
+echo Il programma si e' chiuso per un guasto del programma o dell'ambiente
+echo (codice %GIOCO27_ESITO%). Controllo delle dipendenze:
 echo.
 %GIOCO27_PY% controlla_requisiti.py
 echo.
 echo Dettagli nel log: %USERPROFILE%\.gioco27\gioco27.log
 pause
-exit /b 1
+exit /b %GIOCO27_ESITO%
