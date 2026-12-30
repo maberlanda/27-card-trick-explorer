@@ -74,9 +74,15 @@ a = Analysis(  # noqa: F821
     # build, PyInstaller avvisa e l'eseguibile li segnala come non disponibili.
     # Il renderer del PDF matriciale è caricato dinamicamente da combinations.
     hiddenimports=["reportlab", "openpyxl", "pypdf", "pikepdf", "gioco27.core.matrix_pdf"],
-    excludes=[],
+    # openpyxl e pikepdf la usano solo se c'e', e per funzioni che il programma non
+    # chiama. Senza, l'eseguibile non incorpora libiconv (LGPL) e libxml2.
+    excludes=["lxml"],
     noarchive=False,
 )
+# La Universal CRT fa parte di Windows 10 e 11, che ignorano una copia accanto al
+# programma: non si ridistribuisce.
+a.binaries = [voce for voce in a.binaries
+              if not re.fullmatch(r"(ucrtbase|api-ms-win-.*)\.dll", os.path.basename(voce[0]), re.I)]
 pyz = PYZ(a.pure)  # noqa: F821
 
 if onefile:

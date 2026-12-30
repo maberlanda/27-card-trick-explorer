@@ -67,7 +67,7 @@ def installa_spunta(root):
     nome = "Gioco27.Checkbutton.indicator"
     if nome in stile.element_names():
         return
-    lato = max(13, round(11 * float(root.tk.call("tk", "scaling"))))
+    lato = max(13, round(11 * root.winfo_fpixels("1p")))     # pixel per punto
     vuota = _disegna_casella(root, lato, TESTO_TENUE, "#FFFFFF")
     piena = _disegna_casella(root, lato, "#1A5276", "#1A5276", "#FFFFFF")
     vuota_spenta = _disegna_casella(root, lato, "#B4BCC6", SFONDO)

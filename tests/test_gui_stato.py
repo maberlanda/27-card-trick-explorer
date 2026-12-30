@@ -178,6 +178,11 @@ class ShuffleHarness(ShuffleViewerFrame):
         self._inv_labels = [Widget() for _ in range(27)]
 
 
+def _testo_casella(carta, mossa):
+    """Due cifre, precedute dal punto solo se la carta e' stata appena mossa."""
+    return f"{'•' if mossa else ''}{carta:02d}"
+
+
 @pytest.mark.parametrize("expression", [CYCLE, "MSC", CYCLE + " o MSC"])
 @pytest.mark.parametrize("card_by_card", [False, True])
 def test_b16_vettore_mostrato_e_inversa_explorer(expression, card_by_card):
@@ -195,9 +200,10 @@ def test_b16_vettore_mostrato_e_inversa_explorer(expression, card_by_card):
                             deck_before=step.get("deck_before"),
                             deck_final=step.get("deck_final"),
                             card_step=step.get("card_step", False))
-    shown = [int(label.options["text"]) for label in view._inv_labels]
-    assert shown == result["inverse_perm"]
-    assert shown != result["perm"]
+    shown = [label.options["text"] for label in view._inv_labels]
+    assert shown == [_testo_casella(carta, pos in step["changed"])
+                     for pos, carta in enumerate(result["inverse_perm"])]
+    assert [int(testo[-2:]) for testo in shown] != result["perm"]
 
 
 def test_b16_sottopassi_rivelano_le_posizioni_corrette():
@@ -212,7 +218,8 @@ def test_b16_sottopassi_rivelano_le_posizioni_corrette():
                                 deck_final=step["deck_final"], card_step=True)
         for pos, label in enumerate(view._inv_labels):
             if step["deck"][pos] == final[pos]:
-                assert label.options["text"] == f"{final[pos]:02d}"
+                assert label.options["text"] == _testo_casella(
+                    final[pos], pos in step["changed"])
                 if pos in step["changed"]:
                     assert label.options["bg"] == view._CLR_MOVED
             else:

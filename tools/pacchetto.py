@@ -38,6 +38,15 @@ LICENZE = "LICENZE"
 #: sicurezza successive, arriva da python-build-standalone tramite uv.
 PYTHON = "3.12.16"
 
+#: Costruzione installata da uv (file BUILD dell'interprete) e versione di liblzma
+#: che incorpora. Il modulo _lzma non la riporta: la dichiara la ricetta, in
+#: pythonbuild/downloads.json all'etichetta con questo stesso nome.
+COSTRUZIONE = "20261211"
+LIBLZMA = "5.8.5"
+
+#: Componenti che l'eseguibile non deve contenere (motivi in gioco27.spec).
+ESCLUSI = re.compile(r"(^|/)(lxml/|(ucrtbase|api-ms-win-[^/]*)\.dll$)", re.IGNORECASE)
+
 #: Mai in un archivio distribuito: documenti riservati, dati e file personali.
 RISERVATI = re.compile(
     r"(^|/)(\.private|\.local-archive|\.claude|\.git|\.github|\.gioco27|\.venv|Claude outputs|"
@@ -126,6 +135,10 @@ def controlla_ambiente():
               "Il pacchetto Windows si costruisce su Windows a 64 bit")
     _richiedi(platform.python_version() == PYTHON,
               f"Serve Python {PYTHON}, qui c'e' {platform.python_version()}")
+    segno = Path(sys.base_prefix) / "BUILD"
+    costruzione = segno.read_text(encoding="ascii").strip() if segno.is_file() else "sconosciuta"
+    _richiedi(costruzione == COSTRUZIONE, f"Costruzione di Python {costruzione}, attesa {COSTRUZIONE}: "
+              "se e' cambiata, aggiornare COSTRUZIONE e LIBLZMA")
     presenti = _installate()
     for nome, (attesa, vale) in bloccate().items():
         trovata = presenti[nome].version if nome in presenti else "assente"
@@ -143,8 +156,7 @@ NATIVE = (
     (r"zlib1?\.dll", "zlib"),
     (r"(tcl|tk)\d+t?\.dll", "Tcl/Tk"),
     (r"sqlite3\.dll", "SQLite"),
-    (r"(vcruntime|msvcp|concrt)\d+.*\.dll|ucrtbase\.dll|api-ms-win-.*\.dll",
-     "Microsoft Visual C++ Runtime"),
+    (r"(vcruntime|msvcp|concrt)\d+.*\.dll", "Microsoft Visual C++ Runtime"),
 )
 
 #: componente: (licenza, testi da allegare, pagina da cui si ottiene il sorgente).
@@ -158,7 +170,7 @@ NOTI = {
     "expat": ("MIT", ("incorporati",), "https://github.com/libexpat/libexpat"),
     "libmpdec": ("BSD-2-Clause", ("incorporati",), "https://www.bytereef.org/mpdecimal/"),
     "bzip2": ("bzip2-1.0.6", ("python",), "https://sourceware.org/bzip2/"),
-    "liblzma (XZ Utils)": ("0BSD o pubblico dominio, secondo la versione", (), "https://tukaani.org/xz/"),
+    "liblzma (XZ Utils)": ("0BSD", (), "https://github.com/tukaani-project/xz/releases/tag/v" + LIBLZMA),
     "Tcl/Tk": ("TCL", ("python", "tk"), "https://www.tcl-lang.org/software/tcltk/"),
     "Microsoft Visual C++ Runtime": ("Microsoft Distributable Code", ("python",),
                                      "https://learn.microsoft.com/cpp/windows/redistributing-visual-cpp-files"),
@@ -167,18 +179,17 @@ NOTI = {
 #: Moduli di Python che contengono una libreria collegata staticamente.
 INCORPORATE = {"pyexpat": "expat", "_decimal": "libmpdec", "_bz2": "bzip2", "_lzma": "liblzma (XZ Utils)"}
 
-#: Testi che una libreria cita soltanto con un indirizzo: si allegano per esteso.
-AGGIUNTE = {"lxml": ("LGPL-2.1.txt",)}
 
 #: Note per chi verifica gli obblighi; finiscono nell'inventario.
 NOTE = {
-    "Python": "Costruzione python-build-standalone installata con uv.",
-    "lxml": "Le ruote per Windows incorporano zlib, libiconv (LGPL-2.1), libxml2, libxslt e libexslt "
-            "(LICENSES.txt); la versione di libiconv non e' dichiarata.",
+    "Python": f"Costruzione python-build-standalone {COSTRUZIONE}, installata con uv.",
+    "Microsoft Visual C++ Runtime": "File firmati da Microsoft e non modificati, alle condizioni riportate "
+                                    "in LICENSE.txt di Python; numpy e pikepdf ne portano una propria copia "
+                                    "(msvcp140). La Universal CRT non e' inclusa: fa parte di Windows.",
     "pikepdf": "qpdf.dll incorpora libjpeg-turbo, OpenSSL e zlib: vedi third-party-licenses/README.md.",
     "numpy": "Incorpora OpenBLAS, LAPACK e la libreria di GCC con la sua eccezione.",
     "pyinstaller": "Avviatore dell'eseguibile, GPL-2.0-or-later con eccezione per i programmi distribuiti.",
-    "liblzma (XZ Utils)": "Nessuna attribuzione richiesta; il testo compare anche nella licenza di Pillow.",
+    "liblzma (XZ Utils)": "La licenza 0BSD non richiede attribuzione; il testo e' anche in quella di Pillow.",
 }
 
 
@@ -282,6 +293,7 @@ def _versioni_native(interno):
             "expat": pyexpat.EXPAT_VERSION.replace("expat_", ""), "libmpdec": __libmpdec_version__,
             "bzip2": _versione_nel_file(interno / "_bz2.pyd", rb"(\d\.\d\.\d), \d+-\w{3}-\d{4}"),
             "libffi": _versione_nel_file(interno / "libffi-8.dll", rb"(?<![\d.])(3\.\d\.\d+)(?![\d.])"),
+            "liblzma (XZ Utils)": LIBLZMA,
             "Microsoft Visual C++ Runtime": _metadati_exe(interno / "VCRUNTIME140.dll").get(
                 "040904b0.FileVersion", "non dichiarata"),
             "Tcl/Tk": tkinter.Tcl().eval("info patchlevel")}
@@ -342,7 +354,6 @@ def inventario(cartella, presenti, chi):
             v, licenza = dist.version, _licenza_dichiarata(dist)
             sorgente = f"https://pypi.org/project/{nome}/{v}/#files"
             testi = _testi_di(dist)
-            testi += [(t, (TESTI / t).read_bytes()) for t in AGGIUNTE.get(nome, ())]
             _richiedi(testi, f"{nome}: nessun testo di licenza")
         sotto = dest / re.sub(r"[^\w.-]+", "-", nome).strip("-")
         scritti = []
@@ -391,6 +402,8 @@ def controlla_contenuto(cartella, dati):
     residui = [n for n in nomi if _RESIDUI.search(n) and not n.startswith("_internal/_t")]
     residui = [n for n in residui if not n.endswith(".pyd")]
     _richiedi(not residui, f"File estranei: {residui[:10]}")
+    esclusi = [n for n in nomi if ESCLUSI.search(n)]
+    _richiedi(not esclusi, f"Componenti da non distribuire: {esclusi[:10]}")
     for atteso in (f"{CARTELLA}.exe", "COMPONENTI.json", f"{LICENZE}/LEGGIMI.txt", "_internal/LICENSE",
                    "_internal/gioco27/assets/DejaVuSans.ttf",
                    "_internal/gioco27/assets/LICENSE-DejaVu.txt"):
@@ -401,7 +414,7 @@ def controlla_contenuto(cartella, dati):
         _richiedi(c["testi"] or c["nota"], f"{c['componente']}: nessuna licenza")
     nomi_componenti = {c["componente"] for c in dati["componenti"]}
     for obbligatorio in ("gioco27", "DejaVu", "Python", "OpenSSL", "Tcl/Tk", "numpy", "reportlab",
-                         "openpyxl", "pypdf", "pikepdf", "lxml", "pillow", "pyinstaller"):
+                         "openpyxl", "pypdf", "pikepdf", "pillow", "pyinstaller"):
         _richiedi(obbligatorio in nomi_componenti, f"{obbligatorio}: componente atteso e assente")
     return nomi
 

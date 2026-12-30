@@ -26,6 +26,7 @@ La [4.1.2 interna](release/NOTE_VERSIONE_4.1.2.md) aggiunge il Cayley di H e le 
    La [4.1.6](release/NOTE_VERSIONE_4.1.6.md) introduce il percorso guidato sulle matrici delle fibre.
    La [4.1.7](release/NOTE_VERSIONE_4.1.7.md) lo pubblica con gli aiuti estesi scorrevoli.
    La [4.1.8](release/NOTE_VERSIONE_4.1.8.md) corregge errori invisibili, esportazione, sessioni e riga di comando.
+   La [4.1.9](release/NOTE_VERSIONE_4.1.9.md) protegge le sessioni grandi, rende più leggibili finestra e Pratica e verifica il pacchetto per Windows.
 3. L'[audit della roadmap](audits/AUDIT_ROADMAP_4x.md) censisce le capacità
    disponibili al 5 ottobre 2026 e propone un diverso raggruppamento di alcune attività.
    Per le decisioni recepite vale la roadmap corrente. Prima di aprire una voce, confrontare

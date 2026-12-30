@@ -6,7 +6,7 @@ include gioco27.py avvia.bat controlla_requisiti.py conftest.py gioco27.spec
 include gioco27/assets/LICENSE-DejaVu.txt
 recursive-include gioco27/assets *.ttf
 recursive-include tests *.py *.json
-recursive-include tools *.py *.css
+recursive-include tools *.py *.css *.ps1
 include tools/licenze/*
 # Documentazione pubblica, cartella per cartella: una cartella nuova sotto docs/
 # (o una sottocartella di docs/audits/) resta fuori finche' non e' elencata qui.

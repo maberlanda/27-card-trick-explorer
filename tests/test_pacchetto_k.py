@@ -158,7 +158,7 @@ def test_contenuto_della_sdist(artefatti):
                    "gioco27.py", "avvia.bat", "controlla_requisiti.py", "conftest.py",
                    "requirements.txt", "requirements-dev.txt", "requirements-pacchetto.txt",
                    "tools/pacchetto.py", "tools/licenze/python-3.12-license.rst",
-                   "tools/licenze/LGPL-2.1.txt", "docs/PACCHETTI.md",
+                   "docs/PACCHETTI.md",
                    "gioco27/assets/LICENSE-DejaVu.txt", "gioco27/assets/DejaVuSans.ttf",
                    "tests/fixtures/esperimento_j1_programma_3.1.3.json",
                    "tools/benchmark_k.py", "tools/export_help.py", "tools/help_web.css",

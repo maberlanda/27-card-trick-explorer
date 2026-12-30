@@ -31,7 +31,7 @@ installate con `uv`.
 | Esportazione, facoltative | reportlab, openpyxl, pypdf, pikepdf e ciò che richiedono (lxml, Pillow, charset-normalizer, packaging, et_xmlfile) | `pyproject.toml`, `requirements.txt` |
 | Sviluppo e prove | pytest, pyflakes, pypdfium2 | `requirements-dev.txt` |
 | Costruzione | PyInstaller, build, setuptools | `requirements-pacchetto.txt` |
-| Incorporate nello ZIP | Python, le librerie delle prime due righe, OpenSSL, Tcl/Tk e altre librerie native | `COMPONENTI.json` nello ZIP |
+| Incorporate nello ZIP | Python, le librerie delle prime due righe tranne lxml, OpenSSL, Tcl/Tk e altre librerie native | `COMPONENTI.json` nello ZIP |
 
 `requirements.txt` ammette un intervallo di versioni. `requirements-pacchetto.txt`
 fissa invece le versioni esatte della distribuzione, con l'impronta pubblicata da PyPI:
@@ -47,8 +47,17 @@ componente di origine sconosciuta o senza licenza, la costruzione si ferma.
 
 Wheel e sdist contengono soltanto il programma e i font DejaVu, con le loro licenze.
 
-Le ruote di lxml per Windows incorporano libiconv, con licenza LGPL-2.1: il testo è
-allegato, ma lxml non dichiara la versione incorporata.
+Due componenti restano fuori dallo ZIP, e la costruzione si ferma se vi rientrano:
+
+- **lxml**: openpyxl e pikepdf la usano soltanto se è presente, per funzioni che il
+  programma non chiama. Le sue ruote per Windows incorporano libiconv, con licenza
+  LGPL-2.1, che chiederebbe di fornire anche i sorgenti e il modo di sostituirla.
+- **Universal CRT** di Microsoft: fa parte di Windows 10 e 11, che ignorano una copia
+  accanto al programma.
+
+Le altre librerie di Microsoft (`VCRUNTIME140`, `msvcp140`) servono a Python, numpy e
+pikepdf: sono i file originali, firmati e non modificati, alle condizioni riportate in
+`LICENZE/Python/LICENSE.txt`.
 
 ## Costruire e verificare
 
@@ -76,6 +85,18 @@ L'eseguibile non è firmato: Windows può mostrare un avviso al primo avvio.
 | Automatiche senza finestra | Linux e Windows, a ogni push |
 | Con finestra, su uno schermo reale o virtuale | Linux (xvfb) a ogni push; su Windows una scelta a ogni push e la suite intera sui candidati |
 | Aspetto, leggibilità, scala dello schermo | Collaudo visivo dell'autore: non è automatizzato |
+
+Su un computer Windows con schermo reale un solo comando, dalla cartella del programma,
+esegue l'intera suite:
+
+    powershell -ExecutionPolicy Bypass -File tools\collaudo_release.ps1
+
+Lo script non installa nulla: se manca una libreria indica il comando per aggiungerla.
+Esegue insieme i file di prova senza finestra e uno alla volta quelli che ne aprono,
+durante i quali non si usano mouse e tastiera. Ogni campagna ha una cartella propria in
+`.private/collaudi/VERSIONE/`, che Git ignora, con un rapporto e uno ZIP da inviare;
+`-Uscita CARTELLA` sceglie un altro posto. Con `-SoloFallite` ripete soltanto ciò che non
+è riuscito o è rimasto interrotto; con `-Zip FILE` verifica anche un pacchetto.
 
 ## Dal ramo alla release
 

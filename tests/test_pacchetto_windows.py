@@ -6,6 +6,7 @@ Prove rapide, senza costruire nulla. Lo ZIP vero si controlla con
 import importlib.util
 import json
 import re
+import subprocess
 import sys
 import zipfile
 from pathlib import Path
@@ -106,6 +107,34 @@ def test_contenuto_estraneo_o_senza_licenza_rifiutato(P, tmp_path):
         P.controlla_contenuto(pulita, dati)
 
 
+@pytest.mark.parametrize("nome", ["_internal/lxml/etree.cp312-win_amd64.pyd", "_internal/ucrtbase.dll",
+                                  "_internal/api-ms-win-crt-heap-l1-1-0.dll"])
+def test_componenti_da_non_distribuire_rifiutati(P, tmp_path, nome):
+    percorso = tmp_path / nome
+    percorso.parent.mkdir(parents=True)
+    percorso.write_bytes(b"x")
+    with pytest.raises(P.ErrorePacchetto, match="non distribuire"):
+        P.controlla_contenuto(tmp_path, {"componenti": []})
+    assert not P.ESCLUSI.search("_internal/VCRUNTIME140.dll")
+    assert 'excludes=["lxml"]' in _leggi("gioco27.spec")
+
+
+def test_export_senza_lxml(tmp_path):
+    """L'eseguibile non contiene lxml: PDF ed Excel non devono averne bisogno."""
+    for libreria in ("reportlab", "openpyxl", "pypdf", "pikepdf"):
+        pytest.importorskip(libreria)
+    codice = (
+        "import sys, pathlib\n"
+        "sys.modules['lxml'] = None\n"                      # ogni import di lxml fallisce
+        "from gioco27.collaudo import _pdf, _excel\n"
+        "cartella = pathlib.Path(sys.argv[1])\n"
+        "_pdf(cartella); _excel(cartella)\n"
+        "assert 'lxml.etree' not in sys.modules\n")
+    esito = subprocess.run([sys.executable, "-c", codice, str(tmp_path)], cwd=ROOT, capture_output=True,
+                           text=True, encoding="utf-8", errors="replace", timeout=120)
+    assert esito.returncode == 0, esito.stderr
+
+
 def test_impronte_dei_tre_file(P, tmp_path):
     v = P.versione()
     nomi = [f"27-card-trick-explorer-{v}.zip", f"gioco27-{v}-py3-none-any.whl", f"gioco27-{v}.tar.gz"]
@@ -123,7 +152,7 @@ def test_impronte_dei_tre_file(P, tmp_path):
 def test_testi_di_licenza_presenti(P):
     for testo in ("OpenSSL", "expat", "libffi", "zlib", "libmpdec"):
         assert re.search(rf"^{testo}\n-+$", _leggi("tools/licenze/python-3.12-license.rst"), re.M), testo
-    assert "GNU LESSER GENERAL PUBLIC LICENSE" in _leggi("tools/licenze/LGPL-2.1.txt")
+
     for nome, (licenza, testi, sorgente) in P.NOTI.items():
         assert licenza and sorgente.startswith("https://") and (testi or nome in P.NOTE), nome
 
@@ -165,6 +194,23 @@ def test_ci_prova_e_riunisce_gli_stessi_file(P):
     for prova in re.findall(r"tests/test_\w+\.py", ci):
         assert (ROOT / prova).is_file(), prova
 
+
+
+def test_script_di_collaudo_assegna_ogni_prova_a_un_gruppo(tmp_path):
+    script = ROOT / "tools" / "collaudo_release.ps1"
+    script.read_text(encoding="ascii")          # PowerShell 5.1 leggerebbe male altri caratteri
+    assert "tools\\collaudo_release.ps1" in _leggi("docs/PACCHETTI.md")
+    if sys.platform != "win32":
+        pytest.skip("lo script si esegue solo su Windows")
+    esito = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script),
+                            "-Elenco"], cwd=tmp_path, capture_output=True, text=True, timeout=120)
+    assert esito.returncode == 0, esito.stderr
+    passi = [p for p in json.loads(esito.stdout) if p["gruppo"] != "comandi"]
+    assert sorted(p["nome"] for p in passi) == sorted(p.stem for p in (ROOT / "tests").glob("test_*.py"))
+    gruppo = {p["nome"]: p["gruppo"] for p in passi}
+    for nome in ("test_gui_stato", "test_layout_accessibilita_h2", "test_sessione_j_gui", "test_ux4_guidance"):
+        assert gruppo[nome] == "con-finestra", nome
+    assert gruppo["test_pacchetto_k"] == "pacchetto" and gruppo["test_cli_flussi"] == "senza-finestra"
 
 
 def test_collaudo_del_pacchetto_rifiuta_un_passo_fallito(monkeypatch):

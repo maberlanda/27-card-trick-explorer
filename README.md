@@ -6,7 +6,13 @@
 
 Estrai tutto lo ZIP e avvia `Gioco27/Gioco27.exe`. Python è incluso.
 
-**[Novità della 4.1.8](docs/release/NOTE_VERSIONE_4.1.8.md)** — Gli errori imprevisti
+**[4.1.9 in preparazione](docs/release/NOTE_VERSIONE_4.1.9.md)** — Una sessione troppo
+grande non sostituisce più il file precedente, e quelle già scritte si recuperano.
+La Pratica chiede i gesti senza suggerire la risposta. I testi sono più leggibili e
+`avvia.bat` propone di installare le librerie mancanti. Il pacchetto per Windows
+contiene le licenze e l'inventario dei componenti.
+
+**[Dalla 4.1.8](docs/release/NOTE_VERSIONE_4.1.8.md)** — Gli errori imprevisti
 lasciano una traccia nel log, l'esportazione per il libretto usa nomi e formule
 corretti, le sessioni ripristinano la trasformazione corrente e la sottoscheda
 dell'Explorer. La verifica delle decomposizioni avviene in background.
@@ -303,7 +309,7 @@ le classi laterali di H in Γ e i prefissi in tre modalità. [Roadmap 4.x](docs/
 La Guida completa è integrata nel programma. La documentazione di progetto
 (audit, decisioni, chiusure dei compartimenti, note di versione) è in
 `docs/` — vedi `docs/README.md`; le note correnti sono in
-`docs/release/NOTE_VERSIONE_4.1.8.md`. Autore e assistenza al progetto sono
+`docs/release/NOTE_VERSIONE_4.1.9.md`. Autore e assistenza al progetto sono
 indicati in `CONTRIBUTORS.md`.
 
 ## Licenza
