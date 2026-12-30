@@ -16,7 +16,9 @@ from ..core.export_combinazioni import write_csv_parallel
 from ..core.combinations import count_combinations_ex, generate_pdf_ex_parallel
 from ..core.detail_pdf import MAX_DETAIL_COMBOS, generate_detail_pdf_parallel
 from ..core.config import ConfigNonSalvata, get_config
-from ..core.parallel import (MAX_EXPORT_ITEMS, ExportAnnullato,
+from ..core.parallel import (DISCO_PAGINA_PDF, MAX_EXPORT_ITEMS,
+                             MAX_MATRIX_PDF_PAGES, MEMORIA_PAGINA_PDF,
+                             ExportAnnullato,
                              ExportTooLarge)
 from ..core.cache import rimuovi_cache_storica
 from ..core.log import get_logger, percorso_log
@@ -49,6 +51,7 @@ from . import context_help
 from . import guidance
 from .glossary import TAB_HELP, testo_aiuto_scheda
 from . import livelli as _livelli
+from . import stile as _stile
 from . import uifont
 from . import geometria as _geometria
 from .raccolta import RaccoltaSulThreadTk
@@ -84,6 +87,17 @@ def format_selftest_report(rapporto):
     return "\n".join(righe)
 
 
+def _megabyte(byte):
+    """Dimensione arrotondata per eccesso, in MB: «131 MB»."""
+    return f"{format_integer(-(-int(byte) // 1_000_000))} MB"
+
+
+def _stima_pdf_matrici(pagine):
+    """Spazio su disco e memoria per un PDF matriciale di `pagine` pagine."""
+    return {"disk": _megabyte(pagine * DISCO_PAGINA_PDF),
+            "memory": _megabyte(pagine * MEMORIA_PAGINA_PDF)}
+
+
 def _shell_tab_text(key, icon="", **values):
     """Return a localized main-notebook label while preserving its icon."""
 
@@ -95,9 +109,9 @@ class App(PreviewTabMixin, AnalysisTabMixin, ExplorerTabMixin,
           OnboardingTabMixin, SessioneMixin, tk.Tk):
 
     # ── Colori semantici ──────────────────────────────────────────────────────
-    C_BG        = "#F5F7FA"
-    C_ACTION_BG = "#E8EDF5"
-    C_PRESET_BG = "#FFF8F0"
+    C_BG        = _stile.SFONDO
+    C_ACTION_BG = _stile.SFONDO_AZIONI
+    C_PRESET_BG = _stile.SFONDO_PRESET
 
     def __init__(self):
         super().__init__()
@@ -206,8 +220,25 @@ class App(PreviewTabMixin, AnalysisTabMixin, ExplorerTabMixin,
         style = ttk.Style(self)
         style.theme_use("clam")
 
+        # Uno sfondo solo per cornici, schede, etichette e scelte: prima lo
+        # avevano soltanto le etichette, che apparivano come toppe.
+        style.configure(".", background=self.C_BG)
+        style.configure("Action.TFrame", background=self.C_ACTION_BG)
+        style.configure("Preset.TFrame", background=self.C_PRESET_BG)
+        style.configure("TNotebook.Tab", background=_stile.SFONDO_PULSANTE)
+        style.map("TNotebook.Tab", background=[("selected", self.C_BG)])
+        for scelta in ("TCheckbutton", "TRadiobutton"):
+            style.map(scelta, background=[("active", self.C_ACTION_BG)])
+        # I menu a scelta sono attivi: il fondo grigio di «clam» li faceva
+        # sembrare disattivati.
+        style.map("TCombobox", fieldbackground=[("disabled", self.C_BG),
+                                                ("readonly", "#FFFFFF")])
+        self.option_add("*Toplevel.background", self.C_BG)
+        _stile.installa_spunta(self)
+
         # Aspetto coerente per tutti i pulsanti standard
-        style.configure("TButton", font=("Segoe UI", 10), padding=(8, 4))
+        style.configure("TButton", font=("Segoe UI", 10), padding=(8, 4),
+                        background=_stile.SFONDO_PULSANTE)
         style.map("TButton", background=[("active", "#DCE6F2")])
 
         # LabelFrame principale stadio
@@ -221,7 +252,7 @@ class App(PreviewTabMixin, AnalysisTabMixin, ExplorerTabMixin,
 
         # Sezione P (bordo blu)
         style.configure("PSection.TLabelframe",
-                        background="#EBF5FB",
+                        background=_stile.SFONDO_P,
                         bordercolor="#1a5276",
                         borderwidth=2)
         style.configure("PSection.TLabelframe.Label",
@@ -231,7 +262,7 @@ class App(PreviewTabMixin, AnalysisTabMixin, ExplorerTabMixin,
 
         # Sezione J (bordo arancione)
         style.configure("JSection.TLabelframe",
-                        background="#FFF3E0",
+                        background=_stile.SFONDO_J,
                         bordercolor="#E65100",
                         borderwidth=2)
         style.configure("JSection.TLabelframe.Label",
@@ -243,7 +274,7 @@ class App(PreviewTabMixin, AnalysisTabMixin, ExplorerTabMixin,
         style.configure("P.TCheckbutton",
                         font=("Consolas", 10),
                         foreground="#1a5276",
-                        background="#EBF5FB")
+                        background=_stile.SFONDO_P)
         style.map("P.TCheckbutton",
                   background=[("active", "#D6EAF8")])
 
@@ -251,7 +282,7 @@ class App(PreviewTabMixin, AnalysisTabMixin, ExplorerTabMixin,
         style.configure("J.TCheckbutton",
                         font=("Consolas", 10),
                         foreground="#7b4000",
-                        background="#FFF3E0")
+                        background=_stile.SFONDO_J)
         style.map("J.TCheckbutton",
                   background=[("active", "#FFE0B2")])
 
@@ -259,7 +290,7 @@ class App(PreviewTabMixin, AnalysisTabMixin, ExplorerTabMixin,
         style.configure("JUniform.TCheckbutton",
                         font=("Segoe UI", 11, "bold"),
                         foreground="#BF360C",
-                        background="#FFF3E0")
+                        background=_stile.SFONDO_J)
         style.map("JUniform.TCheckbutton",
                   background=[("active", "#FFE0B2")])
 
@@ -312,7 +343,7 @@ class App(PreviewTabMixin, AnalysisTabMixin, ExplorerTabMixin,
         # H2: la barra va a capo invece di lasciar fuori i pulsanti. Prima era
         # una riga di `pack(side=...)`: a 1280x720 cinque azioni — Verifica,
         # Presentazione, Protocollo, Cayley, Coniugio — sparivano del tutto.
-        inner = BarraAdattiva(action_bar, padding=(10, 8))
+        inner = BarraAdattiva(action_bar, padding=(10, 8), style="Action.TFrame")
         inner.pack(fill="x")
         self._barra_azioni = inner
 
@@ -426,7 +457,7 @@ class App(PreviewTabMixin, AnalysisTabMixin, ExplorerTabMixin,
         preset_bar.pack(fill="x")
         self._barra_preset_frame = preset_bar
 
-        pinner = BarraAdattiva(preset_bar, padding=(10, 6))
+        pinner = BarraAdattiva(preset_bar, padding=(10, 6), style="Preset.TFrame")
         pinner.pack(fill="x")
         self._barra_preset = pinner
 
@@ -542,21 +573,23 @@ class App(PreviewTabMixin, AnalysisTabMixin, ExplorerTabMixin,
     def _build_legend_bar(self):
         """Striscia in fondo con i 6 colori dei generatori GEN3 (sempre visibile)."""
         from ..core.constants import PERM3_COLORS
-        bar = tk.Frame(self, bg=self.C_ACTION_BG)
-        tk.Label(bar, text=tr("label.color_legend"), bg=self.C_ACTION_BG,
+        # Sullo sfondo della finestra tutte e sei le tinte arrivano a 4,5 a 1.
+        fondo = self.C_BG
+        bar = tk.Frame(self, bg=fondo)
+        tk.Label(bar, text=tr("label.color_legend"), bg=fondo,
                  fg="#2c3e50", font=("Segoe UI", 9, "bold")).pack(
                      side="left", padx=(12, 8), pady=3)
         for name, col in PERM3_COLORS.items():
-            chip = tk.Frame(bar, bg=self.C_ACTION_BG)
+            chip = tk.Frame(bar, bg=fondo)
             chip.pack(side="left", padx=6)
             tk.Label(chip, text="  ", bg=col, width=2,
                      relief="solid", bd=1).pack(side="left")
-            tk.Label(chip, text=" " + name, bg=self.C_ACTION_BG, fg=col,
+            tk.Label(chip, text=" " + name, bg=fondo, fg=col,
                      font=("Consolas", 9, "bold")).pack(side="left")
             _tooltip.attach(chip, tr("tooltip.color_chip", name=name))
         tk.Label(bar,
                  text=tr("label.legend_note"),
-                 bg=self.C_ACTION_BG, fg="#526273",
+                 bg=fondo, fg="#526273",
                  font=("Segoe UI", 8, "italic")).pack(side="left", padx=10)
         return bar
 
@@ -857,7 +890,8 @@ class App(PreviewTabMixin, AnalysisTabMixin, ExplorerTabMixin,
 
     def _run_generation(self, *, gen_func, kind, unit, unit_plural, step,
                         dialog_kw, confirm_threshold=None, confirm_msg=None,
-                        max_items=None):
+                        max_items=None, stima=None,
+                        too_large_msg="export.too_large.message"):
         """
         Schema comune degli export massivi (PDF, PDF dettagliato, CSV):
         conteggio -> limite di sicurezza -> conferma -> dialog salvataggio ->
@@ -865,7 +899,8 @@ class App(PreviewTabMixin, AnalysisTabMixin, ExplorerTabMixin,
 
         `max_items`, se dato, e' il tetto specifico dell'export (il PDF
         dettagliato ha un limite piu' basso perche' deve tenere in RAM tutte
-        le combinazioni per calcolare le trasposte).
+        le combinazioni per calcolare le trasposte). `stima(n)` restituisce le
+        dimensioni da mostrare nella conferma e nel rifiuto.
         """
         if getattr(self, "_closing", False):
             return
@@ -891,13 +926,16 @@ class App(PreviewTabMixin, AnalysisTabMixin, ExplorerTabMixin,
             exc = ExportTooLarge(n, limit)
             messagebox.showerror(
                 tr("export.too_large.title"),
-                tr("export.too_large.message", requested=format_integer(exc.requested),
-                   limit=format_integer(exc.limit)))
+                tr(too_large_msg, requested=format_integer(exc.requested),
+                   limit=format_integer(exc.limit),
+                   rows=format_integer(MAX_EXPORT_ITEMS),
+                   **(stima(limit) if stima else {})))
             return
 
         if confirm_threshold is not None and n > confirm_threshold:
             if not messagebox.askyesno(tr("export.confirm.title"),
-                                       tr(confirm_msg, count=format_integer(n))):
+                                       tr(confirm_msg, count=format_integer(n),
+                                          **(stima(n) if stima else {}))):
                 return
 
         path = filedialog.asksaveasfilename(**dialog_kw)
@@ -989,6 +1027,8 @@ class App(PreviewTabMixin, AnalysisTabMixin, ExplorerTabMixin,
             gen_func=generate_pdf_ex_parallel,
             kind=tr("menu.pdf_matrix"), unit=tr("export.unit.page"),
             unit_plural=tr("export.unit.pages"), step=10,
+            max_items=MAX_MATRIX_PDF_PAGES, stima=_stima_pdf_matrici,
+            too_large_msg="export.too_large.pdf",
             confirm_threshold=500,
             confirm_msg="export.confirm.pdf",
             dialog_kw=dict(defaultextension=".pdf",

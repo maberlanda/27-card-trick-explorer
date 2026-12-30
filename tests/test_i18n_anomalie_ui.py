@@ -48,7 +48,7 @@ def test_nuove_chiavi_simmetriche_con_placeholder_coerenti():
 
     it, en = CATALOGS["it"], CATALOGS["en"]
     assert set(it) == set(en)
-    assert len(it) == 2855  # 4.1.8: 2819; EXP-01: +36 (dimensione, recupero, diagnosi, espressioni, mazzo).
+    assert len(it) == 2874  # 4.1.8: 2819; EXP-01: +36; EXP-02B: +19 (Pratica, filtri, limite del PDF).
     new = {k for k in it if k.startswith(NEW_KEYS_PREFIXES)}
     assert len(new) == 32
     fields = lambda s: sorted(n for _, n, _, _ in Formatter().parse(s) if n)

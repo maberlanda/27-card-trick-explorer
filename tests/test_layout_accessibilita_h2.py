@@ -1516,17 +1516,14 @@ def _pratica_reale(app, geometria, errore=True):
     sim._p_modo_var.set("conseguenze")
     sim._su_modo()
     app.update()
-    colonna = next(g for g in range(3) if sim._sessione.carta in sim._p_cols[g])
-    sim._practice_choose_col(colonna)
+    sim._practice_answer(sim._p_risposta_attesa())
     app.update()
     if errore:
         sim._p_order_var.set(sim._p_impilamento_atteso())
         sim._p_fisico_var.set("E2")
         sim._practice_confirm_order()
         app.update()
-        colonna = next(g for g in range(3)
-                       if sim._sessione.carta in sim._p_cols[g])
-        sim._practice_choose_col(colonna)      # di nuovo alla domanda d'ordine
+        sim._practice_answer(sim._p_risposta_attesa())  # di nuovo alla domanda d'ordine
         app.update()
     return sim
 
@@ -1566,6 +1563,8 @@ def test_i3_il_confronto_e_testo_leggibile_e_marcato(applicazione):
 def test_i3_ordine_di_tab_nella_domanda_d_ordine(applicazione):
     """Impilamento → errore fisico → conferma, come si legge dall'alto."""
     sim = _pratica_reale(applicazione, "1920x1080", errore=False)
+    assert sim._p_confirm_btn.instate(["disabled"])   # serve prima una scelta
+    sim._p_order_var.set("SCD")
     primo = sim._p_order_cb
     attesi = [primo, *sim._p_fisico_radios, sim._p_confirm_btn]
     primo.focus_set()
@@ -1606,9 +1605,7 @@ def test_i3_la_pratica_reale_sta_in_1280_anche_in_inglese(lingua):
         sim._p_modo_var.set("conseguenze")
         sim._su_modo()
         radice.update()
-        colonna = next(g for g in range(3)
-                       if sim._sessione.carta in sim._p_cols[g])
-        sim._practice_choose_col(colonna)
+        sim._practice_answer(sim._p_risposta_attesa())
         radice.update()
         assert sim._p_modo_conseguenze.cget("text") == catalogo.tr(
             "practice.real.mode.consequences")

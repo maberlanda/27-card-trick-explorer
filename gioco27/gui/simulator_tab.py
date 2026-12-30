@@ -12,7 +12,8 @@ Simula il trucco delle 27 carte esattamente come si esegue col mazzo vero:
      riga del tabellone) e IMPILAMENTO (gesto fisico, inversa);
   4. la visualizzazione mostra le 7 fotografie fisiche del mazzo
      (iniziale, colonne/raccolta per ciascuna fase);
-  5. la pratica interattiva chiede colonna e impilamento, contando gli errori.
+  5. la pratica interattiva mostra la carta e chiede i gesti del mago: dove va
+     il suo mazzetto e in quale ordine si raccoglie, contando gli errori.
 
 Convenzione: posizione 0 = carta al DORSO del mazzo tenuto a faccia in giù.
 """
@@ -24,6 +25,8 @@ from types import MappingProxyType
 from ..core import gioco_reale as gr
 from .i18n import tr
 from . import guidance
+from .scorrimento import area_di
+from .stile import CARTA_SCELTA, RISULTATO, SEGNO_CARTA, TESTO, TESTO_TENUE
 from .tooltip import attach
 from .spettatore_tab import SpettatoreFrame
 from .pratica_reale import PraticaRealeMixin
@@ -47,9 +50,21 @@ def _gesto(imp):
     return tr("simulator.gesture", first=names[imp[0]],
               second=names[imp[1]], third=names[imp[2]])
 
+
+#: Dove va un mazzetto nel mazzo raccolto, dal dorso al fondo.
+_POSTI = ("simulator.place.back", "simulator.place.middle",
+          "simulator.place.bottom")
+
 _C_NORMAL  = "#D6EDD6"
-_C_TARGET  = "#FFD700"
+_C_TARGET  = CARTA_SCELTA
 _C_HIDDEN  = "#F0F0F0"
+
+
+def _cella(valore, carta):
+    """Testo e sfondo di una carta: quella scelta ha anche un segno."""
+    scelta = valore == carta
+    return dict(text=f"{SEGNO_CARTA if scelta else ''}C{valore:02d}",
+                bg=_C_TARGET if scelta else _C_NORMAL, fg=TESTO)
 
 
 @dataclass(frozen=True)
@@ -108,6 +123,11 @@ class SessionePratica:
 
 class SimulatorFrame(PraticaRealeMixin, ttk.Frame):
 
+    #: Valutazione: due risposte per ciascuna delle tre fasi.
+    RISPOSTE_VALUTAZIONE = 6
+    _p_scelti = ()               # impilamenti scelti finora, giusti o sbagliati
+    _p_vista_id = None           # scorrimento richiesto e non ancora eseguito
+
     def __init__(self, parent, on_new_T=None, on_mostra_nella_tavola=None, **kw):
         super().__init__(parent, **kw)
         self._on_new_T = on_new_T    # callback(list[int]) per app/gobbo
@@ -130,8 +150,10 @@ class SimulatorFrame(PraticaRealeMixin, ttk.Frame):
         guidance.fields(self, {"_target_spin": ("simulator", "simulator.final_position"),
                               "_phase_scale": ("simulator", "simulator.photo"),
                               "_p_recupero_cb": "ux4.recovery.choice"})
-        for button in self._p_col_btn_frame.winfo_children():
+        for button in self._p_risposte_btn:
             attach(button, tr("ux4.column.practice"))
+        self._notebook.bind("<<NotebookTabChanged>>", self._su_scheda, add="+")
+        self.bind("<Destroy>", self._p_annulla_vista, add="+")
 
     # ─── UI ────────────────────────────────────────────────────────────────────
 
@@ -183,8 +205,10 @@ class SimulatorFrame(PraticaRealeMixin, ttk.Frame):
                                      foreground="#555")
         self._status_lbl.grid(row=1, column=0, columnspan=8, sticky="w",
                               pady=(4, 0))
-        ttk.Label(ctrl, text=tr("ux3.positions"), wraplength=1050).grid(
-            row=2, column=0, columnspan=8, sticky="w", pady=(2, 0))
+        self._posizioni_lbl = ttk.Label(ctrl, text=tr("ux3.positions"),
+                                        wraplength=1050)
+        self._posizioni_lbl.grid(row=2, column=0, columnspan=8, sticky="w",
+                                 pady=(2, 0))
 
         nb = ttk.Notebook(self)
         nb.grid(row=2, column=0, sticky="nsew", padx=10, pady=(0, 8))
@@ -223,7 +247,7 @@ class SimulatorFrame(PraticaRealeMixin, ttk.Frame):
             "pile":   dict(font=("Segoe UI", 11, "bold"), foreground="#006400"),
             "mesc":   dict(font=("Segoe UI", 10, "bold"), foreground="#00427e"),
             "note":   dict(font=("Segoe UI", 9, "italic"), foreground="#666"),
-            "result": dict(font=("Segoe UI", 11, "bold"), foreground="#B8860B"),
+            "result": dict(font=("Segoe UI", 11, "bold"), foreground=RISULTATO),
         }.items():
             txt.tag_configure(tag, **cfg)
         self._istr_txt = txt
@@ -306,6 +330,7 @@ class SimulatorFrame(PraticaRealeMixin, ttk.Frame):
         deck_fr = ttk.LabelFrame(
             fr, text=f" {tr('simulator.practice.table_columns')} ",
             padding=(6, 4))
+        self._p_deck_fr = deck_fr
         deck_fr.grid(row=1, column=0, padx=10, pady=4, sticky="nw")
         self._p_deck_col_labels = []
         for col in range(3):
@@ -338,10 +363,14 @@ class SimulatorFrame(PraticaRealeMixin, ttk.Frame):
 
         self._p_col_btn_frame = ttk.Frame(self._p_action_fr)
         self._p_col_btn_frame.grid(row=1, column=0, sticky="w")
-        for i, nome in enumerate(_column_name(i) for i in range(3)):
-            ttk.Button(self._p_col_btn_frame, text=f"   {nome}   ",
-                       command=lambda c=i: self._practice_choose_col(c)
-                       ).grid(row=0, column=i, padx=6)
+        # Tre risposte: i posti del mazzetto in Valutazione, le colonne in
+        # Conseguenze reali. Il testo lo scrive `_p_set_state`.
+        self._p_risposte_btn = []
+        for i in range(3):
+            pulsante = ttk.Button(self._p_col_btn_frame, text=_column_name(i),
+                                  command=lambda c=i: self._practice_answer(c))
+            pulsante.grid(row=0, column=i, padx=6)
+            self._p_risposte_btn.append(pulsante)
 
         self._p_col_feedback = ttk.Label(self._p_action_fr, text="",
                                          font=("Segoe UI", 10))
@@ -353,19 +382,18 @@ class SimulatorFrame(PraticaRealeMixin, ttk.Frame):
         ttk.Label(self._p_order_frame,
                   text=tr("simulator.practice.stacking"),
                   font=("Segoe UI", 10)).grid(row=0, column=0, sticky="w")
-        self._p_order_var = tk.StringVar(value="SCD")
+        self._p_order_var = tk.StringVar(value="")     # nessuna scelta iniziale
         order_cb = ttk.Combobox(
             self._p_order_frame, textvariable=self._p_order_var,
             values=list(gr.SIGLE), width=8, state="readonly")
         order_cb.grid(row=0, column=1, padx=8)
         self._p_order_desc_lbl = ttk.Label(
-            self._p_order_frame, text=_gesto("SCD"),
-            font=("Segoe UI", 9, "italic"), foreground="#555")
+            self._p_order_frame, text=tr("simulator.practice.choose_stacking"),
+            font=("Segoe UI", 9, "italic"), foreground=TESTO_TENUE)
         self._p_order_desc_lbl.configure(wraplength=260)
         self._p_order_desc_lbl.grid(row=1, column=0, columnspan=2, sticky="w", padx=4)
         ttk.Label(self._p_action_fr, text=tr("ux3.stacking"), wraplength=420).grid(
             row=6, column=0, sticky="w", pady=3)
-        order_cb.bind("<<ComboboxSelected>>", self._p_on_order_select)
         self._p_order_cb = order_cb
 
         self._p_confirm_btn = ttk.Button(
@@ -373,6 +401,7 @@ class SimulatorFrame(PraticaRealeMixin, ttk.Frame):
             text=f"✔  {tr('simulator.practice.confirm_stacking')}",
             command=self._practice_confirm_order)
         self._p_confirm_btn.grid(row=5, column=0, sticky="w", pady=(10, 0))
+        self._p_order_var.trace_add("write", self._p_on_order_select)
         self._p_latest_feedback = ttk.Label(self._p_action_fr, text="", wraplength=420,
                                              foreground="#1a3a5c")
         self._p_latest_feedback.grid(row=7, column=0, sticky="w", pady=3)
@@ -559,8 +588,7 @@ class SimulatorFrame(PraticaRealeMixin, ttk.Frame):
                 for row in range(9):
                     val = data[col * 9 + row]
                     self._deck_labels[col][row].configure(
-                        text=f"C{val:02d}",
-                        bg=_C_TARGET if val == card else _C_NORMAL)
+                        **_cella(val, card))
             p = data.index(card)
             pos_txt = tr("simulator.deck.card_position", card=card,
                          position=p, reading_column=p // 9 + 1)
@@ -572,9 +600,7 @@ class SimulatorFrame(PraticaRealeMixin, ttk.Frame):
                 self._deck_col_hdrs[col].configure(text=hdrs[col])
                 for row in range(9):
                     val = data[col][row]
-                    self._deck_labels[col][row].configure(
-                        text=f"C{val:02d}",
-                        bg=_C_TARGET if val == card else _C_NORMAL)
+                    self._deck_labels[col][row].configure(**_cella(val, card))
             for g in range(3):
                 if card in data[g]:
                     pos_txt = tr(
@@ -588,12 +614,67 @@ class SimulatorFrame(PraticaRealeMixin, ttk.Frame):
 
     # ─── Pratica interattiva ──────────────────────────────────────────────────
 
-    def _p_on_order_select(self, _event=None):
+    def _su_scheda(self, _evento=None):
+        """Nella Pratica lo spazio va all'esercizio (UX-04)."""
+        pratica = self._notebook.select() == str(self._practice_tab)
+        (self._posizioni_lbl.grid_remove if pratica
+         else self._posizioni_lbl.grid)()
+        if pratica:
+            self._p_chiedi_vista()
+
+    def _p_chiedi_vista(self):
+        """Porta l'esercizio a video quando la disposizione è aggiornata."""
+        if (self._p_vista_id is None and self._pstate != "idle"
+                and area_di(self) is not None):
+            self._p_vista_id = self.after_idle(self._p_porta_in_vista)
+
+    def _p_annulla_vista(self, evento):
+        if evento.widget is self and self._p_vista_id is not None:
+            self.after_cancel(self._p_vista_id)
+            self._p_vista_id = None
+
+    def _p_porta_in_vista(self):
+        """A 1280×720 domanda, risposte e colonne restano insieme a video."""
+        self._p_vista_id = None
+        if self._pstate != "idle" and self._p_action_fr.winfo_ismapped():
+            area_di(self).porta_in_vista(self._p_action_fr, self._p_deck_fr)
+
+    def _p_on_order_select(self, *_):
+        """Descrive l'impilamento scelto; senza scelta non si conferma."""
+        scelta = self._p_order_var.get()
+        valida = scelta in gr.SIGLE
         self._p_order_desc_lbl.configure(
-            text=_gesto(self._p_order_var.get()))
+            text=_gesto(scelta) if valida
+            else tr("simulator.practice.choose_stacking"))
+        self._p_confirm_btn.state(["!disabled" if valida else "disabled"])
+
+    def _p_risposta_attesa(self):
+        """La prima risposta esatta della fase, nella modalità corrente."""
+        colonna = self._p_colonna_carta()
+        if self._modo_reale():
+            return colonna
+        return self._sessione.piano["impilamenti"][self._pstep - 1].index(
+            "SCD"[colonna])
+
+    def _p_colonna_carta(self):
+        return next(g for g in range(3) if self._p_card in self._p_cols[g])
+
+    def _p_domanda_iniziale(self):
+        """Prima domanda della fase: testo e nomi delle tre risposte."""
+        if self._modo_reale():
+            return (tr("practice.real.question_column", phase=self._pstep,
+                       card=self._p_card),
+                    [_column_name(i) for i in range(3)])
+        return (tr("simulator.practice.question_place", phase=self._pstep,
+                   card=self._p_card, target=self._sessione.bersaglio,
+                   column=_column_name(self._p_colonna_carta()),
+                   shuffle=self._sessione.piano["mescolamenti"][self._pstep - 1]),
+                [tr(chiave) for chiave in _POSTI])
 
     def _p_set_state(self, state):
         self._pstate = state
+        self._p_order_var.set("")          # nessuna risposta gia' selezionata
+        self._p_chiedi_vista()
         (self._p_col_btn_frame.grid if state == "col_q"
          else self._p_col_btn_frame.grid_remove)()
         (self._p_col_feedback.grid if state in ("order_q", "done")
@@ -613,9 +694,10 @@ class SimulatorFrame(PraticaRealeMixin, ttk.Frame):
             self._p_question_lbl.configure(
                 text=tr("simulator.practice.first_calculate"))
         elif state == "col_q":
-            self._p_question_lbl.configure(text=tr(
-                "simulator.practice.question_column", phase=self._pstep,
-                card=self._p_card))
+            domanda, risposte = self._p_domanda_iniziale()
+            self._p_question_lbl.configure(text=domanda)
+            for pulsante, nome in zip(self._p_risposte_btn, risposte):
+                pulsante.configure(text=f"  {nome}  ")
         elif state == "order_q":
             if getattr(self, "_p_stato", None) is not None and self._modo_reale():
                 self._p_question_lbl.configure(
@@ -626,8 +708,7 @@ class SimulatorFrame(PraticaRealeMixin, ttk.Frame):
                 "simulator.practice.question_stacking", phase=self._pstep,
                 shuffle=mesc))
         elif state == "done":
-            self._p_question_lbl.configure(
-                text=f"✅  {tr('simulator.practice.completed_log')}")
+            self._p_question_lbl.configure(text=self._p_esito_breve())
 
     def _init_practice(self, sessione):
         self._sessione  = sessione
@@ -636,6 +717,7 @@ class SimulatorFrame(PraticaRealeMixin, ttk.Frame):
         self._p_card    = card
         self._p_errors  = 0
         self._p_err_log = []
+        self._p_scelti  = []
         self._pstep     = 1
         self._p_latest_feedback.configure(text="")
         self._p_piano_lbl.configure(text=tr("ux3.plan.initial", initial=" ".join(plan["mescolamenti"])))
@@ -656,15 +738,15 @@ class SimulatorFrame(PraticaRealeMixin, ttk.Frame):
         self._p_log.insert(
             "end",
             tr("simulator.practice.session_data", card=card,
-               shuffles=" ".join(plan["mescolamenti"]),
-               stackings=" ".join(plan["impilamenti"])) + "\n\n", "info")
+               target=sessione.bersaglio,
+               shuffles=" ".join(plan["mescolamenti"])) + "\n\n", "info")
         self._p_log.configure(state="disabled")
 
         self._p_stato = None
         if self._modo_reale():                        # I3: conseguenze reali
             self._reale_init(sessione)
         self._p_set_state("col_q")
-        self._p_render_cols(show_target=False)
+        self._p_render_cols()
 
     def _practice_reset(self):
         """Ricomincia LA STESSA pratica: stessa carta, stesso bersaglio, stesso
@@ -721,48 +803,48 @@ class SimulatorFrame(PraticaRealeMixin, ttk.Frame):
             for lbl in colonna:
                 lbl.configure(text="", bg=_C_NORMAL)
 
-    def _p_render_cols(self, show_target=True):
+    def _p_render_cols(self):
+        """Le tre colonne sul tavolo, con la carta scelta sempre visibile.
+
+        Decisione dell'autore: la Pratica chiede i gesti del mago, non di
+        ritrovare una carta coperta che si ricava per esclusione.
+        """
         if self._p_cols is None:
             return
-        card = self._p_card
         for g in range(3):
             for row in range(9):
-                val = self._p_cols[g][row]
-                lbl = self._p_deck_col_labels[g][row]
-                if val == card and not show_target:
-                    lbl.configure(text="C??", bg=_C_HIDDEN)
-                else:
-                    lbl.configure(text=f"C{val:02d}",
-                                  bg=_C_TARGET if val == card else _C_NORMAL)
+                self._p_deck_col_labels[g][row].configure(
+                    **_cella(self._p_cols[g][row], self._p_card))
 
-    def _practice_choose_col(self, col):
+    def _practice_answer(self, indice):
+        """Prima risposta della fase: la domanda dipende dalla modalità."""
         if self._pstate != "col_q":
             return
         if self._modo_reale():                        # I3: conseguenze reali
-            self._reale_choose_col(col)
+            self._reale_choose_col(indice)
             return
-        card = self._p_card
-        actual_col = next(g for g in range(3) if card in self._p_cols[g])
-        self._p_render_cols(show_target=True)
-        nomi = tuple(_column_name(i) for i in range(3))
-        if col == actual_col:
-            fb, fg = ("✓ " + tr("simulator.practice.correct_column",
-                                  card=card, column=nomi[actual_col]),
-                      "#006400")
+        # Valutazione: dove va, nel mazzo raccolto, il mazzetto della carta.
+        atteso = self._p_risposta_attesa()
+        nome = _column_name(self._p_colonna_carta())
+        posti = tuple(tr(chiave) for chiave in _POSTI)
+        if indice == atteso:
+            fb, fg = ("✓ " + tr("simulator.practice.correct_place",
+                                column=nome, place=posti[atteso]), "#006400")
             self._p_log_append(
-                tr("simulator.practice.column_ok_log", phase=self._pstep,
-                   column=nomi[col]) + "\n", "ok")
+                tr("simulator.practice.place_ok_log", phase=self._pstep,
+                   column=nome, place=posti[atteso]) + "\n", "ok")
         else:
-            fb, fg = ("✗ " + tr("simulator.practice.wrong_column",
-                                  chosen=nomi[col],
-                                  correct=nomi[actual_col]), "#cc0000")
+            # Il posto giusto si legge nel riepilogo: detto adesso, aiuterebbe
+            # a rispondere alla domanda sull'impilamento.
+            fb, fg = ("✗ " + tr("simulator.practice.wrong_place", column=nome,
+                                chosen=posti[indice]), "#cc0000")
             self._p_errors += 1
             self._p_err_log.append(tr(
-                "simulator.practice.column_error_detail", phase=self._pstep,
-                chosen=nomi[col], correct=nomi[actual_col]))
+                "simulator.practice.place_error_detail", phase=self._pstep,
+                column=nome, chosen=posti[indice], correct=posti[atteso]))
             self._p_log_append(
-                tr("simulator.practice.column_error_log", phase=self._pstep,
-                   chosen=nomi[col], correct=nomi[actual_col]) + "\n", "err")
+                tr("simulator.practice.place_error_log", phase=self._pstep,
+                   column=nome, chosen=posti[indice]) + "\n", "err")
             self._p_err_count_lbl.configure(text=str(self._p_errors))
         self._p_set_state("order_q")
         self._p_col_feedback.configure(text=fb, foreground=fg)
@@ -771,10 +853,12 @@ class SimulatorFrame(PraticaRealeMixin, ttk.Frame):
     def _practice_confirm_order(self):
         if self._pstate != "order_q":
             return
+        chosen = self._p_order_var.get()
+        if chosen not in gr.SIGLE:                    # serve una scelta vera
+            return
         if self._modo_reale():                        # I3: conseguenze reali
             self._reale_confirm()
             return
-        chosen  = self._p_order_var.get()
         mesc    = self._sessione.piano["mescolamenti"][self._pstep - 1]
         correct = self._sessione.piano["impilamenti"][self._pstep - 1]
 
@@ -798,7 +882,9 @@ class SimulatorFrame(PraticaRealeMixin, ttk.Frame):
                 correct=correct) + "\n", "err")
             self._p_err_count_lbl.configure(text=str(self._p_errors))
 
-        # applica SEMPRE il mescolamento corretto al mazzo fisico
+        # applica SEMPRE il mescolamento corretto al mazzo fisico; ciò che si è
+        # scelto serve al riepilogo, per dire che cosa sarebbe successo
+        self._p_scelti.append(chosen)
         self._p_deck = gr.raccogli(self._p_cols, mesc)
 
         if self._pstep < 3:
@@ -808,46 +894,95 @@ class SimulatorFrame(PraticaRealeMixin, ttk.Frame):
                 "simulator.practice.step_target", phase=self._pstep,
                 card=self._p_card))
             self._p_set_state("col_q")
-            self._p_render_cols(show_target=False)
+            self._p_render_cols()
         else:
             self._p_cols = gr.distribuisci(self._p_deck)  # per il rendering
             self._pstep_lbl.configure(
-                text=f"✅  {tr('simulator.practice.completed')}")
+                text=self._p_titolo_finale(self.RISPOSTE_VALUTAZIONE))
             self._p_set_state("done")
-            self._p_render_cols(show_target=True)
+            self._p_render_cols()
             self._show_practice_summary()
+
+    # ── esito della prova: le risposte e il risultato del gioco sono distinti ──
+
+    def _p_punteggio(self, massimo):
+        return max(0, round(100 * (massimo - self._p_errors) / massimo))
+
+    def _p_titolo_finale(self, massimo):
+        if not self._p_errors:
+            return f"✅  {tr('simulator.practice.completed')}"
+        return "⚠  " + tr("simulator.practice.completed_errors",
+                          count=self._p_errors, maximum=massimo)
+
+    def _p_esito_breve(self):
+        """Punteggio e posizione finale, sempre visibili accanto al tavolo."""
+        if self._modo_reale():
+            return self._reale_esito_breve()
+        righe = [tr("simulator.practice.completed_log",
+                    score=self._p_punteggio(self.RISPOSTE_VALUTAZIONE)),
+                 tr("simulator.summary.final_success",
+                    position=self._p_deck.index(self._sessione.carta))]
+        ipotetico = self._p_testo_scelte()
+        return "\n".join(righe + ([ipotetico] if ipotetico else []))
+
+    def _p_testo_scelte(self):
+        """Dove avrebbero portato gli impilamenti scelti, se almeno uno è errato."""
+        if tuple(self._p_scelti) == tuple(
+                self._sessione.piano["impilamenti"])[:len(self._p_scelti)]:
+            return ""
+        mazzo = list(range(27))
+        for impilamento in self._p_scelti:
+            mazzo = gr.raccogli(gr.distribuisci(mazzo),
+                                gr.IMPILAMENTO_DI[impilamento])
+        posizione = mazzo.index(self._sessione.carta)
+        bersaglio = self._sessione.bersaglio
+        return tr("simulator.summary.your_stackings.same"
+                  if posizione == bersaglio
+                  else "simulator.summary.your_stackings.other",
+                  position=posizione, target=bersaglio)
+
+    def _p_righe_prova(self, massimo, chiave_esatte):
+        """«La tua prova»: risposte, errori, punteggio ed esito."""
+        punteggio = self._p_punteggio(massimo)
+        voto = tr("simulator.summary.grade." + (
+            "perfect" if self._p_errors == 0 else
+            "very_good" if punteggio >= 66 else
+            "fair" if punteggio >= 50 else "review"))
+        errori = ("simulator.summary.errors.one" if self._p_errors == 1
+                  else "simulator.summary.errors.many")
+        superata = not self._p_errors
+        return [
+            (f"  {tr('simulator.summary.section.trial')}\n", "title"),
+            (f"  {tr(chiave_esatte, count=massimo - self._p_errors, maximum=massimo)}\n", "info"),
+            (f"  {tr(errori, count=self._p_errors, maximum=massimo)}\n", "info"),
+            (f"  {tr('simulator.summary.score', score=punteggio, grade=voto)}\n",
+             "sum" if superata else "info"),
+            (f"  {tr('simulator.summary.verdict.passed' if superata else 'simulator.summary.verdict.errors')}\n\n",
+             "ok" if superata else "err")]
 
     def _show_practice_summary(self):
         # Il giudizio usa il bersaglio della sessione: cambiare il campo a
         # pratica iniziata non puo' far risultare sbagliata una pratica
         # corretta, ne' viceversa (B04).
         card      = self._sessione.carta
-        target    = self._sessione.bersaglio
         final_pos = self._p_deck.index(card)
-        success   = final_pos == target
-        max_err   = 6
-        score     = max(0, round(100 * (max_err - self._p_errors) / max_err))
-        grade_key = ("simulator.summary.grade.perfect"
-                     if self._p_errors == 0 else
-                     "simulator.summary.grade.very_good"
-                     if self._p_errors <= 2 else
-                     "simulator.summary.grade.fair"
-                     if self._p_errors <= 4 else
-                     "simulator.summary.grade.review")
-        grade = tr(grade_key)
-        error_key = ("simulator.summary.errors.one" if self._p_errors == 1
-                     else "simulator.summary.errors.many")
 
         lines = [
             ("═" * 50 + "\n", "title"),
             (f"  {tr('simulator.summary.title')}\n", "title"),
             ("═" * 50 + "\n\n", "title"),
-            (f"  {tr('simulator.summary.target_card', card=card)}\n", "info"),
-            (f"  {tr('simulator.summary.final_success', position=final_pos) if success else tr('simulator.summary.final_failure', position=final_pos, target=target)}\n",
-             "ok" if success else "err"),
-            (f"\n  {tr(error_key, count=self._p_errors, maximum=max_err)}\n", "info"),
-            (f"  {tr('simulator.summary.score', score=score, grade=grade)}\n\n", "sum"),
+            (f"  {tr('simulator.summary.target_card', card=card, target=self._sessione.bersaglio)}\n\n", "info"),
+            *self._p_righe_prova(self.RISPOSTE_VALUTAZIONE,
+                                 "simulator.summary.correct_answers"),
+            # Il gioco riesce perché il programma esegue i gesti corretti: è un
+            # fatto matematico, non un giudizio sulla prova.
+            (f"  {tr('simulator.summary.section.outcome')}\n", "title"),
+            (f"  {tr('simulator.summary.final_success', position=final_pos)}\n", "info"),
         ]
+        ipotetico = self._p_testo_scelte()
+        if ipotetico:
+            lines.append((f"  {ipotetico}\n", "info"))
+        lines.append(("\n", "info"))
         if self._p_err_log:
             lines.append((f"  {tr('simulator.summary.error_details')}\n", "err"))
             lines += [(f"    • {e}\n", "info") for e in self._p_err_log]

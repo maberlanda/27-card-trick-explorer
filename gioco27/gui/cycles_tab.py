@@ -17,22 +17,13 @@ from ..services.grafi import GrafoOrientato
 from ..services.riconoscimento import analizza_fibre
 from .errori import per_file
 from .i18n import tr
+from .stile import TESTO_TENUE, TINTE_CICLI
 from .vista_fibre import VistaFibre, didascalia_fibre
 from .vista_gruppo import SchedaGruppo
 from .vista_gamma import SchedaGamma
 from .vista_prefissi import SchedaPrefissi
 from .vista_grafo import finestra_grafo
 from .vista_posizioni import VistaPosizioni, prepara_posizioni
-
-# Palette colori per i cicli (fino a 27 colori distinti)
-_CYCLE_PALETTE = [
-    "#4E79A7", "#F28E2B", "#E15759", "#76B7B2", "#59A14F",
-    "#EDC948", "#B07AA1", "#FF9DA7", "#9C755F", "#BAB0AC",
-    "#1F77B4", "#FF7F0E", "#2CA02C", "#D62728", "#9467BD",
-    "#8C564B", "#E377C2", "#7F7F7F", "#BCBD22", "#17BECF",
-    "#AEC7E8", "#FFBB78", "#98DF8A", "#FF9896", "#C5B0D5",
-    "#C49C94", "#F7B6D2",
-]
 
 
 class CyclesFrame(ttk.Frame):
@@ -66,7 +57,7 @@ class CyclesFrame(ttk.Frame):
         self._hint = ttk.Label(hdr,
                                text=tr("cycles.hint"),
                                font=("Segoe UI", 9, "italic"),
-                               foreground="#888")
+                               foreground=TESTO_TENUE)
         self._hint.pack(side="left", padx=10)
         # I2d: la T corrente, se e' una disposizione della Tavola, vi si apre
         self._btn_tavola = ttk.Button(hdr, text=tr("nav.show_in_table"),
@@ -105,7 +96,7 @@ class CyclesFrame(ttk.Frame):
                   font=("Courier New", 10),
                   foreground="#555").grid(row=0, column=5, sticky="w", padx=4)
 
-        # ── Cicli | Orbite | Posizioni | Fibre | Gruppo H | Classi di Γ | Prefissi ──
+        # ── Cicli | Orbite | Posizioni | Fibre | Gruppo H | Laterali di H in Γ | Prefissi ──
         nb = ttk.Notebook(self)
         nb.grid(row=2, column=0, sticky="nsew", padx=10, pady=(0, 8))
 
@@ -238,7 +229,7 @@ class CyclesFrame(ttk.Frame):
     def _cycles_placeholder(self):
         """Stato vuoto: nessuna permutazione T caricata."""
         txt = self._cycles_txt
-        txt.tag_configure("placeholder", foreground="#8a96a3",
+        txt.tag_configure("placeholder", foreground=TESTO_TENUE,
                           font="GiocoHelpItalic")
         txt.configure(state="normal")
         txt.delete("1.0", "end")
@@ -364,7 +355,7 @@ class CyclesFrame(ttk.Frame):
 
         # Assegna un colore per lunghezza di ciclo
         lengths = sorted({len(ciclo) for ciclo in cycs})
-        col_for_len = {l: _CYCLE_PALETTE[i % len(_CYCLE_PALETTE)]
+        col_for_len = {l: TINTE_CICLI[i % len(TINTE_CICLI)]
                        for i, l in enumerate(lengths)}
 
         txt.configure(state="normal")
@@ -374,7 +365,7 @@ class CyclesFrame(ttk.Frame):
         for l, c in col_for_len.items():
             txt.tag_configure(f"cyc_{l}", foreground=c, font=("Courier New", 10, "bold"))
         txt.tag_configure("label", foreground="#555", font=("Courier New", 9))
-        txt.tag_configure("fixed", foreground="#aaa", font=("Courier New", 10, "italic"))
+        txt.tag_configure("fixed", foreground=TESTO_TENUE, font=("Courier New", 10, "italic"))
 
         txt.insert("end",
                    f"  {'#':>3}  {tr('cycles.length'):>3}  "
@@ -416,7 +407,7 @@ class CyclesFrame(ttk.Frame):
         txt.tag_configure("hdr",  font=("Segoe UI", 10, "bold"), foreground="#1a3a5c")
         txt.tag_configure("pos",  font=("Courier New", 10), foreground="#444")
         txt.tag_configure("card", font=("Courier New", 10, "bold"), foreground="#1a5c1a")
-        txt.tag_configure("arr",  font=("Courier New", 10), foreground="#aaa")
+        txt.tag_configure("arr",  font=("Courier New", 10), foreground=TESTO_TENUE)
 
         txt.insert(
             "end",

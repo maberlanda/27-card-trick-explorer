@@ -585,7 +585,7 @@ def test_eighth_block_simulator_uses_i18n_without_major_hardcoded_strings():
               "simulator_tab.py").read_text(encoding="utf-8")
     assert "from .i18n import tr" in source
     for key in ("simulator.title", "simulator.status.sequence",
-                "simulator.practice.question_column",
+                "simulator.practice.question_place",
                 "simulator.summary.score"):
         assert key in source
     for hardcoded in ("Simulatore del Trucco delle 27 Carte",
@@ -599,7 +599,7 @@ def test_eighth_block_simulator_uses_i18n_without_major_hardcoded_strings():
     english = {key for key in i18n.CATALOGS["en"]
                if key.startswith("simulator.")}
     assert italian == english
-    assert len(italian) == 84   # +2 in I3e (disposizione fissata)
+    assert len(italian) == 96   # +2 in I3e (disposizione fissata), +12 EXP-02B (Pratica)
 
 
 def test_eighth_block_simulator_instruction_output_switches_language_without_ui():
@@ -1182,8 +1182,8 @@ def test_twelfth_block_catalog_additions_are_symmetric_and_counted():
     assert set(i18n.CATALOGS["it"]) == set(i18n.CATALOGS["en"])
     assert len([k for k in i18n.CATALOGS["it"] if k.startswith("glossary.long.")]) == 63
     assert len([k for k in i18n.CATALOGS["it"] if k.startswith("help.tab.")]) == 16
-    assert len([k for k in i18n.CATALOGS["it"] if k.startswith("filter.")]) == 26  # +7 audit finale, +1 H1 (filter.never_empty)
-    assert len(i18n.CATALOGS["it"]) == 2855  # 4.1.8: 2819; EXP-01: +36 (dimensione, recupero, diagnosi, espressioni, mazzo).
+    assert len([k for k in i18n.CATALOGS["it"] if k.startswith("filter.")]) == 29  # +7 audit finale, +1 H1 (filter.never_empty), +3 EXP-02B (filter.included*)
+    assert len(i18n.CATALOGS["it"]) == 2874  # 4.1.8: 2819; EXP-01: +36; EXP-02B: +19 (Pratica, filtri, limite del PDF).
 
 
 def _use_config_file(monkeypatch, tmp_path):

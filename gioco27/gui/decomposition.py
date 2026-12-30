@@ -22,6 +22,7 @@ from .errori import per_file
 from .i18n import tr
 from .i18n import format_integer, get_language
 from .calcolo_locale import CalcoloAnnullato, verifica_annullamento
+from .stile import TESTO_TENUE
 import queue
 import threading
 from collections import defaultdict
@@ -157,7 +158,8 @@ class DecompositionDialog(tk.Toplevel):
                    width=3).pack(side="left", padx=(0, 20))
 
         self._load_lbl = ttk.Label(
-            ctrl_fr, text="", font=("Segoe UI", 9, "italic"), foreground="#888")
+            ctrl_fr, text="", font=("Segoe UI", 9, "italic"),
+            foreground=TESTO_TENUE)
         self._load_lbl.pack(side="left")
         self._sel_lbl = ttk.Label(
             ctrl_fr, text="", font=("Segoe UI", 9, "italic"), foreground="#555")

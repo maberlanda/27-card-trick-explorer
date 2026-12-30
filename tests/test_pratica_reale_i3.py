@@ -49,13 +49,8 @@ def _calcola(sim, carta, bersaglio, modo="valutazione"):
     sim.update()
 
 
-def _colonna_reale(sim):
-    carta = sim._sessione.carta
-    return next(g for g in range(3) if carta in sim._p_cols[g])
-
-
-def _fase(sim, colonna=None, impilamento=None, fisico="nessuno"):
-    sim._practice_choose_col(_colonna_reale(sim) if colonna is None else colonna)
+def _fase(sim, risposta=None, impilamento=None, fisico="nessuno"):
+    sim._practice_answer(sim._p_risposta_attesa() if risposta is None else risposta)
     if impilamento is None:
         impilamento = sim._p_impilamento_atteso()
     sim._p_order_var.set(impilamento)
@@ -109,10 +104,10 @@ def test_e1_accade_davvero(sim):
 
 def test_e4_la_colonna_indicata_viene_usata(sim):
     _calcola(sim, 0, 13, "conseguenze")
-    sim._practice_choose_col(1)                 # la carta e' in S (0)
+    sim._practice_answer(1)                     # la carta e' in S (0)
     assert sim._p_impilamento_atteso() == "SCD"
-    assert catalogo.tr("practice.real.intended", phase=1, shuffle="SCD",
-                       stacking="SCD") in sim._p_question_lbl.cget("text")
+    assert catalogo.tr("practice.real.intended", phase=1, shuffle="SCD"
+                       ) in sim._p_question_lbl.cget("text")
     sim._p_order_var.set("SCD")
     sim._p_fisico_var.set("nessuno")
     sim._practice_confirm_order()

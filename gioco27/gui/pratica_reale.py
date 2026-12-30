@@ -20,6 +20,8 @@ __all__ = ["PraticaRealeMixin", "MODO_VALUTAZIONE", "MODO_CONSEGUENZE"]
 MODO_VALUTAZIONE = "valutazione"
 MODO_CONSEGUENZE = "conseguenze"
 _NOMI_CIFRE = {2: "n2", 1: "n1", 0: "n0"}
+#: Tre gesti per ciascuna delle tre fasi: colonna, impilamento, raccolta.
+GESTI_CONSEGUENZE = 9
 
 
 def _terna(posizione):
@@ -46,8 +48,9 @@ class PraticaRealeMixin:
             command=self._su_modo)
         self._p_modo_valutazione.pack(side="left", padx=(6, 0))
         self._p_modo_conseguenze.pack(side="left", padx=(6, 0))
-        self._p_piano_lbl = ttk.Label(phdr, text="", wraplength=1050)
-        self._p_piano_lbl.grid(row=2, column=0, columnspan=3, sticky="w")
+        # Sulla riga del titolo: una riga in meno sopra l'esercizio (UX-04).
+        self._p_piano_lbl = ttk.Label(phdr, text="", wraplength=520)
+        self._p_piano_lbl.grid(row=0, column=1, sticky="w", padx=16)
 
         # errore fisico della fase corrente (E2/E3), solo in conseguenze reali
         self._p_fisico_var = tk.StringVar(value="nessuno")
@@ -156,7 +159,6 @@ class PraticaRealeMixin:
     def _reale_choose_col(self, col):
         reale = er.colonna_reale(self._p_stato)
         self._p_col_indicata = col
-        self._p_render_cols(show_target=True)
         nomi = self._nomi_colonne()
         if col == reale:
             fb, fg = ("✓ " + tr("simulator.practice.correct_column",
@@ -167,13 +169,11 @@ class PraticaRealeMixin:
         self._p_set_state("order_q")
         self._p_col_feedback.configure(text=fb, foreground=fg)
         self._p_col_feedback.grid()
-        self._p_order_var.set(self._p_impilamento_atteso())
-        self._p_on_order_select()
 
     def _reale_domanda_impilamento(self):
+        """Il mescolamento da eseguire; l'impilamento lo deve trovare l'utente."""
         inteso = er.mescolamento_inteso(self._p_stato, self._p_col_indicata)
-        return tr("practice.real.intended", phase=self._pstep, shuffle=inteso,
-                  stacking=gr.IMPILAMENTO_DI[inteso])
+        return tr("practice.real.intended", phase=self._pstep, shuffle=inteso)
 
     def _reale_confirm(self):
         fisico = self._p_fisico_var.get()
@@ -206,14 +206,23 @@ class PraticaRealeMixin:
                 "simulator.practice.step_target", phase=self._pstep,
                 card=self._p_card))
             self._p_set_state("col_q")
-            self._p_render_cols(show_target=False)
+            self._p_render_cols()
         else:
             self._p_cols = [list(c) for c in self._p_stato.colonne()]
             self._pstep_lbl.configure(
-                text=f"✅  {tr('simulator.practice.completed')}")
+                text=self._p_titolo_finale(GESTI_CONSEGUENZE))
             self._p_set_state("done")
-            self._p_render_cols(show_target=True)
+            self._p_render_cols()
             self._reale_summary()
+
+    def _reale_esito_breve(self):
+        esito = er.confronta(er.traccia(self._p_stato))
+        chiave = ("practice.real.summary.target_reached" if esito.bersaglio_raggiunto
+                  else "practice.real.summary.target_missed")
+        return "\n".join((
+            tr("simulator.practice.completed_log",
+               score=self._p_punteggio(GESTI_CONSEGUENZE)),
+            tr(chiave, position=esito.posizione_eseguita, target=esito.bersaglio)))
 
     # ── confronto per fase ───────────────────────────────────────────────────
     def _nomi_colonne(self):
@@ -314,7 +323,11 @@ class PraticaRealeMixin:
         righe = [("═" * 50 + "\n", "title"),
                  (f"  {tr('practice.real.summary.title')}\n", "title"),
                  ("═" * 50 + "\n\n", "title"),
-                 (f"  {tr('practice.real.summary.card_target', card=esito.carta, target=esito.bersaglio)}\n", "info")]
+                 (f"  {tr('practice.real.summary.card_target', card=esito.carta, target=esito.bersaglio)}\n\n", "info"),
+                 *self._p_righe_prova(GESTI_CONSEGUENZE,
+                                      "practice.real.summary.correct_gestures"),
+                 (f"  {tr('practice.real.summary.section')}\n", "title"),
+                 (f"  {tr('simulator.summary.final_success', position=esito.posizione_prevista)}\n", "info")]
         if esito.bersaglio_raggiunto:
             righe.append((f"  {tr('practice.real.summary.target_reached', position=esito.posizione_eseguita)}\n", "ok"))
             chiave = ("practice.real.summary.full_success"

@@ -15,6 +15,7 @@ import threading, queue
 from .common import EtaEstimator
 from .i18n import format_integer, tr
 from .calcolo_locale import CalcoloAnnullato, verifica_annullamento
+from .stile import TESTO_TENUE
 
 
 class DistributionFrame(ttk.Frame):
@@ -400,7 +401,7 @@ class DistributionFrame(ttk.Frame):
         canvas.delete("all")
         canvas.create_text(300, 200, text=text,
                             font=("Segoe UI", 11, "italic"),
-                            fill="#aaa", justify="center")
+                            fill=TESTO_TENUE, justify="center")
 
     def _placeholder_txt(self, text):
         t = self._tbl_txt

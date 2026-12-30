@@ -45,8 +45,7 @@ def prepare(app, mode="valutazione"):
 
 
 def phase(sim, physical="nessuno"):
-    col = next(i for i, pile in enumerate(sim._p_cols) if sim._p_card in pile)
-    sim._practice_choose_col(col)
+    sim._practice_answer(sim._p_risposta_attesa())
     sim._p_order_var.set(sim._p_impilamento_atteso())
     sim._p_fisico_var.set(physical)
     sim._practice_confirm_order()

@@ -246,6 +246,11 @@ class CayleyDialog(tk.Toplevel):
         self._status.set(tr("ux2.result.stale" if stale else "ux2.result.current") +
                          f" — A: {self._names[pair[0]]}; B: {self._names[pair[1]]}")
 
+    def _conferma(self, chiave):
+        """BUG-06: la conferma resta, davanti allo stato del calcolo."""
+        self._input_changed()
+        self._status.set(f"{tr(chiave)}  ·  {self._status.get()}")
+
     def _swap(self):
         a, b = self._combo_a.current(), self._combo_b.current()
         if a >= 0 and b >= 0:
@@ -312,14 +317,13 @@ class CayleyDialog(tk.Toplevel):
         self.update_idletasks()
         try:
             gd.export_cayley_csv(path)
-            self._status.set(tr("cayley.status.exported"))
+            self._conferma("cayley.status.exported")
             messagebox.showinfo(tr("export.completed_title"),
                                 tr("cayley.export.saved", path=path),
                                 parent=self)
         except Exception as exc:
-            messagebox.showerror(*per_file(exc, path), parent=self)
-        finally:
             self._input_changed()
+            messagebox.showerror(*per_file(exc, path), parent=self)
 
     def _export_latex_svg(self):
         """Esporta la tavola e la coppia dell'ultimo calcolo, mai input non calcolati."""
@@ -365,11 +369,10 @@ th{{background:#f0f4f0;font-weight:bold}}</style></head>
             # Scrittura atomica (R02) e URI corretto per spazi, accenti e '#' (M05).
             with atomic_write(path, "w", encoding="utf-8") as f:
                 f.write(html_str)
-            self._status.set(tr("cayley.status.exported_html"))
+            self._conferma("cayley.status.exported_html")
             __import__("webbrowser").open(
                 pathlib.Path(path).resolve().as_uri())
         except Exception as exc:
+            self._input_changed()
             __import__("tkinter.messagebox", fromlist=["showerror"]).showerror(
                 *per_file(exc, path), parent=self)
-        finally:
-            self._input_changed()

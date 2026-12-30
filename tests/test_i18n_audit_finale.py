@@ -37,7 +37,7 @@ def _lang(language):
 def test_cataloghi_simmetrici_e_placeholder_coerenti():
     it, en = i18n.CATALOGS["it"], i18n.CATALOGS["en"]
     assert set(it) == set(en)
-    assert len(it) == 2855  # 4.1.8: 2819; EXP-01: +36 (dimensione, recupero, diagnosi, espressioni, mazzo).
+    assert len(it) == 2874  # 4.1.8: 2819; EXP-01: +36; EXP-02B: +19 (Pratica, filtri, limite del PDF).
     fields = lambda s: sorted(n for _, n, _, _ in Formatter().parse(s) if n)
     for key in it:
         assert fields(it[key]) == fields(en[key]), key
@@ -520,15 +520,15 @@ def test_filtri_p_j(language):
         root.destroy()
     if language == "it":
         for italian in ("  Stadio 1  ", "Permutazioni  P", "Permutazioni  J", "Fissa",
-                        "oppure seleziona uno o più valori:", "Valori:",
+                        "oppure spunta i valori da includere:", "Da includere:",
                         "J UNIFORMI  —  J0 = J1 = J2", "J1 e J2 seguono J0 in questo stadio; 2 scelte invece di 8"):
             assert italian in texts, italian
     else:
         for italian in ("Stadio", "Permutazioni", "Fissa", "seleziona", "Valori",
                         "UNIFORMI", "combinazioni"):
             assert italian not in texts, italian
-        for english in ("  Stage 1  ", "Permutations  P", "Fix", "or select one or more values:",
-                        "Values:", "UNIFORM J  —  J0 = J1 = J2", "J1 and J2 follow J0 in this stage; 2 choices instead of 8"):
+        for english in ("  Stage 1  ", "Permutations  P", "Fix", "or tick the values to include:",
+                        "To include:", "UNIFORM J  —  J0 = J1 = J2", "J1 and J2 follow J0 in this stage; 2 choices instead of 8"):
             assert english in texts, english
 
 

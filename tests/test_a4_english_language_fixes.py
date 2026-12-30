@@ -37,7 +37,7 @@ def test_sedici_template_dinamici_restano_naturali_per_0_1_2():
         "explorer.decomposition.exported": lambda n: dict(count=n, path="out.csv"),
         "export.document.more_decompositions": lambda n: dict(count=n),
         "export.completed": lambda n: dict(count=n, folder="out", files="x"),
-        "export.confirm.pdf": lambda n: dict(count=n),
+        "export.confirm.pdf": lambda n: dict(count=n, disk="1 MB", memory="1 MB"),
         "export.confirm.pdf_detailed": lambda n: dict(count=n),
         "export.confirm.csv": lambda n: dict(count=n),
         "status.generation_workers": lambda n: dict(count=n),

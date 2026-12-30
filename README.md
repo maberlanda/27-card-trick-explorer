@@ -37,7 +37,7 @@ integrata** organizzata come percorso (scheda «Inizia qui»).
 > In **Riepilogo filtri** puoi esplorare fino a 5.159.780.352 combinazioni
 > per numero oppure scegliere una delle T ottenute e aprire il primo esempio.
 >
-> Apri **Cicli → Classi di Γ** per confrontare
+> Apri **Cicli → Classi laterali di H in Γ** per confrontare
 > le tre classi da 216 trasformazioni. **Gruppo H** mostra il grafo di Cayley
 > del sottogruppo. **Espandi** offre lo schermo intero con **F11**.
 > In un diagramma premi **F1** per leggere i simboli e provare un esempio.
@@ -78,8 +78,9 @@ integrata** organizzata come percorso (scheda «Inizia qui»).
   mostra anche tutto ciò che mostrano i precedenti; cambiare livello non
   cambia i calcoli.
 * **Simulatore e Pratica** — il trucco passo per passo, la vista esecutore a
-  schermo intero, la pratica con conseguenze reali, errori fisici e recupero,
-  lo spettatore con la carta ignota.
+  schermo intero, la pratica dei gesti del mago con punteggio, quella con
+  conseguenze reali, errori fisici e recupero, lo spettatore con la carta
+  ignota.
 * **Tavola 216 e tabellone ternario** — righe, cifre, flussi delle carte,
   procedure equivalenti.
 * **Explorer** — espressioni simboliche, forma canonica, decomposizioni,
@@ -210,8 +211,11 @@ e le dipendenze di export.
 ## Limiti degli export
 
 Con i filtri su «*» le combinazioni sono 1 728³ = 5 159 780 352: gli export
-rifiutano subito i lavori oltre 20 milioni di elementi (200.000 per il PDF
-dettagliato), spiegando come restringere i filtri. CSV e PDF standard/esteso
+rifiutano subito i lavori oltre il proprio limite, spiegando come restringere
+i filtri: 20 milioni di righe per il CSV, 19.230 pagine per il PDF matriciale
+(circa 1 GB di memoria e 131 MB su disco) e 200.000 combinazioni per il PDF
+dettagliato. Prima di creare un PDF matriciale di oltre 500 pagine il programma
+mostra la dimensione stimata e la memoria necessaria. CSV e PDF standard/esteso
 generano le combinazioni a flusso; il parallelismo limita i blocchi in volo.
 Il PDF dettagliato mantiene invece combinazioni e annotazioni globali per
 l'ordinamento e l'elenco delle trasposte. Le strutture interne delle librerie
@@ -246,7 +250,7 @@ una trasformazione in Anteprima o Explorer, apri **Cicli → Posizioni** per il 
 orbite oppure **Cicli → Fibre** per il trasporto tra fibre, le somme e la
 ricostruzione dei fattori locali. Entrambe offrono una versione testuale e
 l'export SVG. Nella scheda Cicli puoi anche esplorare il grafo di Cayley di H,
-le classi di Γ e i prefissi in tre modalità. [Roadmap 4.x](docs/release/ROADMAP_4.x.md)
+le classi laterali di H in Γ e i prefissi in tre modalità. [Roadmap 4.x](docs/release/ROADMAP_4.x.md)
 
 ## Documentazione
 

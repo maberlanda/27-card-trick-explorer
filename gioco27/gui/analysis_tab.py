@@ -23,6 +23,7 @@ from .errori import diagnostica_import, per_utente
 from .errori import per_file
 from .i18n import tr
 from .i18n import format_integer, get_language
+from .stile import TESTO_TENUE
 
 
 #: Il servizio che esegue l'analisi. E' un attributo di modulo perche' la
@@ -164,7 +165,7 @@ class AnalysisTabMixin:
         ttk.Label(det_hdr,
                   text=f"   {tr('analysis.detail.subtitle')}",
                   font=("Segoe UI", 9, "italic"),
-                  foreground="#777").pack(side="left")
+                  foreground=TESTO_TENUE).pack(side="left")
 
         det_txt_frame = ttk.Frame(det_frame)
         det_txt_frame.grid(row=1, column=0, sticky="nsew")
@@ -204,7 +205,7 @@ class AnalysisTabMixin:
         self._analisi_detail_text.tag_configure(
             "jval",   font=("Courier New", 9, "bold"), foreground="#7b3d00")
         self._analisi_detail_text.tag_configure(
-            "hint",   font=("Courier New", 9, "italic"), foreground="#AAAAAA")
+            "hint",   font=("Courier New", 9, "italic"), foreground=TESTO_TENUE)
 
         configure_matrix_tags(self._analisi_detail_text)
         _hint = f"  {tr('analysis.detail.hint')}"

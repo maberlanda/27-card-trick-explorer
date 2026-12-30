@@ -70,7 +70,7 @@ def test_export_bilingue_con_indici_e_collegamenti(tmp_path):
                     assert riga in contenuto
             assert esempio in pagina.read_text(encoding="utf-8")
             assert ("Gruppo H" if lingua == "it" else "Group H") in pagina.read_text(encoding="utf-8")
-            assert ("Classi di Γ" if lingua == "it" else "Γ cosets") in pagina.read_text(encoding="utf-8")
+            assert ("Classi laterali di H in Γ" if lingua == "it" else "Cosets of H in Γ") in pagina.read_text(encoding="utf-8")
             assert ("Tabellone delle fibre" if lingua == "it" else "Fibre board") in pagina.read_text(encoding="utf-8")
     for file, documento in documenti.items():
         for link in documento.links:
