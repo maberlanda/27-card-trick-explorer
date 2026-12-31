@@ -12,18 +12,31 @@ non entra ne' nel digest scientifico ne' nella cronologia.
 Il caricamento e' transazionale: `carica` restituisce una NUOVA sessione
 solo se il documento e' VERIFIED; altrimenti nessuna sessione e il rapporto.
 Chi chiama sostituisce la sessione corrente in un solo passo.
+
+Il salvataggio o riesce per intero o non cambia nulla, ne' sul disco ne' nella
+sessione. Quando la sessione supera il limite di dimensione,
+`salva_copia_senza_cronologia` scrive altrove lo stato corrente: la sessione
+resta quella completa, con il suo percorso, e resta da salvare.
 """
 
 from __future__ import annotations
 
 import copy
+import os
 import uuid
 from typing import Optional
 
 from . import archivio, esperimento as E
-from .cronologia import Cronologia, stato_vuoto
+from .cronologia import Cronologia, CronologiaNonValida, stato_vuoto
 
 __all__ = ["SessioneLavoro"]
+
+
+def _stesso_file(a, b) -> bool:
+    try:
+        return os.path.samefile(a, b)
+    except OSError:                                # almeno uno dei due non esiste
+        return os.path.normcase(os.path.abspath(a)) == os.path.normcase(os.path.abspath(b))
 
 
 class SessioneLavoro:
@@ -33,6 +46,7 @@ class SessioneLavoro:
         self.seed = seed
         self.presentazione = None
         self.percorso = None
+        self.fonti = ()                            # provenienza dichiarata dal file aperto
         self.cronologia = Cronologia(stato_vuoto())
         self._bozza_annotazioni = None
 
@@ -69,19 +83,26 @@ class SessioneLavoro:
 
     # ── modifiche ───────────────────────────────────────────────────────────
     def registra(self, strumento: str, inp: Optional[dict], tipo="modifica"):
-        """Nuovo input di uno strumento (None = strumento azzerato)."""
+        """Nuovo input di uno strumento (None = strumento azzerato).
+
+        Un input che il documento non potrebbe contenere solleva
+        `E.EsperimentoNonValido` e lascia la sessione com'era.
+        """
         if strumento not in E.STRUMENTI:
             raise KeyError(strumento)
         stato = self.cronologia.stato
         if inp is None:
             stato["scientifico"].pop(strumento, None)
         else:
-            stato["scientifico"][strumento] = E._jsonabile(inp)
+            inp = E._jsonabile(inp)
+            E.valida_input(strumento, inp, self.seed)
+            stato["scientifico"][strumento] = inp
         return self.cronologia.registra(tipo, strumento, stato)
 
     def imposta_annotazioni(self, titolo: str, nota: str):
         stato = self.cronologia.stato
         stato["annotazioni"] = {"titolo": str(titolo), "nota": str(nota)}
+        E.controlla_codificabile({"annotazioni": stato["annotazioni"]})
         evento = self.cronologia.registra("annotazione", "sessione", stato)
         self._bozza_annotazioni = None
         return evento
@@ -95,20 +116,47 @@ class SessioneLavoro:
                                     "digest": digest, "successo": bool(successo)})
 
     # ── documento e file ────────────────────────────────────────────────────
-    def documento(self, fonti=()) -> dict:
-        ann = self.annotazioni
+    def _documento(self, ann, cronologia, fonti) -> dict:
         return E.crea_documento(
             self.stato_scientifico, seed=self.seed, titolo=ann["titolo"], nota=ann["nota"],
-            presentazione=self.presentazione, cronologia=self.cronologia.a_dati(),
-            fonti=fonti, esperimento_id=self.id, creato=self.creato)
+            presentazione=self.presentazione, cronologia=cronologia,
+            fonti=self._provenienza(fonti), esperimento_id=self.id, creato=self.creato)
+
+    def _provenienza(self, fonti) -> list:
+        """Le fonti di oggi; dove oggi il file manca, l'impronta gia' registrata."""
+        note = {(f["ruolo"], f["nome"]): f for f in self.fonti}
+        nuove = {(f["ruolo"], f["nome"]): f for f in fonti}
+        for chiave, f in note.items():
+            if not nuove.get(chiave, {}).get("disponibile"):
+                nuove[chiave] = f
+        return list(nuove.values())
+
+    def documento(self, fonti=()) -> dict:
+        return self._documento(self.annotazioni, self.cronologia.a_dati(), fonti)
 
     def salva(self, percorso, fonti=()) -> str:
-        self.sincronizza_annotazioni()
-        doc = self.documento(fonti)
-        digest = archivio.salva_documento(doc, percorso)
+        prima = self.cronologia.istantanea(), self._bozza_annotazioni
+        try:
+            self.sincronizza_annotazioni()
+            digest = archivio.salva_documento(self.documento(fonti), percorso)
+        except BaseException:
+            istantanea, self._bozza_annotazioni = prima
+            self.cronologia.torna_a(istantanea)
+            raise
         self.percorso = str(percorso)
         self.cronologia.segna_salvato()
         return digest
+
+    def salva_copia_senza_cronologia(self, percorso, fonti=()) -> str:
+        """Stato corrente, annotazioni, seme e provenienza in un ALTRO file.
+
+        Non e' un salvataggio: percorso, cronologia e stato «modificata» della
+        sessione non cambiano.
+        """
+        if self.percorso and _stesso_file(percorso, self.percorso):
+            raise E.EsperimentoNonValido("copia_su_originale", "$")
+        return archivio.salva_documento(
+            self._documento(self.annotazioni_visibili, None, fonti), percorso)
 
     @classmethod
     def da_documento(cls, doc: dict) -> "SessioneLavoro":
@@ -116,6 +164,7 @@ class SessioneLavoro:
         s = cls(seed=doc["seed"])
         s.id, s.creato = doc["id"], doc["creato"]
         s.presentazione = copy.deepcopy(doc["presentazione"])
+        s.fonti = tuple(copy.deepcopy(doc["fonti"]))
         stato = {"scientifico": {v["strumento"]: copy.deepcopy(v["input"]) for v in doc["voci"]},
                  "annotazioni": copy.deepcopy(doc["annotazioni"])}
         if doc["cronologia"] is not None:
@@ -128,15 +177,16 @@ class SessioneLavoro:
         return s
 
     @classmethod
-    def carica(cls, percorso):
+    def carica(cls, percorso, recupero=False):
         """(nuova sessione | None, rapporto). Nessun effetto se non VERIFIED."""
-        rapporto = archivio.carica_documento(percorso)
+        rapporto = archivio.carica_documento(percorso, recupero)
         if not rapporto.verificato:
             return None, rapporto
         try:
             s = cls.da_documento(rapporto.documento)
-        except (ValueError, KeyError) as e:
-            codice = getattr(e, "codice", "cronologia_non_valida")
-            return None, E.RapportoVerifica(E.Stato.CORRUPT, codice)
+        except (E.EsperimentoNonValido, CronologiaNonValida) as e:
+            return None, E.rapporto_di(e)
+        except Exception:
+            return None, E.errore_interno()
         s.percorso = str(percorso)
         return s, rapporto

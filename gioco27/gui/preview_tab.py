@@ -10,6 +10,7 @@ from tkinter import ttk
 from ..core.constants import P_OPTS, J_OPTS
 from ..core.permutations import compute_T_full, kron_label
 from .i18n import tr
+from .stile import TESTO_TENUE
 
 
 class PreviewTabMixin:
@@ -144,7 +145,7 @@ class PreviewTabMixin:
         self._prev_result.tag_configure(
             "perm", font=("Consolas", 10), foreground="#333")
         self._prev_result.tag_configure(
-            "placeholder", font="GiocoHelpItalic", foreground="#8a96a3")
+            "placeholder", font="GiocoHelpItalic", foreground=TESTO_TENUE)
         self._prev_show_placeholder()
 
         return outer

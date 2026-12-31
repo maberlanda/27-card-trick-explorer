@@ -11,6 +11,10 @@
   scientifico, strumento per strumento, solo dove e' cambiato; durante
   l'applicazione la cattura e' sospesa, cosi' non nascono eventi fantasma.
 
+Un documento oltre il limite di dimensione non si salva: si puo' crearne una
+copia senza cronologia, che non sostituisce il salvataggio. Un file gia' oltre
+il limite si apre dopo una conferma e non viene mai riscritto da solo.
+
 `SessioneDialog` e' la finestra «Esperimento e cronologia»: stato
 dell'esperimento, annotazioni, file, undo/redo, elenco degli eventi e la
 successione di Procedure (L90) con replay. Solo widget testuali, nessun
@@ -22,20 +26,26 @@ from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
 from ..core import gioco_reale as gr
+from ..core.log import get_logger
+from ..diagnostica import conteggio, significato, spiega_errore, spiega_rapporto
 from ..services import archivio, esperimento as E
 from ..services import tabellone as tb
 from ..services.procedure import ProceduraGioco
 from ..services.sessione import SessioneLavoro
-from ..services.successione import Successione
+from ..services.successione import IDENTITA, Successione
 from . import livelli as _livelli
-from .i18n import tr
+from .i18n import format_integer, tr
 from .help_banner import HelpBanner
 from . import context_help
 from . import guidance
-from .dialoghi_stato import conferma_abbandono
+from .dialoghi_stato import conferma_abbandono, conferma_copia, conferma_recupero
 from .errori import per_file
 
+_log = get_logger(__name__)
 _RADICE = Path(__file__).resolve().parents[2]
+
+#: Quante discrepanze elenca il riquadro dell'esito prima di dire quante altre ce ne sono.
+MASSIMO_DISCREPANZE = 20
 
 
 def fonti_disponibili():
@@ -93,8 +103,9 @@ class SessioneMixin:
         if strumento == "laboratorio":
             return {"proprieta": dato[0], "dominio": dato[1]}
         if strumento == "successione":
-            return {"procedure": [E.procedura_in_dati(p) for p in dato.procedure],
-                    "mazzo_iniziale": None, "generatore": None} if dato.lunghezza else None
+            inp = E.successione_in_dati(dato, self._sessione.input_di("successione"))
+            # Senza procedure resta qualcosa da ricordare solo se il mazzo non e' ordinato.
+            return inp if dato.lunghezza or inp["mazzo_iniziale"] is not None else None
         raise KeyError(strumento)
 
     def _sessione_nota(self, strumento, dato=None):
@@ -105,7 +116,13 @@ class SessioneMixin:
             inp = self._sessione_leggi(strumento, dato)
         except (tk.TclError, AttributeError, ValueError):
             return None
-        evento = self._sessione.registra(strumento, inp)
+        try:
+            evento = self._sessione.registra(strumento, inp)
+        except E.EsperimentoNonValido as e:
+            # Le viste non producono input rifiutabili: se accade va detto, non perso.
+            _log.warning("%s: input non registrato (%s)", strumento, e)
+            self.status_var.set(spiega_errore(e))
+            return None
         self._sessione_aggiorna_dialog()
         return evento
 
@@ -217,7 +234,8 @@ class SessioneMixin:
             pres["origine_T"] = origine
 
     def _sessione_salva(self, percorso):
-        self._sessione_sincronizza_annotazioni()
+        # Le annotazioni le registra `salva`, che se fallisce non lascia tracce.
+        self._sessione_acquisisci_bozza()
         self._sessione_presentazione()
         self._sessione.salva(percorso, fonti_disponibili())
         self._vista_salvata = self._vista_corrente()
@@ -245,11 +263,46 @@ class SessioneMixin:
             return None
         try:
             self._sessione_salva(percorso)
+        except E.DocumentoTroppoGrande as e:
+            self._sessione_offri_copia(e, parent)
+            return None
         except (OSError, ValueError) as e:
-            messagebox.showerror(*per_file(e, percorso), parent=parent)
+            self._sessione_file_non_scritto(e, percorso, parent)
             return None
         if parent is d:
             d._scrivi(d._esito, [tr("session.saved", path=percorso)])
+        return percorso
+
+    def _sessione_file_non_scritto(self, errore, percorso, parent):
+        messagebox.showerror(*per_file(errore, percorso), parent=parent)
+
+    def _sessione_offri_copia(self, errore, parent):
+        """La sessione completa non sta nel limite: resta aperta, da salvare.
+
+        La copia e' una scelta di chi lavora e non conta come salvataggio, per
+        questo chi chiama continua a ricevere «non salvato».
+        """
+        if not conferma_copia(parent, errore, self._sessione.cronologia.numeri):
+            return None
+        percorso = filedialog.asksaveasfilename(
+            parent=parent, title=tr("session.oversize.copy"), defaultextension=".json",
+            initialfile=f"{Path(self._sessione.percorso or 'gioco27').stem}"
+                        f"{tr('session.oversize.suffix')}.json",
+            filetypes=[(tr("session.filetype"), "*.json")])
+        if not percorso:
+            return None
+        try:
+            self._sessione_presentazione()
+            self._sessione.salva_copia_senza_cronologia(percorso, fonti_disponibili())
+        except (OSError, ValueError) as e:
+            self._sessione_file_non_scritto(e, percorso, parent)
+            return None
+        messaggio = tr("session.oversize.done", path=percorso)
+        d = getattr(self, "_sessione_dialog", None)
+        if parent is d:
+            d._scrivi(d._esito, [messaggio])
+        else:
+            messagebox.showinfo(tr("session.title"), messaggio, parent=parent)
         return percorso
 
     def _vista_corrente(self):
@@ -288,7 +341,7 @@ class SessioneMixin:
         # File precedenti alla 4.1.8: la cronologia è la migliore indicazione
         # disponibile, ma non registra due calcoli con lo stesso input.
         fonti = ("explorer", "simulatore", "tavola")
-        for evento in reversed(nuova.cronologia.eventi):
+        for evento in reversed(nuova.cronologia.sintesi()["eventi"]):
             origine = evento["origine"]
             if origine in fonti and origine in stato:
                 return origine
@@ -341,8 +394,8 @@ class SessioneMixin:
                         pass
         self._sessione_aggiorna_dialog()
 
-    def _sessione_carica(self, percorso):
-        nuova, rapporto = SessioneLavoro.carica(percorso)
+    def _sessione_carica(self, percorso, recupero=False):
+        nuova, rapporto = SessioneLavoro.carica(percorso, recupero)
         if nuova is not None:
             self._sessione_adotta(nuova)
         return rapporto
@@ -392,8 +445,8 @@ class SessioneDialog(tk.Toplevel):
         self._costruisci_esperimento(nb)
         self._costruisci_cronologia(nb)
         self._costruisci_successione(nb)
-        self.bind("<Control-z>", lambda e: self.annulla())
-        self.bind("<Control-y>", lambda e: self.ripristina())
+        self.bind("<Control-z>", lambda e: self._da_tastiera(e, self.annulla))
+        self.bind("<Control-y>", lambda e: self._da_tastiera(e, self.ripristina))
         self._passo = 0
         self._aggiornando_annotazioni = False
         self._sessione_mostrata = None
@@ -429,7 +482,7 @@ class SessioneDialog(tk.Toplevel):
         self._titolo = ttk.Entry(fr, textvariable=self._titolo_var)
         self._titolo.grid(row=0, column=1, sticky="ew", pady=2)
         ttk.Label(fr, text=tr("session.field.note")).grid(row=1, column=0, sticky="nw")
-        self._nota = tk.Text(fr, height=5, wrap="word", font=("Segoe UI", 10))
+        self._nota = tk.Text(fr, height=5, wrap="word", font=("Segoe UI", 10), undo=True)
         self._nota.grid(row=1, column=1, sticky="nsew", pady=2)
         self._nota.bind("<Tab>", lambda e: (e.widget.tk_focusNext().focus_set(), "break")[1])
         self._applica_ann = ttk.Button(fr, text=tr("session.apply_annotations"),
@@ -497,9 +550,14 @@ class SessioneDialog(tk.Toplevel):
             ann = s.annotazioni_visibili
             if self._titolo_var.get() != ann["titolo"]:
                 self._titolo_var.set(ann["titolo"])
-            if self._nota.get("1.0", "end-1c") != ann["nota"]:
+            sostituita = self._nota.get("1.0", "end-1c") != ann["nota"]
+            if sostituita:
                 self._nota.delete("1.0", "end")
                 self._nota.insert("1.0", ann["nota"])
+            if sostituita or self._sessione_mostrata is not s:
+                # Ctrl+Z nella nota torna indietro in cio' che si e' scritto, non
+                # alla nota di uno stato o di un esperimento precedente.
+                self._nota.edit_reset()
             self._nota.edit_modified(False)
             self._sessione_mostrata = s
             self._annotazioni_mostrate = ann
@@ -509,8 +567,21 @@ class SessioneDialog(tk.Toplevel):
         self._aggiorna_successione()
 
     def applica_annotazioni(self):
-        self.app._sessione_sincronizza_annotazioni()
+        try:
+            self.app._sessione_sincronizza_annotazioni()
+        except E.EsperimentoNonValido as e:
+            self._scrivi(self._esito, [spiega_errore(e)])
+            return
         self.aggiorna()
+
+    def _da_tastiera(self, evento, azione):
+        """Ctrl+Z e Ctrl+Y agiscono sull'esperimento, non mentre si scrive.
+
+        In Titolo e Nota la scorciatoia appartiene al testo: la Nota annulla la
+        battitura, il Titolo non ha annullamento e la ignora.
+        """
+        if evento.widget not in (self._titolo, self._nota):
+            azione()
 
     def annulla(self):
         self.app._sessione_annulla()
@@ -534,6 +605,8 @@ class SessioneDialog(tk.Toplevel):
         if not percorso:
             return None
         r = self.app._sessione_carica(percorso)
+        if r.recuperabile and conferma_recupero(self, Path(percorso).name, r.dati):
+            r = self.app._sessione_carica(percorso, recupero=True)
         self.mostra_rapporto(r)
         self._passo = 0
         self.aggiorna()
@@ -547,17 +620,26 @@ class SessioneDialog(tk.Toplevel):
 
     def verifica(self):
         self.app._sessione_presentazione()
-        doc = self.app._sessione.documento(fonti_disponibili())
-        self.mostra_rapporto(E.verifica_testo(E.json_canonico(doc)))
+        try:
+            dati = E.json_canonico(self.app._sessione.documento(fonti_disponibili()))
+        except E.EsperimentoNonValido as e:
+            return self.mostra_rapporto(E.rapporto_di(e))
+        # Il lavoro aperto si verifica anche se e' troppo grande per salvarlo.
+        r = E.verifica_testo(dati, recupero=True)
+        massimo = E.LIMITI["byte"]
+        self.mostra_rapporto(r, () if len(dati) <= massimo else (tr(
+            "session.verify.oversize", byte=format_integer(len(dati)),
+            massimo=format_integer(massimo)),))
 
-    def mostra_rapporto(self, r):
-        righe = [tr("session.report", status=r.stato.value,
-                    meaning=tr(f"session.state.{r.stato.value.lower()}"), code=r.codice)]
-        for d in r.diagnosi[:20]:
+    def mostra_rapporto(self, r, avvisi=()):
+        righe = [tr("session.report", status=r.stato.value, meaning=significato(r),
+                    code=r.codice)]
+        righe += [x for x in (spiega_rapporto(r), conteggio(r, MASSIMO_DISCREPANZE)) if x]
+        for d in r.diagnosi[:MASSIMO_DISCREPANZE]:
             righe.append(f"  {d.voce} · {d.campo}" + (
                 "" if d.registrato is None and d.ricalcolato is None
                 else f": {d.registrato!r} ≠ {d.ricalcolato!r}"))
-        self._scrivi(self._esito, righe)
+        self._scrivi(self._esito, righe + list(avvisi))
 
     # ── cronologia ──────────────────────────────────────────────────────────
     def _costruisci_cronologia(self, nb):
@@ -577,15 +659,15 @@ class SessioneDialog(tk.Toplevel):
         nb.add(fr, text=f" {tr('session.tab.history')} ")
 
     def _aggiorna_cronologia(self):
-        c = self.app._sessione.cronologia
+        c = self.app._sessione.cronologia.sintesi()
         self._eventi.delete(0, "end")
-        for e in c.eventi:
+        for e in c["eventi"]:
             self._eventi.insert("end", tr("session.event", id=e["id"], kind=e["tipo"],
                                           origin=e["origine"], revision=e["revisione"]))
-        for e in c._annullati[::-1]:
+        for e in c["annullati"][::-1]:
             self._eventi.insert("end", "↷ " + tr("session.event", id=e["id"], kind=e["tipo"],
                                                  origin=e["origine"], revision=e["revisione"]))
-        for e in c.esterni:
+        for e in c["esterni"]:
             self._eventi.insert("end", "⤓ " + tr("session.event.external", id=e["id"],
                                                  kind=e["tipo"], name=e["dati"].get("nome", "")))
 
@@ -682,9 +764,7 @@ class SessioneDialog(tk.Toplevel):
 
     def successione(self) -> Successione:
         inp = self.app._sessione.input_di("successione")
-        if inp is None:
-            return Successione()
-        return Successione(tuple(E.procedura_da_dati(d) for d in inp["procedure"]))
+        return Successione() if inp is None else E.successione_da_dati(inp)
 
     def _registra(self, s):
         self.app._sessione_nota("successione", s)
@@ -727,8 +807,10 @@ class SessioneDialog(tk.Toplevel):
     def _mostra_tappa(self, s):
         v = s.disposizioni()[self._passo]
         self._tappa_lbl.configure(text=tr("sequence.stage", k=self._passo, n=s.lunghezza))
-        self._scrivi(self._replay, [tr("sequence.deck", k=self._passo),
-                                    " ".join(map(str, v))])
+        righe = [tr("sequence.deck", k=self._passo), " ".join(map(str, v))]
+        if s.mazzo_iniziale != IDENTITA:
+            righe += [tr("sequence.custom_deck"), " ".join(map(str, s.mazzo_iniziale))]
+        self._scrivi(self._replay, righe)
         self._stati_successione()
 
     def replay(self, verso):

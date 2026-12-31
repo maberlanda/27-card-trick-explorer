@@ -1167,6 +1167,14 @@ class Lexer:
         return tokens
 
 
+def normalizza_espressione(text: str) -> str:
+    """Il testo che si calcola davvero: senza spazi ai margini ne' etichetta «T =»."""
+    text = text.strip()
+    if text.startswith("T ="):
+        text = text[3:].strip()
+    return text
+
+
 class Parser:
     """
     Parser discendente ricorsivo per le espressioni simboliche.
@@ -1191,10 +1199,7 @@ class Parser:
         chiamante a doverlo togliere, e ogni chiamante lo faceva per conto
         suo (compartimento E — una sola grammatica, convenzioni comprese).
         """
-        text = text.strip()
-        if text.startswith("T ="):
-            text = text[3:].strip()
-        self.tokens = self.lexer.tokenize(text)
+        self.tokens = self.lexer.tokenize(normalizza_espressione(text))
         self.pos = 0
         result = self._parse_expr()
         if self._current().kind != 'EOF':
@@ -1556,6 +1561,8 @@ class Controller:
             result['error'] = tr("explorer.error.parsing", detail=e)
         except ValueError as e:
             result['error'] = tr("explorer.error.evaluation", detail=e)
+        except RecursionError:
+            result['error'] = tr("explorer.error.nesting")
         except Exception as e:
             result['error'] = tr("explorer.error.internal",
                                  detail=f"{type(e).__name__}: {e}")

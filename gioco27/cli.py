@@ -13,12 +13,18 @@ Comandi:
     selftest                  la verifica di integrita' (= --selftest)
 
 Ogni comando accetta ``--json`` (uscita macchina con codici stabili) e
-``--lang it|en`` (solo il testo umano). Codici di uscita:
+``--lang it|en`` (solo il testo umano). I comandi che leggono un esperimento
+accettano ``--recover``: legge anche i documenti oltre il limite ordinario di
+dimensione, fino a `LIMITI["byte_recupero"]`, senza modificarli. Codici di uscita:
 
-    0  successo / VERIFIED            4  MISMATCH
-    1  selftest fallito               5  INCOMPATIBLE_CONVENTION
-    2  uso errato (argparse)          6  UNSUPPORTED_SCHEMA
-    3  input non valido / CORRUPT     7  errore di scrittura
+    0  successo / VERIFIED            5  INCOMPATIBLE_CONVENTION
+    1  selftest fallito               6  UNSUPPORTED_SCHEMA
+    2  uso errato (argparse)          7  errore di scrittura
+    3  input non valido / CORRUPT     8  INTERNAL_ERROR (guasto del programma)
+    4  MISMATCH
+
+L'uscita rediretta su un file o verso un altro programma e' sempre UTF-8, senza
+BOM, anche su Windows (vedi `prepara_flussi`).
 
 I file letti sono solo quelli indicati sulla riga di comando: i percorsi o
 i nomi dentro un esperimento sono dati e non vengono mai aperti.
@@ -28,24 +34,49 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 
 from . import __version__
 from .i18n import set_language, tr
 
-__all__ = ["main", "COMANDI", "USCITA"]
+__all__ = ["main", "prepara_flussi", "COMANDI", "USCITA"]
 
 COMANDI = ("validate", "replay", "recognize", "property", "sequence", "export",
            "compare", "selftest")
 
 USCITA = {"OK": 0, "SELFTEST": 1, "USAGE": 2, "INVALID": 3, "MISMATCH": 4,
-          "INCOMPATIBLE_CONVENTION": 5, "UNSUPPORTED_SCHEMA": 6, "WRITE_ERROR": 7}
+          "INCOMPATIBLE_CONVENTION": 5, "UNSUPPORTED_SCHEMA": 6, "WRITE_ERROR": 7,
+          "INTERNAL_ERROR": 8}
+
+
+def prepara_flussi() -> None:
+    """UTF-8 per stdout e stderr quando non vanno a una console.
+
+    Con l'uscita rediretta Python su Windows usa la codifica ANSI del sistema,
+    che non ha Γ, ≠ o ✗: la scrittura falliva e il codice di uscita diventava 1.
+    Una scelta esplicita con PYTHONIOENCODING resta valida; in ogni caso un
+    carattere non rappresentabile diventa una sequenza di escape e non cambia
+    mai il codice di uscita. Riguarda solo il processo: si chiama nei punti di
+    ingresso, non in `main`.
+    """
+    for flusso in (sys.stdout, sys.stderr):
+        # None nell'eseguibile senza console; altri oggetti se qualcuno li ha sostituiti.
+        if not hasattr(flusso, "reconfigure"):
+            continue
+        try:
+            if flusso.isatty() or os.environ.get("PYTHONIOENCODING"):
+                flusso.reconfigure(errors="backslashreplace")
+            else:
+                flusso.reconfigure(encoding="utf-8", errors="backslashreplace")
+        except (OSError, ValueError):            # flusso chiuso o gia' staccato
+            continue
 
 
 def _codice_uscita(stato) -> int:
     from .services.esperimento import Stato
     return {Stato.VERIFIED: 0, Stato.MISMATCH: 4, Stato.INCOMPATIBLE_CONVENTION: 5,
-            Stato.UNSUPPORTED_SCHEMA: 6, Stato.CORRUPT: 3}[stato]
+            Stato.UNSUPPORTED_SCHEMA: 6, Stato.CORRUPT: 3, Stato.INTERNAL_ERROR: 8}[stato]
 
 
 class _Uscita:
@@ -82,11 +113,16 @@ def _parser():
         sp.add_argument("--json", action="store_true", help=tr("cli.help.json"))
         sp.add_argument("--lang", choices=("it", "en"), default=None)
 
+    def recupero(sp):
+        sp.add_argument("--recover", action="store_true", help=tr("cli.help.recover"))
+
     sp = sub.add_parser("validate", help=tr("cli.help.validate"), description=tr("cli.help.validate"))
     sp.add_argument("file")
+    recupero(sp)
     comune(sp)
     sp = sub.add_parser("replay", help=tr("cli.help.replay"), description=tr("cli.help.replay"))
     sp.add_argument("file")
+    recupero(sp)
     comune(sp)
     sp = sub.add_parser("recognize", help=tr("cli.help.recognize"), description=tr("cli.help.recognize"))
     sp.add_argument("T", nargs="+")
@@ -112,10 +148,12 @@ def _parser():
     sp.add_argument("--what", required=True,
                     choices=("successione", "replay", "cronologia", "proprieta", "mapping"),
                     help=tr("cli.help.what"))
+    recupero(sp)
     comune(sp)
     sp = sub.add_parser("compare", help=tr("cli.help.compare"), description=tr("cli.help.compare"))
     sp.add_argument("a")
     sp.add_argument("b")
+    recupero(sp)
     comune(sp)
     sp = sub.add_parser("selftest", help=tr("cli.help.selftest"), description=tr("cli.help.selftest"))
     comune(sp)
@@ -123,9 +161,13 @@ def _parser():
 
 
 def _salva(doc, percorso, out):
-    from .services import archivio
+    from .diagnostica import spiega_errore
+    from .services import archivio, esperimento as E
     try:
         archivio.salva_documento(doc, percorso)
+    except E.EsperimentoNonValido as e:
+        return out.fine(USCITA["INVALID"], "INVALID", {"codice": e.codice, "dati": e.dati},
+                        spiega_errore(e))
     except OSError:
         return out.fine(USCITA["WRITE_ERROR"], "WRITE_ERROR",
                         messaggio=tr("cli.error.write", path=percorso))
@@ -133,17 +175,30 @@ def _salva(doc, percorso, out):
 
 
 def _rapporto_json(r):
-    return {"stato": r.stato.value, "codice": r.codice,
+    return {"stato": r.stato.value, "codice": r.codice, "categoria": r.categoria, "dati": r.dati,
             "diagnosi": [{"voce": d.voce, "campo": d.campo, "registrato": d.registrato,
                           "ricalcolato": d.ricalcolato} for d in r.diagnosi]}
 
 
+def _righe_esito(r):
+    """Esito, spiegazione e, se il file e' solo troppo grande, come leggerlo."""
+    from .diagnostica import conteggio, spiega_rapporto
+    righe = [tr("cli.status", status=r.stato.value, code=r.codice), spiega_rapporto(r),
+             tr("cli.recover.hint") if r.recuperabile else "", conteggio(r)]
+    return [x for x in righe if x]
+
+
+def _rifiuto(r, out):
+    return out.fine(_codice_uscita(r.stato), r.stato.value, _rapporto_json(r),
+                    "\n".join(_righe_esito(r)))
+
+
 def _cmd_validate(a, out, replay=False):
     from .services import archivio, esperimento as E
-    r = archivio.carica_documento(a.file)
+    r = archivio.carica_documento(a.file, a.recover)
     codice = _codice_uscita(r.stato)
     ris = _rapporto_json(r)
-    righe = [tr("cli.status", status=r.stato.value, code=r.codice)]
+    righe = _righe_esito(r)
     righe += [f"  {d.voce} {d.campo}" + ("" if d.registrato is None and d.ricalcolato is None
                                          else f": {d.registrato!r} ≠ {d.ricalcolato!r}")
               for d in r.diagnosi]
@@ -259,10 +314,9 @@ def _cmd_sequence(a, out):
 
 def _cmd_export(a, out):
     from .services import archivio, esperimento as E
-    r = archivio.carica_documento(a.file)
+    r = archivio.carica_documento(a.file, a.recover)
     if not r.verificato:
-        return out.fine(_codice_uscita(r.stato), r.stato.value, _rapporto_json(r),
-                        tr("cli.status", status=r.stato.value, code=r.codice))
+        return _rifiuto(r, out)
     doc = r.documento
     voci = {v["strumento"]: v for v in doc["voci"]}
     try:
@@ -291,11 +345,10 @@ def _cmd_export(a, out):
 
 def _cmd_compare(a, out):
     from .services import archivio, esperimento as E
-    ra, rb = archivio.carica_documento(a.a), archivio.carica_documento(a.b)
+    ra, rb = (archivio.carica_documento(f, a.recover) for f in (a.a, a.b))
     for r in (ra, rb):
         if r.documento is None:
-            return out.fine(_codice_uscita(r.stato), r.stato.value, _rapporto_json(r),
-                            tr("cli.status", status=r.stato.value, code=r.codice))
+            return _rifiuto(r, out)
     c = E.confronta(ra.documento, rb.documento)
     ris = {"codici": list(c.codici), "verifica": [ra.stato.value, rb.stato.value],
            "dettagli": [{"campo": k, "a": x, "b": y} for k, x, y in c.dettagli]}
@@ -340,11 +393,22 @@ def main(argv=None, flusso=None) -> int:
     comandi = {"validate": _cmd_validate, "recognize": _cmd_recognize,
                "property": _cmd_property, "sequence": _cmd_sequence,
                "export": _cmd_export, "compare": _cmd_compare, "selftest": _cmd_selftest}
-    if a.comando == "replay":
-        return _cmd_validate(a, out, replay=True)
-    return comandi[a.comando](a, out)
+    try:
+        if a.comando == "replay":
+            return _cmd_validate(a, out, replay=True)
+        return comandi[a.comando](a, out)
+    except BrokenPipeError:                         # chi leggeva ha smesso di leggere
+        raise
+    except Exception:
+        # Un guasto non deve sembrare un selftest fallito (1) ne' un documento
+        # sbagliato (3, 4): ha il suo codice, e i dettagli vanno nel log.
+        from .core.log import get_logger, percorso_log
+        get_logger("cli").exception("Comando %s interrotto", a.comando)
+        return out.fine(USCITA["INTERNAL_ERROR"], "INTERNAL_ERROR",
+                        messaggio=tr("cli.error.internal", path=percorso_log()))
 
 
 def main_console() -> None:
     """Entry point installato `gioco27-cli` (console): esce col codice di `main`."""
+    prepara_flussi()
     sys.exit(main())

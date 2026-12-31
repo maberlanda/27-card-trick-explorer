@@ -1,0 +1,51 @@
+# Versioni esatte usate per costruire cio' che si distribuisce (tools/pacchetto.py).
+# Python 3.12.16, Windows a 64 bit. Per usare il programma basta requirements.txt.
+#
+#     pip install --require-hashes --only-binary :all: -r requirements-pacchetto.txt
+#
+# Le impronte sono quelle pubblicate da PyPI. Cambiare una versione significa
+# rifare la verifica del pacchetto: vedi docs/PACCHETTI.md.
+
+# Librerie incorporate nell'eseguibile
+numpy==2.5.5 ; sys_platform == "win32" \
+    --hash=sha256:919eb420662b0b4ba34889df503f3d5329775b0c1d5f7e5f5af4fba8315b1e30
+reportlab==5.1.3 ; sys_platform == "win32" \
+    --hash=sha256:1e2f6879aa1c62c329620f2658204a2bf48dd4203d03d2b221b43aa466deb372
+openpyxl==3.1.5 ; sys_platform == "win32" \
+    --hash=sha256:5282c12b107bffeef825f4617dc029afaf41d0ea60823bbb665ef3079dc79de2
+et-xmlfile==2.0.0 ; sys_platform == "win32" \
+    --hash=sha256:7a91720bc756843502c3b7504c77b8fe44217c85c537d85037f0f536151b2caa
+pypdf==7.3.1 ; sys_platform == "win32" \
+    --hash=sha256:2068a8b29c28e498eb1c1fe531c53ef8f9be323252cb42fb9b3d1d3190ea91c3
+pikepdf==10.18.4 ; sys_platform == "win32" \
+    --hash=sha256:ebb5f825f5eaf4f444771055921b83a715b8ce60ad4f62381819dda989ee656c
+lxml==6.2.1 ; sys_platform == "win32" \
+    --hash=sha256:104de12ae0c6fae326225dd5f4b04e73226378acab0e4656b151515a7ab8fff7
+pillow==13.0.0 ; sys_platform == "win32" \
+    --hash=sha256:ff3fe9eb621fbb9db4c4be33ab946f6bac5f98ab50ca8d3260503653656c961b
+charset-normalizer==3.5.3 ; sys_platform == "win32" \
+    --hash=sha256:40b2ba91f0851aa864994b3c7022e4d96d09026717e6a72e44410d6fb3a74a13
+
+# Costruzione dell'eseguibile
+pyinstaller==6.22.3 ; sys_platform == "win32" \
+    --hash=sha256:500bd58c7bf7e584a8435adccbd763a0b918d5c12b08d74ff50fd79b2915458b
+pyinstaller-hooks-contrib==2026.11 ; sys_platform == "win32" \
+    --hash=sha256:20709535dc4e30d19b1767097ce622f40e12c3112b88d084a1289d01f1183f1b
+altgraph==0.17.5 ; sys_platform == "win32" \
+    --hash=sha256:f3a22400bce1b0c701683820ac4f3b159cd301acab067c51c653e06961600597
+pefile==2024.8.26 ; sys_platform == "win32" \
+    --hash=sha256:76f8b485dcd3b1bb8166f1128d395fa3d87af26360c2358fb75b80019b957c6f
+pywin32-ctypes==0.2.3 ; sys_platform == "win32" \
+    --hash=sha256:8a1513379d709975552d202d942d9837758905c8d01eb82b8bcc30918929e7b8
+
+# Costruzione di sdist e wheel, su qualsiasi sistema
+build==1.6.1 \
+    --hash=sha256:ecd351a4be9d35a9eaaba244a7687143c9c7d4aea6ac964e7e7ddab20cbcf4e7
+setuptools==84.2.1 \
+    --hash=sha256:ca140b45d5325a9478f880e351484f62fef15f336462e449ca0c03c873d589c2
+packaging==26.4 \
+    --hash=sha256:81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2
+pyproject-hooks==1.3.3 \
+    --hash=sha256:5fc53fdac9f7bd63fbcdc868fb5f90b4784d78a53a3d3388cd738b807441a20b
+colorama==0.4.6 ; sys_platform == "win32" \
+    --hash=sha256:4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6

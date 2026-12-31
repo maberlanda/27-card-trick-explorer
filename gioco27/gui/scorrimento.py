@@ -29,7 +29,14 @@ guardia impedisce che quel cambiamento rientri su se stesso — il ciclo classic
 import tkinter as tk
 from tkinter import ttk
 
-__all__ = ["AreaScorrevole"]
+__all__ = ["AreaScorrevole", "area_di"]
+
+
+def area_di(widget):
+    """L'area scorrevole che contiene `widget`, o None."""
+    while widget is not None and not isinstance(widget, AreaScorrevole):
+        widget = widget.master
+    return widget
 
 
 class AreaScorrevole(ttk.Frame):
@@ -180,6 +187,27 @@ class AreaScorrevole(ttk.Frame):
         `<Configure>`: chi aggiorna il contenuto lo chiede qui, esplicitamente.
         """
         self._aggiorna()
+
+    def porta_in_vista(self, *widget, margine=6):
+        """Scorre il minimo necessario perche' tutti i `widget` siano visibili.
+
+        Se insieme non ci stanno, si parte dall'alto del primo.
+        """
+        self.update_idletasks()
+        self.ricalcola()
+        base = self.contenuto.winfo_rooty()
+        alto = min(w.winfo_rooty() for w in widget) - base - margine
+        basso = max(w.winfo_rooty() + w.winfo_height() for w in widget) - base + margine
+        vista = self._tela.winfo_height()
+        inizio = self._tela.canvasy(0)
+        if alto < inizio or basso - alto > vista:
+            nuovo = alto
+        elif basso > inizio + vista:
+            nuovo = basso - vista
+        else:
+            return
+        altezza = max(self.contenuto.winfo_reqheight(), vista)
+        self._tela.yview_moveto(max(0, nuovo) / altezza)
 
     # ── per i test ───────────────────────────────────────────────────────────
 

@@ -195,7 +195,7 @@ def test_b7_pdf_oltre_limite_rifiutato_prima_di_canvas_e_input(name, tmp_path,
     with pytest.raises(parallel.ExportTooLarge) as exc:
         getattr(combinations, name)(dest, _free_filters())
     assert exc.value.requested == 5_159_780_352
-    assert exc.value.limit == parallel.MAX_EXPORT_ITEMS
+    assert exc.value.limit == parallel.MAX_MATRIX_PDF_PAGES
     assert dest.read_bytes() == b"precedente"
     assert len(list(tmp_path.iterdir())) == 1
 
@@ -209,7 +209,7 @@ def test_b7_soglia_identica_fra_ingressi(name, offset, tmp_path, monkeypatch):
     def canvas(*args, **kwargs):
         raise CanvasReached()
 
-    total = parallel.MAX_EXPORT_ITEMS + offset
+    total = parallel.MAX_MATRIX_PDF_PAGES + offset
     counter = "count_combinations_ex" if "_ex" in name else "count_combinations"
     monkeypatch.setattr(combinations, counter, lambda filters: total)
     monkeypatch.setattr(combinations, "_new_canvas", canvas)

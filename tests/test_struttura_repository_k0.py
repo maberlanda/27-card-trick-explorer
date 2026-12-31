@@ -22,6 +22,7 @@ RADICE_AMMESSA = {
     "pyproject.toml", "requirements-dev.txt", "requirements.txt", "tests",
     "gioco27.spec",        # K (N04): ricetta PyInstaller ufficiale, versionata
     "MANIFEST.in",         # K: contenuto esplicito della sdist
+    "requirements-pacchetto.txt",   # versioni esatte e impronte della distribuzione
     ".github",             # K: workflow di CI
 }
 PDF_UTENTE = ("Articolo.pdf", "LIBRO_MAIN.pdf")
@@ -53,7 +54,7 @@ def test_documentazione_classificata(tracciati):
     documenti = {p for p in tracciati if p.startswith("docs/")}
     corrente = ("docs/audits/", "docs/decisions/", "docs/release/", "docs/matematica/")
     archivio = ("docs/archive/audits/", "docs/archive/compartments/", "docs/archive/releases/")
-    indici = {"docs/README.md", "docs/archive/README.md"}
+    indici = {"docs/README.md", "docs/archive/README.md", "docs/PACCHETTI.md"}
     assert indici <= documenti
     assert all(p in indici or p.startswith(corrente + archivio) for p in documenti)
     assert all(p.startswith(archivio) for p in documenti if p.endswith("_CLOSED.md"))

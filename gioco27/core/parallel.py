@@ -98,6 +98,18 @@ MIN_ITEMS_PER_WORKER = 8
 #: risultante sarebbe comunque inutilizzabile.
 MAX_EXPORT_ITEMS = 20_000_000
 
+#: PDF delle matrici: a differenza del CSV, le pagine restano in memoria fino
+#: alla scrittura finale, quindi il limite nasce dalla memoria e non dal tempo.
+#: Consumi misurati fra 1.296 e 5.184 pagine, crescita lineare: 41-52 KB di
+#: memoria e 5-6,8 KB di disco per pagina. Si usano i valori piu' alti.
+MEMORIA_PAGINA_PDF = 52_000
+DISCO_PAGINA_PDF = 6_800
+#: Quanto puo' occupare il processo principale: 1 GB. Con otto core i sette
+#: processi di lavoro aggiungono circa 0,5 GB: in tutto 1,5 GB, sostenibili su
+#: un computer comune con 8 GB di memoria.
+MEMORIA_PDF_MATRICI = 1_000_000_000
+MAX_MATRIX_PDF_PAGES = MEMORIA_PDF_MATRICI // MEMORIA_PAGINA_PDF    # 19.230
+
 # Limite per blocco, indipendente dal totale dell'export. Con la finestra
 # predefinita vengono preparati al massimo 3 * n_workers * MAX_CHUNK_ITEMS
 # elementi prima del primo risultato (per almeno due worker).
@@ -133,7 +145,7 @@ def _check_cancelled(annullato, fatti=0, totale=0):
 
 
 class ExportTooLarge(RuntimeError):
-    """L'export richiesto supera MAX_EXPORT_ITEMS: rifiutato prima di iniziare."""
+    """L'export richiesto supera il suo limite: rifiutato prima di iniziare."""
 
     def __init__(self, requested, limit=MAX_EXPORT_ITEMS):
         self.requested = requested
@@ -144,10 +156,10 @@ class ExportTooLarge(RuntimeError):
             "di lasciarlo su «*».".format(requested, limit))
 
 
-def check_export_size(total):
+def check_export_size(total, limit=MAX_EXPORT_ITEMS):
     """Solleva ExportTooLarge se `total` supera il limite di sicurezza."""
-    if total > MAX_EXPORT_ITEMS:
-        raise ExportTooLarge(total)
+    if total > limit:
+        raise ExportTooLarge(total, limit)
 
 
 def chunked(iterable, size):

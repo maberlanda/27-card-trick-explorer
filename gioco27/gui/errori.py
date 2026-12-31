@@ -25,6 +25,8 @@ from ..core.combinations import FiltroNonValido
 from ..core.config import ConfigNonSalvata
 from ..core.dominio import PermutazioneNonValida
 from ..core.log import get_logger
+from ..diagnostica import spiega_errore
+from ..services.esperimento import EsperimentoNonValido
 from .i18n import format_integer, tr
 
 __all__ = ["per_utente", "per_file", "motivo_di", "diagnostica_import",
@@ -182,7 +184,8 @@ def per_file(exc, percorso, titolo=None):
     if libreria:
         return _messaggio_dipendenza(libreria)
 
-    dettaglio = str(exc)
+    # Un documento rifiutato prima di scriverlo porta un codice, non una frase.
+    dettaglio = spiega_errore(exc) if isinstance(exc, EsperimentoNonValido) else str(exc)
     nome = os.path.basename(str(percorso)) if percorso else ""
     if nome:
         messaggio = _testo("errore.file.scrittura", dettaglio,

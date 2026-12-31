@@ -1,0 +1,27 @@
+name: Python del pacchetto Windows
+description: >-
+  Ambiente nuovo con l'interprete e le librerie bloccate di requirements-pacchetto.txt,
+  gli stessi nelle prove su Windows e nella costruzione dello ZIP.
+runs:
+  using: composite
+  steps:
+    - name: Interprete e librerie bloccate
+      shell: pwsh
+      run: |
+        $ErrorActionPreference = 'Stop'; $PSNativeCommandUseErrorActionPreference = $true
+        $versione = python -c "import sys; sys.path.insert(0, 'tools'); import pacchetto; print(pacchetto.PYTHON)"
+        python -m pip install "uv==0.13.15"
+        python -m uv venv --python $versione --python-preference only-managed --seed "$env:RUNNER_TEMP\ambiente"
+        $python = "$env:RUNNER_TEMP\ambiente\Scripts\python.exe"
+        & $python -m pip install --require-hashes --only-binary :all: -r requirements-pacchetto.txt
+        & $python -m pip check
+        "$env:RUNNER_TEMP\ambiente\Scripts" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+    - name: Schermo di dimensioni ordinarie per le prove con finestra
+      shell: powershell
+      run: |
+        # Il runner parte da 1024x768; se il comando manca le prove usano quello schermo.
+        if (Get-Command Set-DisplayResolution -ErrorAction SilentlyContinue) {
+          Set-DisplayResolution -Width 1920 -Height 1080 -Force
+        }
+        Add-Type -AssemblyName System.Windows.Forms
+        "Schermo: $([System.Windows.Forms.Screen]::PrimaryScreen.Bounds)"

@@ -5,7 +5,7 @@ import numpy as np
 
 from ..core.espressione import ParseError, traccia_simulazione
 from .i18n import tr
-from . import guidance
+from . import guidance, stile
 
 class ShuffleViewerFrame(ttk.Frame):
     """
@@ -14,7 +14,7 @@ class ShuffleViewerFrame(ttk.Frame):
     """
 
     _CLR_NORMAL   = "#FFFFFF"
-    _CLR_MOVED    = "#FFF59D"
+    _CLR_MOVED    = stile.EVIDENZA
     _CLR_MSC_HDR  = "#1565C0"
     _CLR_KRON_HDR = "#2E7D32"
     _CLR_DONE     = "#1B5E20"
@@ -45,7 +45,7 @@ class ShuffleViewerFrame(ttk.Frame):
                   foreground="#1a3a5c").grid(row=0, column=0, padx=(0, 6))
         self._formula_lbl = ttk.Label(
             top, text=tr("shuffle.no_formula"),
-            font=("Courier New", 9), foreground="#888",
+            font=("Courier New", 9), foreground=stile.TESTO_TENUE,
             wraplength=760, justify="left", anchor="w")
         self._formula_lbl.grid(row=0, column=1, sticky="ew")
         ttk.Button(top, text=f"\u2b06  {tr('shuffle.load_explorer')}",
@@ -86,7 +86,8 @@ class ShuffleViewerFrame(ttk.Frame):
                 lbl = tk.Label(gf, text="—",
                                font=("Courier New", 9, "bold"),
                                width=5, relief="solid", borderwidth=1,
-                               bg=self._CLR_NORMAL, padx=3, pady=3,
+                               bg=self._CLR_NORMAL, fg=stile.TESTO,
+                               padx=3, pady=3,
                                anchor="center")
                 lbl.grid(row=row + 1, column=col, padx=2, pady=1,
                          sticky="nsew")
@@ -106,13 +107,14 @@ class ShuffleViewerFrame(ttk.Frame):
         self._vec_text.grid(row=0, column=0, columnspan=2,
                              sticky="ew", pady=(0, 4))
         self._vec_text.tag_configure(
-            "pos",  foreground="#888", font=("Courier New", 8))
+            "pos",  foreground=stile.TESTO_TENUE, font=("Courier New", 8))
         self._vec_text.tag_configure(
             "card", foreground="#1a3a5c", font=("Courier New", 9, "bold"))
         self._vec_text.tag_configure(
-            "mv",   foreground="#B8520A", font=("Courier New", 9, "bold"))
+            "mv",   foreground=stile.MOSSO, underline=True,
+            font=("Courier New", 9, "bold"))
         self._vec_text.tag_configure(
-            "blank", foreground="#cccccc", font=("Courier New", 9))
+            "blank", foreground=stile.TESTO_TENUE, font=("Courier New", 9))
 
         ttk.Label(vf, text=tr("shuffle.step_history"),
                   font=("Segoe UI", 9, "bold"),
@@ -155,7 +157,7 @@ class ShuffleViewerFrame(ttk.Frame):
             lbl = tk.Label(inv_row_f, text="·",
                            font=("Courier New", 8, "bold"),
                            width=3, relief="solid", borderwidth=1,
-                           bg="#F0F0F0", fg="#aaa",
+                           bg="#F0F0F0", fg=stile.TESTO_TENUE,
                            padx=1, pady=3, anchor="center")
             lbl.grid(row=0, column=v, padx=1, pady=2, sticky="nsew")
             self._inv_labels.append(lbl)
@@ -481,7 +483,7 @@ class ShuffleViewerFrame(ttk.Frame):
             for label in row:
                 label.configure(text="—", bg=self._CLR_NORMAL)
         for label in self._inv_labels:
-            label.configure(text="·", bg="#F0F0F0", fg="#555")
+            label.configure(text="·", bg="#F0F0F0", fg=stile.TESTO_TENUE)
         for text in (self._vec_text, self._log_text):
             text.configure(state="normal")
             text.delete("1.0", "end")
@@ -590,9 +592,10 @@ class ShuffleViewerFrame(ttk.Frame):
             for col in range(3):
                 pos  = col * 9 + row
                 card = int(deck[pos])
-                bg   = self._CLR_MOVED if pos in changed else self._CLR_NORMAL
+                mossa = pos in changed
                 self._cell_labels[row][col].configure(
-                    text=f"C{card:02d}", bg=bg)
+                    text=f"{stile.SEGNO_MOSSA if mossa else ''}C{card:02d}",
+                    bg=self._CLR_MOVED if mossa else self._CLR_NORMAL)
 
     def _redraw_vector(self, deck, changed, deck_before=None, card_step=False):
         """Disegna il vettore mazzo.
@@ -627,7 +630,7 @@ class ShuffleViewerFrame(ttk.Frame):
         """
         _CLR_EMPTY   = "#F0F0F0"
         _CLR_DONE    = "#D6EDD6"   # verde chiaro — rivelata
-        _CLR_CURRENT = self._CLR_MOVED   # arancione — appena mossa
+        _CLR_CURRENT = self._CLR_MOVED   # giallo, con il segno • — appena mossa
 
         if deck_final is None:
             deck_final = deck
@@ -641,9 +644,10 @@ class ShuffleViewerFrame(ttk.Frame):
                 revealed = True
 
             if not revealed:
-                lbl.configure(text="·", bg=_CLR_EMPTY, fg="#aaa")
+                lbl.configure(text="·", bg=_CLR_EMPTY, fg=stile.TESTO_TENUE)
             elif pos in changed:
-                lbl.configure(text=f"{final_card:02d}", bg=_CLR_CURRENT, fg="white")
+                lbl.configure(text=f"{stile.SEGNO_MOSSA}{final_card:02d}",
+                              bg=_CLR_CURRENT, fg=stile.TESTO)
             else:
                 lbl.configure(text=f"{final_card:02d}", bg=_CLR_DONE, fg="#1a5c1a")
 

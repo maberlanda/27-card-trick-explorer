@@ -275,7 +275,7 @@ def test_sottotab_di_cicli_e_distribuzione_documentati(guida_norm):
 
 def test_limiti_export_citati_correttamente(guida):
     """I numeri dei limiti nella Guida devono essere quelli del codice."""
-    from gioco27.core.parallel import MAX_EXPORT_ITEMS
+    from gioco27.core.parallel import MAX_EXPORT_ITEMS, MAX_MATRIX_PDF_PAGES
     from gioco27.core.detail_pdf import MAX_DETAIL_COMBOS
 
     def formato(n):
@@ -283,6 +283,8 @@ def test_limiti_export_citati_correttamente(guida):
 
     assert formato(MAX_EXPORT_ITEMS) in guida, \
         f"la Guida non cita il limite reale {formato(MAX_EXPORT_ITEMS)}"
+    assert formato(MAX_MATRIX_PDF_PAGES) in guida, \
+        f"la Guida non cita il limite reale {formato(MAX_MATRIX_PDF_PAGES)}"
     assert formato(MAX_DETAIL_COMBOS) in guida, \
         f"la Guida non cita il limite reale {formato(MAX_DETAIL_COMBOS)}"
 

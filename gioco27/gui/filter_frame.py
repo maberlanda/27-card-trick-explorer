@@ -6,6 +6,7 @@ from ..core.constants import P_OPTS, J_OPTS, ANY
 from .tooltip import attach as _tip
 from .i18n import tr
 from . import context_help
+from .stile import SFONDO_J, SFONDO_P
 
 # Descrizioni in parole semplici delle 6 permutazioni P (su S=sinistra,
 # C=centro, D=destra) e delle 2 orientazioni J.
@@ -69,6 +70,7 @@ class FilterFrame(ttk.LabelFrame):
         self._j_row_widgets = []      # widget J1 e J2 da disabilitare
         self._caselle = {}            # nome → [Checkbutton] (per i test e M01)
         self._combo = {}
+        self._inclusi = {}            # nome → (etichetta «n di m inclusi», sfondo)
         # M01: guardia contro la ricorsione quando il pannello riaccende da se'
         # l'ultima casella tolta.
         self._riallineando = False
@@ -114,10 +116,11 @@ class FilterFrame(ttk.LabelFrame):
 
         # ── Intestazione colonne P ─────────────────────────────────────────
         hdr = ("Segoe UI", 9, "bold")
-        ttk.Label(p_frame, text="",      width=4).grid(row=0, column=0)
         ttk.Label(p_frame, text=tr("filter.fixed"), font=hdr,
+                  background=SFONDO_P,
                   width=13, anchor="center").grid(row=0, column=1, padx=6)
         ttk.Label(p_frame, text=tr("filter.or_select"),
+                  background=SFONDO_P,
                   font=hdr).grid(row=0, column=2, columnspan=7,
                   padx=4, sticky="w")
 
@@ -160,10 +163,11 @@ class FilterFrame(ttk.LabelFrame):
             row=1, column=0, columnspan=6, sticky="ew", pady=(0, 6))
 
         # ── Intestazione colonne J ─────────────────────────────────────────
-        ttk.Label(j_frame, text="",      width=4).grid(row=2, column=0)
         ttk.Label(j_frame, text=tr("filter.fixed"), font=hdr,
+                  background=SFONDO_J,
                   width=10, anchor="center").grid(row=2, column=1, padx=6)
         ttk.Label(j_frame, text=tr("filter.values"),
+                  background=SFONDO_J,
                   font=hdr).grid(row=2, column=2, columnspan=3,
                   padx=4, sticky="w")
 
@@ -185,9 +189,10 @@ class FilterFrame(ttk.LabelFrame):
         Ritorna lista dei widget (per abilitazione/disabilitazione J1/J2).
         """
         widgets = []
+        sfondo = SFONDO_P if name.startswith("P") else SFONDO_J
 
         lbl = ttk.Label(parent, text=name,
-                        font=("Consolas", 11, "bold"),
+                        font=("Consolas", 11, "bold"), background=sfondo,
                         foreground=lbl_fg, width=4, anchor="e")
         lbl.grid(row=row, column=0, sticky="e", padx=(4, 2), pady=5)
         widgets.append(lbl)
@@ -231,8 +236,27 @@ class FilterFrame(ttk.LabelFrame):
         self._vars[name] = (dvar, bvars)
         self._caselle[name] = caselle
         self._combo[name] = combo
+        # Lo stato detto a parole: non dipende dal segno nella casella.
+        inclusi = ttk.Label(parent, font=("Segoe UI", 9), background=sfondo,
+                            foreground=lbl_fg)
+        inclusi.grid(row=row, column=2 + len(opts), padx=(8, 4), sticky="w")
+        self._inclusi[name] = inclusi
+        self._scrivi_inclusi(name)
         dvar.trace_add("write", lambda *_: self._aggiorna_disponibilita())
         return widgets
+
+    def _scrivi_inclusi(self, name):
+        """«n di m inclusi», tenendo conto del valore fisso e di J uniformi."""
+        fisso, caselle = self._vars[name]
+        uniformi = getattr(self, "_j_uniform_var", None)
+        if name in ("J1", "J2") and uniformi is not None and uniformi.get():
+            testo = tr("filter.included.uniform")
+        elif fisso.get() != ANY:
+            testo = tr("filter.included.fixed", value=fisso.get())
+        else:
+            testo = tr("filter.included", count=sum(bv.get() for _, bv in caselle),
+                       total=len(caselle))
+        self._inclusi[name].configure(text=testo)
 
     def _aggiorna_disponibilita(self):
         uniform = self._j_uniform_var.get()
@@ -248,6 +272,7 @@ class FilterFrame(ttk.LabelFrame):
                     tr("filter.option.tooltip", option=option, description=tr(desc)))
             _tip(self._combo[name], tr("ux4.uniform.reason") if locked else
                  tr("filter.combo.tooltip", name=name))
+            self._scrivi_inclusi(name)
         fixed_names = [name for name, (fixed, _) in self._vars.items() if fixed.get() != ANY]
         self._nota_lbl.configure(text=tr("filter.never_empty.note") +
                                  ("\n" + tr("ux4.fixed.reason") if fixed_names else ""))
@@ -290,6 +315,7 @@ class FilterFrame(ttk.LabelFrame):
                 self._riallineando = False
         if self._riallineando:
             return                    # la notifica la manda la chiamata esterna
+        self._scrivi_inclusi(name)
         if self._on_change:
             self._on_change()
 

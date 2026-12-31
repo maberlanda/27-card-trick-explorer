@@ -16,7 +16,7 @@ import pytest
 import gioco27
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSIONE = "4.1.8"
+VERSIONE = "4.1.9"
 PDF_FONTE = ("LIBRO_MAIN.pdf", "Articolo.pdf")
 FIXTURE_313 = ROOT / "tests" / "fixtures" / "esperimento_j1_programma_3.1.3.json"
 
@@ -154,6 +154,12 @@ def _requisiti(nome):
             for r in righe if r.strip() and not r.strip().startswith(("#", "-r"))}
 
 
+def _righe_requisiti(nome):
+    righe = (ROOT / nome).read_text(encoding="utf-8").splitlines()
+    return {re.sub(r"\s", "", re.split("[#;]", r)[0]) for r in righe
+            if r.strip() and not r.strip().startswith(("#", "-r"))}
+
+
 def test_dipendenze_coerenti():
     progetto = _pyproject()["project"]
     extra = progetto["optional-dependencies"]
@@ -166,6 +172,10 @@ def test_dipendenze_coerenti():
     assert _requisiti("requirements.txt") == nomi(progetto["dependencies"]) | nomi(extra["export"])
     assert _requisiti("requirements-dev.txt") == nomi(extra["test"]) | nomi(extra["build"])
     assert "-r requirements.txt" in (ROOT / "requirements-dev.txt").read_text(encoding="utf-8")
+    # anche le versioni: controlla_requisiti.py le legge da requirements*.txt
+    senza_spazi = lambda voci: {re.sub(r"\s", "", v.split(";")[0]) for v in voci}
+    assert _righe_requisiti("requirements.txt") == senza_spazi(progetto["dependencies"] + extra["export"])
+    assert _righe_requisiti("requirements-dev.txt") == senza_spazi(extra["test"] + extra["build"])
     # tkinter e' della distribuzione Python, non una wheel
     assert "tkinter" not in json.dumps(progetto).lower()
 
@@ -193,7 +203,9 @@ def test_ogni_import_esterno_e_dichiarato():
             elif (isinstance(n, ast.Call) and getattr(n.func, "attr", "") == "importorskip"
                   and n.args and isinstance(n.args[0], ast.Constant)):
                 importati.add(n.args[0].value.split(".")[0])
-    esterni = importati - std - {"gioco27", "conftest", "tools"}
+    # Un modulo di prova puo' riusare gli aiuti di un altro: non e' una libreria.
+    prove = {p.stem for p in (ROOT / "tests").glob("test_*.py")}
+    esterni = importati - std - {"gioco27", "conftest", "tools", "pacchetto"} - prove
     assert esterni - dichiarate == set(), esterni - dichiarate
     # 'build' e PyInstaller servono agli strumenti, non al codice
     assert dichiarate - esterni <= {"build", "PyInstaller", "PIL"}, dichiarate - esterni
@@ -206,11 +218,66 @@ def test_requires_python_e_diagnostica_allineati():
     assert "PYTHON_MINIMO = (3, 10)" in src
 
 
-def test_controlla_requisiti_non_e_fatale_per_gli_opzionali(monkeypatch, capsys):
+def _controlla_requisiti():
     import importlib.util
     spec = importlib.util.spec_from_file_location("controlla_requisiti", ROOT / "controlla_requisiti.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
+    return mod
+
+
+def test_controlla_requisiti_segue_i_file_delle_dipendenze():
+    """Nomi, obbligatorieta' e versioni non hanno un secondo elenco che possa divergere."""
+    mod = _controlla_requisiti()
+    progetto = _pyproject()["project"]
+    obbligatorie = {n for _i, n, serve, _d in mod.DEPS if serve and n}
+    assert obbligatorie == {re.split(r"[<>=!~ ;]", v)[0] for v in progetto["dependencies"]}
+    assert {n for _i, n, _s, _d in mod.DEPS if n} == _requisiti("requirements.txt")
+    letti = {n + ",".join(c + v for c, v in vv) for n, vv in mod.vincoli().items()}
+    assert letti == _righe_requisiti("requirements.txt") | _righe_requisiti("requirements-dev.txt")
+
+
+BUONE = {"numpy": "1.24.2", "reportlab": "4.4", "openpyxl": "3.0", "pypdf": "6.1rc1",
+         "pikepdf": "10.13.0.post1"}
+
+
+@pytest.mark.parametrize("cambi,tk,codice,detto", [
+    ({}, True, 0, ()),                                        # tutto a posto: nessuna parola
+    ({"numpy": "1.21"}, True, 0, ()),                         # esattamente la minima
+    ({"numpy": None}, True, 3, ("numpy (manca): serve >=1.21", sys.executable)),
+    ({"numpy": "1.20.9"}, True, 3, ("numpy 1.20.9: serve >=1.21",)),
+    ({"numpy": "1.9"}, True, 3, ("numpy 1.9",)),              # 9 < 21: numeri, non testo
+    ({"numpy": None}, False, 3, ("numpy (manca)",)),          # prima cio' che pip puo' risolvere
+    ({}, False, 4, ("tkinter",)),
+    ({"reportlab": None, "pypdf": "2.12"}, True, 0,
+     ("facoltative", "reportlab (manca)", "pypdf 2.12: serve >=3.0", "si avvia comunque")),
+])
+def test_controllo_all_avvio(monkeypatch, capsys, cambi, tk, codice, detto):
+    mod = _controlla_requisiti()
+    versioni = {**BUONE, **cambi}
+    monkeypatch.setattr(mod, "_installata", versioni.get)
+    monkeypatch.setattr(mod.importlib.util, "find_spec", lambda imp: (
+        type("Spec", (), {"origin": "x"}) if imp == "tkinter" and tk else None))
+    monkeypatch.setattr(mod, "_prova", lambda imp: pytest.fail("l'avvio non importa le librerie"))
+    assert mod.main(["--avvio"]) == codice
+    uscita = capsys.readouterr()
+    assert uscita.out == "", "stdout appartiene al programma"
+    assert bool(uscita.err) == bool(detto) and all(d in uscita.err for d in detto), uscita.err
+
+
+def test_controllo_completo_distingue_versione_e_libreria_guasta(monkeypatch, capsys):
+    mod = _controlla_requisiti()
+    monkeypatch.setattr(mod, "_installata", {**BUONE, "numpy": "1.19", "pypdf": "2.0"}.get)
+    monkeypatch.setattr(mod.importlib.util, "find_spec", lambda imp: type("Spec", (), {"origin": "x"}))
+    monkeypatch.setattr(mod, "_prova", lambda imp: None if imp == "openpyxl" else sys)
+    assert mod.main([]) == 1
+    testo = capsys.readouterr().out
+    assert '"numpy>=1.21"' in testo and '"pypdf>=3.0"' in testo
+    assert "pip install openpyxl --force-reinstall" in testo and "Tutto a posto" not in testo
+
+
+def test_controlla_requisiti_non_e_fatale_per_gli_opzionali(monkeypatch, capsys):
+    mod = _controlla_requisiti()
     reale = mod._prova
     monkeypatch.setattr(mod, "_prova", lambda imp: None if imp in (
         "reportlab", "openpyxl", "pypdf", "pikepdf", "pytest", "build") else reale(imp))
@@ -255,6 +322,10 @@ def test_avvia_bat_robusto():
     assert "py -3" in testo and testo.index("py -3") < testo.index('python -c')
     assert "sys.version_info >= (3, 10)" in testo
     assert "controlla_requisiti.py" in testo and 'cd /d "%~dp0"' in testo
+    # Il controllo precede l'avvio; si installa nello stesso interprete e solo dopo la domanda.
+    assert testo.index("%GIOCO27_PY% controlla_requisiti.py --avvio") < testo.index("%GIOCO27_PY% gioco27.py")
+    assert testo.index("choice /C SN") < testo.index("%GIOCO27_PY% -m pip install -r requirements.txt")
+    assert "numpy" not in testo, "l'elenco delle librerie sta in requirements.txt"
     assert not re.search(r"[A-Za-z]:\\\\(Users|Python|Program)", testo)
     assert "*.bat text eol=crlf" in (ROOT / ".gitattributes").read_text(encoding="utf-8")
     for et in re.findall(r"goto :(\w+)", testo):

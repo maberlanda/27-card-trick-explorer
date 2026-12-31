@@ -32,7 +32,8 @@ from __future__ import annotations
 import copy
 from typing import List, Optional
 
-from .esperimento import LIMITI, json_canonico, sha256
+from .esperimento import (LIMITI, EsperimentoNonValido, controlla_catena, json_canonico,
+                          sha256)
 
 __all__ = ["Cronologia", "stato_vuoto", "CronologiaNonValida"]
 
@@ -83,11 +84,25 @@ class Cronologia:
     def esterni(self):
         return tuple(copy.deepcopy(self._esterni))
 
+    def sintesi(self) -> dict:
+        """Le tre pile senza gli stati: per elencarle non serve copiarli."""
+        def voce(e):
+            return {k: copy.deepcopy(e[k]) for k in ("id", "tipo", "origine", "revisione", "dati")}
+        return {"eventi": [voce(e) for e in self._eventi],
+                "annullati": [voce(e) for e in self._annullati],
+                "esterni": [voce(e) for e in self._esterni]}
+
     def puo_annullare(self) -> bool:
         return bool(self._eventi)
 
     def puo_ripristinare(self) -> bool:
         return bool(self._annullati)
+
+    @property
+    def numeri(self) -> dict:
+        """Quanti passi si possono annullare, ripristinare, e quanti sono esterni."""
+        return {"annullabili": len(self._eventi), "ripristinabili": len(self._annullati),
+                "esterni": len(self._esterni)}
 
     @property
     def modificata(self) -> bool:
@@ -143,6 +158,15 @@ class Cronologia:
             (self._esterni if len(self._esterni) > len(self._eventi) else self._eventi).pop(0)
 
     # ── persistenza ─────────────────────────────────────────────────────────
+    def istantanea(self) -> tuple:
+        """Per tornare indietro se un salvataggio non riesce (gli eventi non cambiano)."""
+        return (self._corrente, list(self._eventi), list(self._annullati), list(self._esterni),
+                self._prossimo, self._salvato)
+
+    def torna_a(self, istantanea: tuple) -> None:
+        (self._corrente, self._eventi, self._annullati, self._esterni,
+         self._prossimo, self._salvato) = istantanea
+
     def a_dati(self) -> dict:
         return {"eventi": copy.deepcopy(self._eventi),
                 "annullati": copy.deepcopy(self._annullati),
@@ -152,25 +176,14 @@ class Cronologia:
     @classmethod
     def da_dati(cls, dati: dict, stato_corrente: dict):
         """Ricostruisce la cronologia e controlla che sia coerente con lo stato."""
+        try:
+            controlla_catena(dati, stato_corrente)
+        except EsperimentoNonValido as e:
+            raise CronologiaNonValida(e.codice, percorso=e.percorso) from None
         c = cls(stato_corrente, revisione=dati["revisione"])
-        eventi, annullati = dati["eventi"], dati["annullati"]
-        tutti = eventi + annullati + dati["esterni"]
-        ids = [e["id"] for e in tutti]
-        if len(set(ids)) != len(ids):
-            raise CronologiaNonValida("id_duplicati")
-        for e in eventi + annullati:
-            if not e["reversibile"] or e["prima"] is None or e["dopo"] is None:
-                raise CronologiaNonValida("evento_non_reversibile", id=e["id"])
-        for e in dati["esterni"]:
-            if e["reversibile"]:
-                raise CronologiaNonValida("evento_esterno_reversibile", id=e["id"])
-        if eventi and _digest(eventi[-1]["dopo"]) != _digest(stato_corrente):
-            raise CronologiaNonValida("stato_incoerente")
-        if not eventi and annullati and _digest(annullati[-1]["prima"]) != _digest(stato_corrente):
-            raise CronologiaNonValida("stato_incoerente")
-        c._eventi = copy.deepcopy(eventi)
-        c._annullati = copy.deepcopy(annullati)
+        c._eventi = copy.deepcopy(dati["eventi"])
+        c._annullati = copy.deepcopy(dati["annullati"])
         c._esterni = copy.deepcopy(dati["esterni"])
-        c._prossimo = max(ids, default=0) + 1
+        c._prossimo = max((e["id"] for e in c._eventi + c._annullati + c._esterni), default=0) + 1
         c._salvato = _digest(stato_corrente)
         return c

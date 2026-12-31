@@ -26,6 +26,7 @@ La [4.1.2 interna](release/NOTE_VERSIONE_4.1.2.md) aggiunge il Cayley di H e le 
    La [4.1.6](release/NOTE_VERSIONE_4.1.6.md) introduce il percorso guidato sulle matrici delle fibre.
    La [4.1.7](release/NOTE_VERSIONE_4.1.7.md) lo pubblica con gli aiuti estesi scorrevoli.
    La [4.1.8](release/NOTE_VERSIONE_4.1.8.md) corregge errori invisibili, esportazione, sessioni e riga di comando.
+   La [4.1.9](release/NOTE_VERSIONE_4.1.9.md) protegge le sessioni grandi, rende più leggibili finestra e Pratica e verifica il pacchetto per Windows.
 3. L'[audit della roadmap](audits/AUDIT_ROADMAP_4x.md) censisce le capacità
    disponibili al 5 ottobre 2026 e propone un diverso raggruppamento di alcune attività.
    Per le decisioni recepite vale la roadmap corrente. Prima di aprire una voce, confrontare
@@ -52,6 +53,9 @@ La [4.1.2 interna](release/NOTE_VERSIONE_4.1.2.md) aggiunge il Cayley di H e le 
 Il codice applicativo è in `gioco27/`, i test e le fixture sono in `tests/`
 e il benchmark manuale è in [tools/](../tools/benchmark_k.py).
 
+[Pacchetti e pubblicazione](PACCHETTI.md) spiega come si costruiscono, si provano e si
+pubblicano i file di una release, quali sistemi sono collaudati e quali licenze contengono.
+
 ## Guida e aiuto sul web
 
 Per ogni modifica visibile all'utente, aggiornare insieme l'Aiuto contestuale
@@ -63,4 +67,5 @@ generate con `python -m pytest -q tests/test_help_web.py tests/test_guida_alline
 `build/help-web/`. Apri `build/help-web/index.html` per consultarle anche
 offline. L’esportazione usa i testi dell’app e conserva l’indice, i
 collegamenti agli argomenti e il passaggio fra italiano e inglese.
-Gli aggiornamenti ai testi su `main` avviano la pubblicazione su GitHub Pages.
+La Guida pubblica corrisponde sempre all'ultima release: si aggiorna quando se ne pubblica
+una nuova, non con le modifiche su `main`.

@@ -41,11 +41,20 @@ from typing import List, Tuple, Union
 
 from ..i18n import tr
 from .algebra import (AlgebraEngine, Evaluator, ParseError, Parser,
-                      SymbolicExpr)
+                      SymbolicExpr, normalizza_espressione)
 
 __all__ = ["ParseError", "EspressioneNonSimulabile", "PassoEsecuzione",
            "TracciaEsecuzione", "analizza", "permutazione_di",
-           "traccia_simulazione"]
+           "traccia_simulazione", "LIMITE_ESPRESSIONE", "lunghezza_espressione"]
+
+#: Caratteri ammessi in un'espressione dell'Explorer: lo stesso limite vale per
+#: il calcolo, la registrazione nella sessione e la lettura di un esperimento.
+LIMITE_ESPRESSIONE = 4096
+
+
+def lunghezza_espressione(testo: str) -> int:
+    """I caratteri che contano per `LIMITE_ESPRESSIONE`: quelli letti dal parser."""
+    return len(normalizza_espressione(testo))
 
 
 class EspressioneNonSimulabile(ValueError):

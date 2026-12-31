@@ -6,7 +6,13 @@
 
 Estrai tutto lo ZIP e avvia `Gioco27/Gioco27.exe`. Python è incluso.
 
-**[Novità della 4.1.8](docs/release/NOTE_VERSIONE_4.1.8.md)** — Gli errori imprevisti
+**[4.1.9 in preparazione](docs/release/NOTE_VERSIONE_4.1.9.md)** — Una sessione troppo
+grande non sostituisce più il file precedente, e quelle già scritte si recuperano.
+La Pratica chiede i gesti senza suggerire la risposta. I testi sono più leggibili e
+`avvia.bat` propone di installare le librerie mancanti. Il pacchetto per Windows
+contiene le licenze e l'inventario dei componenti.
+
+**[Dalla 4.1.8](docs/release/NOTE_VERSIONE_4.1.8.md)** — Gli errori imprevisti
 lasciano una traccia nel log, l'esportazione per il libretto usa nomi e formule
 corretti, le sessioni ripristinano la trasformazione corrente e la sottoscheda
 dell'Explorer. La verifica delle decomposizioni avviene in background.
@@ -37,7 +43,7 @@ integrata** organizzata come percorso (scheda «Inizia qui»).
 > In **Riepilogo filtri** puoi esplorare fino a 5.159.780.352 combinazioni
 > per numero oppure scegliere una delle T ottenute e aprire il primo esempio.
 >
-> Apri **Cicli → Classi di Γ** per confrontare
+> Apri **Cicli → Classi laterali di H in Γ** per confrontare
 > le tre classi da 216 trasformazioni. **Gruppo H** mostra il grafo di Cayley
 > del sottogruppo. **Espandi** offre lo schermo intero con **F11**.
 > In un diagramma premi **F1** per leggere i simboli e provare un esempio.
@@ -78,8 +84,9 @@ integrata** organizzata come percorso (scheda «Inizia qui»).
   mostra anche tutto ciò che mostrano i precedenti; cambiare livello non
   cambia i calcoli.
 * **Simulatore e Pratica** — il trucco passo per passo, la vista esecutore a
-  schermo intero, la pratica con conseguenze reali, errori fisici e recupero,
-  lo spettatore con la carta ignota.
+  schermo intero, la pratica dei gesti del mago con punteggio, quella con
+  conseguenze reali, errori fisici e recupero, lo spettatore con la carta
+  ignota.
 * **Tavola 216 e tabellone ternario** — righe, cifre, flussi delle carte,
   procedure equivalenti.
 * **Explorer** — espressioni simboliche, forma canonica, decomposizioni,
@@ -95,8 +102,15 @@ integrata** organizzata come percorso (scheda «Inizia qui»).
   Con lo schema 1 la fonte si deduce dalla cronologia, talvolta ambigua.
   Lo schema 2 memorizza la fonte esplicita, i fattori calcolati di Anteprima
   o l’assenza di T. Richiede la 4.1.8 (la 4.1.7 indica UNSUPPORTED_SCHEMA).
+  Un file occupa al massimo **5 MiB**. Una sessione più grande non sostituisce
+  il file precedente: puoi crearne una copia senza cronologia, che conserva lo
+  stato corrente e le annotazioni. Un documento più grande scritto da una
+  versione precedente si apre dopo una conferma, fino a **32 MiB**, senza
+  modificare l’originale. Un’espressione ha al massimo 4 096 caratteri.
 * **Riga di comando** — `validate`, `replay`, `recognize`, `property`,
   `sequence`, `export`, `compare`, `selftest`, senza interfaccia grafica.
+  `--recover` legge i documenti oltre 5 MiB. L’uscita 8 (`INTERNAL_ERROR`)
+  indica un guasto del programma, non un file danneggiato (3, `CORRUPT`).
 * **Export** — CSV, PDF matriciale, PDF dettagliato delle configurazioni, Excel, LaTeX, SVG,
   HTML (protocollo), TXT, JSON.
 
@@ -104,15 +118,22 @@ Il menu Genera offre **PDF matriciale** (tre stadi affiancati, matrici, riepilog
 
 ## Requisiti
 
-* **Python 3.10 o superiore** (certificato 3.10–3.14).
+Il pacchetto per Windows contiene già Python e tutte le librerie: non serve altro.
+È provato su Windows 11 a 64 bit. Per eseguire i sorgenti servono:
+
+* **Python 3.10 o superiore**. La suite corre su Ubuntu con le versioni 3.10–3.14;
+  su Windows con la 3.12, la stessa del pacchetto.
 * **numpy** — l'unica dipendenza obbligatoria.
 * **tkinter / Tk** per l'interfaccia grafica: fa parte di Python
-  (Windows/macOS da python.org, opzione «tcl/tk») o del sistema (Linux:
+  (python.org, opzione «tcl/tk») o del sistema (Linux:
   `sudo apt install python3-tk`); non si installa con pip. Senza Tk funziona
   la riga di comando.
 * Facoltative, solo per gli export: `reportlab` (PDF), `openpyxl` (Excel),
   `pypdf` e `pikepdf` (unione e deduplica dei PDF). Senza, il programma parte
   e l'export interessato dice quale libreria manca.
+
+Windows 10, macOS e altre distribuzioni Linux dovrebbero funzionare, ma non sono
+stati collaudati.
 
 Verifica dell'ambiente:
 
@@ -132,6 +153,8 @@ oppure come pacchetto:
 
 Politica: `pyproject.toml` è la fonte delle dipendenze; `requirements.txt`
 installa runtime + export, `requirements-dev.txt` aggiunge test e build.
+`requirements-pacchetto.txt` serve solo a costruire la distribuzione, con versioni
+esatte e impronte.
 
 ## Avvio
 
@@ -141,6 +164,43 @@ installa runtime + export, `requirements-dev.txt` aggiunge test e build.
     gioco27-cli --help         # riga di comando, dopo pip install
     python -m gioco27 --help   # riga di comando dal sorgente
     python -m gioco27 --version
+
+Prima di avviare il programma, `avvia.bat` controlla senza rete le librerie e le
+versioni richieste da `requirements.txt`. Se una indispensabile manca o è troppo
+vecchia, chiede se installarle nello stesso Python; senza consenso non installa
+nulla. Le facoltative sono soltanto segnalate.
+
+## Riga di comando
+
+I comandi non aprono finestre. Con `--json` l'uscita è adatta a un altro programma;
+senza, è un testo in italiano o in inglese (`--lang en`). Il risultato si legge dal
+codice di uscita:
+
+| Codice | Significato |
+|---|---|
+| 0 | Riuscito; per un documento, verificato |
+| 1 | Il controllo di integrità ha trovato un errore |
+| 2 | Comando scritto in modo errato |
+| 3 | Dati o documento non validi |
+| 4 | Documento leggibile, ma diverso dal ricalcolo |
+| 5 | Convenzioni matematiche diverse |
+| 6 | Versione del formato non supportata |
+| 7 | File non scrivibile |
+| 8 | Guasto interno del programma, descritto nel log |
+
+`avvia.bat` seguito da un comando restituisce lo stesso codice.
+
+L'uscita rediretta è in UTF-8 senza BOM su tutti i sistemi; la variabile
+`PYTHONIOENCODING`, se impostata, ha la precedenza. In una console si usa la codifica
+della console. Un carattere che la codifica scelta non possiede appare come sequenza
+`\u….` e non cambia il codice di uscita.
+
+Windows PowerShell 5.1 rilegge e riscrive ciò che si redirige con `>`: per conservare
+gli accenti e le lettere greche eseguire prima
+`[Console]::OutputEncoding = [Text.Encoding]::UTF8`, oppure usare il Prompt dei comandi.
+
+`Gioco27.exe` accetta gli stessi comandi ma non ha una console: l'uscita si vede solo
+se rediretta.
 
 ## Verifica di integrità
 
@@ -189,17 +249,24 @@ La ricetta PyInstaller `gioco27.spec` è versionata; include i font DejaVu con
 la loro licenza e la licenza del programma, mai i PDF delle fonti. Una build
 per Windows va prodotta su Windows.
 
-Il controllo del bundle Windows avvia l'interfaccia e genera un PDF
-matriciale e un PDF dettagliato di prova. Richiede un desktop disponibile
-e le dipendenze di export.
+I file che si pubblicano si costruiscono e si provano con `tools/pacchetto.py`,
+che fissa le versioni, raccoglie le licenze di tutti i componenti e calcola le
+impronte: vedi [Pacchetti e pubblicazione](docs/PACCHETTI.md).
+
+Il collaudo dell'eseguibile apre la finestra, esporta PDF ed Excel, usa più
+processi, salva e riapre una sessione. Richiede un desktop disponibile e le
+dipendenze di export.
 
     .\dist\Gioco27\Gioco27.exe --smoke-gui
 
 ## Limiti degli export
 
 Con i filtri su «*» le combinazioni sono 1 728³ = 5 159 780 352: gli export
-rifiutano subito i lavori oltre 20 milioni di elementi (200.000 per il PDF
-dettagliato), spiegando come restringere i filtri. CSV e PDF standard/esteso
+rifiutano subito i lavori oltre il proprio limite, spiegando come restringere
+i filtri: 20 milioni di righe per il CSV, 19.230 pagine per il PDF matriciale
+(circa 1 GB di memoria e 131 MB su disco) e 200.000 combinazioni per il PDF
+dettagliato. Prima di creare un PDF matriciale di oltre 500 pagine il programma
+mostra la dimensione stimata e la memoria necessaria. CSV e PDF standard/esteso
 generano le combinazioni a flusso; il parallelismo limita i blocchi in volo.
 Il PDF dettagliato mantiene invece combinazioni e annotazioni globali per
 l'ordinamento e l'elenco delle trasposte. Le strutture interne delle librerie
@@ -225,7 +292,8 @@ ed estensione `.json` o `.pkl`.
   216 (l'alias `appartiene_a_G`) o il nome tecnico `classe_estesa` per Γ
   (anche come chiave JSON degli esperimenti, per compatibilità); i testi per
   l'utente e gli export usano H e Γ.
-* L'eseguibile Windows è distribuito con la relativa GitHub Release.
+* L'eseguibile Windows è distribuito con la relativa GitHub Release. Non è firmato:
+  al primo avvio Windows può mostrare un avviso.
 
 ## Visualizzazioni strutturali
 
@@ -234,14 +302,14 @@ una trasformazione in Anteprima o Explorer, apri **Cicli → Posizioni** per il 
 orbite oppure **Cicli → Fibre** per il trasporto tra fibre, le somme e la
 ricostruzione dei fattori locali. Entrambe offrono una versione testuale e
 l'export SVG. Nella scheda Cicli puoi anche esplorare il grafo di Cayley di H,
-le classi di Γ e i prefissi in tre modalità. [Roadmap 4.x](docs/release/ROADMAP_4.x.md)
+le classi laterali di H in Γ e i prefissi in tre modalità. [Roadmap 4.x](docs/release/ROADMAP_4.x.md)
 
 ## Documentazione
 
 La Guida completa è integrata nel programma. La documentazione di progetto
 (audit, decisioni, chiusure dei compartimenti, note di versione) è in
 `docs/` — vedi `docs/README.md`; le note correnti sono in
-`docs/release/NOTE_VERSIONE_4.1.8.md`. Autore e assistenza al progetto sono
+`docs/release/NOTE_VERSIONE_4.1.9.md`. Autore e assistenza al progetto sono
 indicati in `CONTRIBUTORS.md`.
 
 ## Licenza
@@ -251,3 +319,5 @@ Copyright © 2026 Maurizio Berlanda.
 Il software è distribuito sotto GNU General Public License v3.0 (SPDX
 `GPL-3.0-only`, file `LICENSE`). I font DejaVu inclusi in `gioco27/assets/`
 hanno una licenza propria, riportata in `gioco27/assets/LICENSE-DejaVu.txt`.
+Il pacchetto per Windows incorpora anche Python e altri componenti: le loro
+licenze sono nella cartella `LICENZE/` dello ZIP, con versioni e sorgenti.

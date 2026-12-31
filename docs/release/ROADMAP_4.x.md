@@ -27,7 +27,22 @@
   con gli aiuti estesi scorrevoli anche al 300%. La 4.1.6 resta un tag intermedio.
 - **[4.1.8](NOTE_VERSIONE_4.1.8.md)** — manutenzione: errori imprevisti nel log, export
   per il libretto, oggetti Tk e thread, cache delle decomposizioni, sessioni e CLI.
-- **Prossima tappa** — §1.6, confronto dei grafi ottenuti con generatori diversi.
+- **[4.1.9](NOTE_VERSIONE_4.1.9.md)** — consolidamento che chiude la serie 4.1: sessioni
+  grandi, leggibilità e Pratica, installazione delle librerie, pacchetto Windows
+  verificato (§4.6, §4.7). Nessuna funzione matematica nuova.
+- **Prossima tappa** — §1.6, generatori, sottogruppi e confronto dei grafi. Apre la 4.2.0.
+
+### Stato delle voci alla 4.1.9
+
+| | Completate | Parziali | Future |
+|---|---|---|---|
+| **1. Visualizzazione e grafi** | M0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.7, 1.8, 1.10 | 1.6, 1.9, 1.11 | – |
+| **2. Estensioni matematiche** | 2.5 | 2.1, 2.3, 2.4, 2.6, 2.7 | 2.2, 2.8, 2.9 |
+| **3. Wreath product e tutor** | – | – | 3.1, 3.2, 3.3, 3.4 |
+| **4. Manutenzione** | 4.1, 4.2, 4.3, 4.5, 4.6, 4.7 | 4.8 | – |
+
+Le voci 1.12, 3.5 e 4.4 sono regole di lavoro sempre valide. «Completata» indica
+l'obiettivo descritto nella sezione: gli ampliamenti già decisi sono segnalati lì.
 
 Questo documento raccoglie gli sviluppi pianificati dopo la
 [4.0.3](../archive/releases/NOTE_VERSIONE_4.0.3.md) di *Gioco delle 27 carte*.
@@ -241,6 +256,19 @@ I grafi di Schreier possono mostrare l'azione dei generatori sulle
 posizioni, quando la distinzione dal grafo di Cayley è utile alla lettura.
 La funzione ha carattere esplorativo e usa le definizioni del gioco.
 
+**Stato: parziale, prossima priorità matematica (4.2.0).** La finestra di Cayley offre
+quattro scelte di generatori di $H$ e calcola, in forma testuale, il sottogruppo
+generato da due elementi. Restano da realizzare:
+
+- scelta libera dei generatori in $H$ e in $\Gamma$, con elementi raggiungibili,
+  componenti, ordine, distanze, diametro e una parola per ogni elemento;
+- confronto fra due insiemi di generatori;
+- centralizzatori, stabilizzatori e sottogruppo generato da un elemento;
+- orbite delle 27 posizioni sotto i generatori scelti;
+- archi invertiti per $T^{-1}$ nella Vista Posizioni (§1.9).
+
+Nessuna di queste parti richiede la definizione di $\mathcal S_F$ (§2.1).
+
 ## 1.7 Vista Fibre — Struttura digitale
 
 Aggiungere una vista dedicata alle fibre
@@ -417,6 +445,11 @@ Funzioni possibili:
 - statistiche;
 - collegamento con il grafo delle transizioni.
 
+**Stato: parziale.** Il Laboratorio conta i prefissi di uno, due e tre stadi con
+molteplicità e classe laterale. La famiglia sarà consultabile soltanto dopo averne
+acquisito dal libro la definizione e averla verificata. Fino ad allora la voce resta
+sospesa e nessun'altra ne dipende.
+
 ## 2.2 Forma canonica del rovesciamento globale $J$
 
 Valutare una rappresentazione strutturale:
@@ -481,6 +514,10 @@ S_3^3\rtimes\langle\tau\rangle,
 Eventuali ampliamenti riguardano i collegamenti tra la forma normale,
 la classe laterale e gli strumenti di analisi delle Procedure.
 
+**Ampliamento previsto (4.2.0): ricerca per proprietà.** Nella Tavola 216, condizioni su
+ordine, segno, punti fissi e destinazione di una o più carte. L'estensione della ricerca
+e delle classi di coniugio a tutto $\Gamma$ segue nella linea 4.2.
+
 ## 2.6 Procedure equivalenti
 
 Approfondire la distinzione fra:
@@ -495,6 +532,11 @@ Possibili strumenti:
 - ricerca inversa trasformazione → Procedure;
 - filtri;
 - rappresentazione grafica delle equivalenze.
+
+**Stato: parziale.** Il confronto dei prefissi mostra una sola Procedura equivalente.
+Per la 4.2.0 sono previsti l'elenco delle 8 Procedure di una trasformazione, quello delle
+64 che portano una carta in una posizione e il confronto fra due Procedure, con il punto
+in cui si separano e quello in cui tornano a coincidere.
 
 ## 2.7 Dominio Kronecker esteso su 27 carte
 
@@ -558,7 +600,8 @@ Prima dell'implementazione devono essere definiti con precisione:
 - interfaccia;
 - limiti computazionali.
 
-Può richiedere una release maggiore o un ramo sperimentale.
+Può richiedere una release maggiore o un ramo sperimentale. Il primo passo è un
+prototipo separato, di solo calcolo, che non modifica il programma.
 
 ## 2.9 Caso rettangolare
 
@@ -714,8 +757,10 @@ Il workflow Windows esegue i selftest sull'eseguibile e verifica l'avvio
 della GUI e la produzione dei due PDF delle configurazioni. Verifica anche
 le licenze del programma e del font e l'assenza dei PDF fonte.
 
-Estendere la copertura a export XLSX, multiprocessing e caricamento e
-salvataggio delle sessioni.
+**Stato: completata nella 4.1.9.** La verifica estrae lo ZIP da distribuire e avvia quel
+file senza Python nel `PATH`. Copre anche export XLSX, multiprocessing, salvataggio e
+riapertura di una sessione e licenze di tutti i componenti
+([Pacchetti e pubblicazione](../PACCHETTI.md)).
 
 ## 4.7 Script di build e pulizia
 
@@ -727,6 +772,9 @@ Valutare script dedicati per:
 - ZIP Windows;
 - SHA-256;
 - riepilogo artefatti.
+
+**Stato: completata nella 4.1.9** con `tools/pacchetto.py`, che usa sempre cartelle nuove:
+la pulizia di `build/` e `dist/` non serve al pacchetto e resta manuale.
 
 ## 4.8 Automazione della release
 
@@ -743,6 +791,10 @@ Possibile workflow futuro a partire da un tag stabile:
 9. caricamento degli asset nella GitHub Release.
 
 La pubblicazione definitiva deve comunque restare sotto controllo dell'autore.
+
+**Stato: parziale.** Dalla 4.1.9 il workflow comprende i punti da 1 a 8: prova i file e li
+riunisce in un solo artefatto, che non esiste se un controllo fallisce. Resta il punto 9,
+con una bozza di release preparata a ogni etichetta e pubblicata dall'autore.
 
 ---
 
@@ -853,16 +905,28 @@ Le versioni successive devono, per quanto possibile:
 4. **Vista Gruppo:** milestone successiva della linea 4.1.x, da sviluppare
    progressivamente a partire dal Cayley di $H$.
 
+I primi tre punti sono completati. Della Vista Gruppo sono completati il Cayley di $H$,
+le classi laterali e i prefissi; il confronto fra generatori (§1.6) passa alla 4.2.0.
+
 ## 4.2
 
-1. $\mathcal S_F$ esplicita;
-2. eventuali approfondimenti analitici nel Laboratorio delle fibre (§2.4);
-3. eventuali usi ulteriori di $\Lambda_{i,u}$ (§2.3);
-4. forma canonica di $J$;
-5. equivalenze fra Procedure;
-6. dominio Kronecker esteso su 27 carte;
-7. valutazione di $b^m$;
-8. valutazione del caso rettangolare.
+Per la 4.2.0:
+
+1. generatori, sottogruppi e confronto dei grafi (§1.6);
+2. ricerca per proprietà (§2.5);
+3. equivalenze fra Procedure (§2.6).
+
+Se il lavoro è troppo ampio per una sola versione, vale quest'ordine di precedenza.
+
+In seguito, con numerazione da stabilire:
+
+4. conteggio esatto ed esportazione nell'Analisi, dominio Kronecker esteso su 27 carte (§2.7);
+5. proprietà e classi di coniugio in tutto $\Gamma$ (§2.5);
+6. $\mathcal S_F$ esplicita (§2.1), quando la definizione è acquisita e verificata;
+7. forma canonica di $J$ e notazione più breve per potenze e inversa (§2.2);
+8. eventuali approfondimenti analitici nel Laboratorio delle fibre (§2.4), con gli usi
+   ulteriori di $\Lambda_{i,u}$ (§2.3);
+9. valutazione di $b^m$ (§2.8) e del caso rettangolare (§2.9), in un prototipo separato.
 
 ## 4.3
 
@@ -876,12 +940,15 @@ Le versioni successive devono, per quanto possibile:
 
 Priorità alta:
 
-- automazione build/release.
+- automazione build/release: costruzione e collaudo completati nella 4.1.9, resta la
+  bozza automatica della release (§4.8).
 
 Priorità media:
 
 - valutare la sincronizzazione della directory dopo il salvataggio;
-- test più completi del bundle Windows.
+- test più completi del bundle Windows: completati nella 4.1.9 (§4.6);
+- icona del programma e illustrazioni dei gesti;
+- disposizione su schermi piccoli o ingranditi.
 
 ---
 
@@ -934,6 +1001,9 @@ linea 4.1.x.
 ## 4.2.0
 
 Apertura quando si introduce almeno una nuova capacità matematica o analitica strutturale, non soltanto una nuova rappresentazione grafica.
+
+Il sottogruppo generato in $\Gamma$ (§1.6) e la ricerca per proprietà (§2.5) soddisfano
+questo criterio.
 
 ## 4.3.0
 

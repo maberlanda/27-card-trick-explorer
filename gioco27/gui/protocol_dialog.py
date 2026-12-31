@@ -119,11 +119,10 @@ def pulisci_protocolli_vecchi(ore=ORE_DI_CONSERVAZIONE, adesso=None):
 from ..core.constants import PERM3
 from ..core.analysis import cycle_decomposition, order_of
 from ..core.kronecker import decomposition_perm, decomposition_context
+from .stile import AVVISO, TINTE_CICLI
 
-# Palette per i cicli (riusa i colori del tab Cicli)
-_CYCLE_COLORS = ["#4E79A7", "#E15759", "#59A14F", "#B07AA1", "#F28E2B",
-                 "#76B7B2", "#EDC948", "#FF9DA7", "#9C755F", "#1F77B4",
-                 "#D62728", "#2CA02C", "#9467BD", "#8C564B", "#E377C2"]
+# Le stesse tinte della scheda Cicli: qui il testo e' bianco sulla tinta
+_CYCLE_COLORS = TINTE_CICLI
 
 # Descrizione fisica dei sei elementi GEN3 (come ordine di raccolta colonne)
 _GEN3_INFO = {
@@ -328,7 +327,7 @@ def generate_protocol_html(T_data: dict, options: dict = None) -> str:
     .lvl    { margin: 4px 0 4px 22px; font-size: 0.92em; }
     .lvl li { margin: 3px 0; }
     .ok     { color: #1a7a1a; font-size: 0.9em; margin-top: 6px; }
-    .warn   { color: #B26A00; font-size: 0.9em; margin-top: 6px; }
+    .warn   { color: #8A5000; font-size: 0.9em; margin-top: 6px; }
     .cyc    { font-family: monospace; font-size: 0.95em; margin: 3px 0; }
     .cyc .c { padding: 1px 6px; border-radius: 4px; color: #fff;
               margin-right: 6px; display: inline-block; }
@@ -528,7 +527,7 @@ class ProtocolDialog(tk.Toplevel):
             ttk.Label(self,
                       text=tr("protocol.no_decompositions"),
                       font=("Segoe UI", 9, "italic"),
-                      foreground="#B26A00",
+                      foreground=AVVISO,
                       padding=(16, 4, 16, 4)).pack(anchor="w")
 
         ttk.Separator(self).pack(fill="x")

@@ -74,6 +74,7 @@ class RiconoscimentoFrame(ttk.Frame):
         self._fornisci_T = fornisci_T or (lambda: None)
         self._pi = None
         self._mazzi = None
+        self._guide_dai_mazzi = False    # le guide mostrate vengono dai due mazzi
         self._esempi = _esempi()
         self.columnconfigure(0, weight=1)
         self._costruisci_ingresso()
@@ -94,6 +95,7 @@ class RiconoscimentoFrame(ttk.Frame):
 
     def reset(self):
         self._pi = self._mazzi = None
+        self._guide_dai_mazzi = False
         self._fibre_btn.state(["disabled"])
         self._modo_var.set(MODO_PERM)
         self._verso_var.set(rc.AVANTI)
@@ -334,9 +336,16 @@ class RiconoscimentoFrame(ttk.Frame):
             self._mostra_errore(self._testo_errore(e))
             self._pi = self._mazzi = None
             self._fibre_btn.state(["disabled"])
-            self._esito_lbl.configure(text=tr("recognition.idle"))
+            self._esito_lbl.configure(text=tr("ux2.result.absent"))
+            # BUG-05: le schede non conservano il riconoscimento precedente,
+            # che non riguarda l'ingresso mostrato adesso.
+            for testo in (self._diretto_txt, self._somme_txt, self._estesa_txt,
+                          self._vw_txt):
+                self._scrivi(testo, [tr("ux2.result.absent")])
+            self._togli_guide_superate()
             return
         self._mostra_errore()
+        self._togli_guide_superate()
         self._pi, self._mazzi = pi, mazzi
         self._fibre_btn.state(["!disabled"])
         self._diretto = rc.separabile(pi)
@@ -355,6 +364,12 @@ class RiconoscimentoFrame(ttk.Frame):
         avvisa = getattr(self, "on_stato", None)
         if avvisa is not None:
             avvisa(pi)
+
+    def _togli_guide_superate(self):
+        """Le guide ricavate dai mazzi valgono solo per quei mazzi."""
+        if self._guide_dai_mazzi:
+            self._guide_dai_mazzi = False
+            self._scrivi(self._guide_txt, [tr("ux2.result.absent")])
 
     def _scrivi(self, testo, righe):
         testo.configure(state="normal")
@@ -450,6 +465,7 @@ class RiconoscimentoFrame(ttk.Frame):
         return righe
 
     def guide_da_posizioni(self):
+        self._guide_dai_mazzi = False
         try:
             g = rc.ritorno_da_guide(int(self._q0_var.get()), int(self._q2_var.get()))
         except (tk.TclError, ValueError, PermutazioneNonValida):
@@ -462,6 +478,7 @@ class RiconoscimentoFrame(ttk.Frame):
             self._scrivi(self._guide_txt, [f"⚠ {tr('recognition.error.need_decks')}"])
             return
         g = rc.ritorno_da_mazzi(*self._mazzi)
+        self._guide_dai_mazzi = True
         self._q0_var.set(g.q0)
         self._q2_var.set(g.q2)
         self._scrivi(self._guide_txt, [tr("recognition.guides.intro"), ""] + self._righe_guide(g))

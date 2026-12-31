@@ -12,7 +12,14 @@ Principi
   lo dice: `verifica_documento` rivalida lo schema, ricostruisce gli input e
   ricalcola ogni risultato con i servizi autorevoli (I1, I2, I5, I6, J/L90,
   parser del core), poi confronta. Esiti: VERIFIED, MISMATCH,
-  INCOMPATIBLE_CONVENTION, UNSUPPORTED_SCHEMA, CORRUPT.
+  INCOMPATIBLE_CONVENTION, UNSUPPORTED_SCHEMA, CORRUPT, INTERNAL_ERROR.
+  `RapportoVerifica.categoria` dice di che natura e' il problema: un guasto
+  del programma non viene mai attribuito al documento.
+* **La cronologia e' una catena.** Gli eventi applicati, seguiti da quelli
+  annullati in ordine inverso, portano ognuno allo stato da cui parte il
+  successivo, e la catena passa per lo stato corrente. Una cronologia
+  accorciata resta valida: non si pretende che cominci dallo stato vuoto. Gli
+  stati storici si controllano nella struttura, senza ricalcolarne i risultati.
 * **Due digest.** ``scientifico`` = SHA-256 del JSON canonico di schema,
   versione delle convenzioni, seed e voci (strumento, tipo, input,
   risultato), senza timestamp, identificativi, annotazioni, presentazione,
@@ -24,6 +31,9 @@ Principi
 * **Sicurezza.** Nessun pickle, eval o import dinamico; limiti espliciti di
   dimensione; chiavi duplicate, NaN e campi sconosciuti rifiutati; i percorsi
   nel manifesto sono dati e non vengono mai aperti.
+* **Due limiti di dimensione.** ``byte`` vale per scrivere e per leggere.
+  ``byte_recupero`` vale solo in lettura e solo su richiesta esplicita: serve
+  ai documenti che le versioni fino alla 4.1.8 scrivevano senza controllo.
 
 Convenzioni: ``CONVENZIONI`` le elenca una per una (non una stringa opaca), e
 ``CONVENTION_VERSION`` le identifica. Il loader confronta entrambe e riporta
@@ -35,8 +45,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import uuid
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from enum import Enum
 from pathlib import Path
@@ -46,15 +57,22 @@ from .. import __version__ as _VERSIONE_PROGRAMMA
 from ..core import gioco_reale as _gr
 from ..core.algebra import AlgebraEngine as _AE
 from ..core.config import LIVELLI_DIDATTICI
+from ..core.espressione import LIMITE_ESPRESSIONE, lunghezza_espressione
+from ..core.log import get_logger
+
+_log = get_logger(__name__)
 
 __all__ = [
     "SCHEMA_ID", "SCHEMA_VERSION", "CONVENTION_VERSION", "CONVENZIONI", "ALGORITMI",
     "STRUMENTI", "LIMITI", "MIGRAZIONI", "Stato", "EsperimentoNonValido",
-    "Discrepanza", "RapportoVerifica", "Confronto",
+    "DocumentoTroppoGrande", "Discrepanza", "RapportoVerifica", "Confronto",
     "json_canonico", "sha256", "calcola_risultato", "crea_documento",
     "digest_scientifico", "digest_documento", "valida_documento", "migra",
     "verifica_documento", "verifica_testo", "confronta", "fonte",
     "procedura_in_dati", "procedura_da_dati", "adesso", "leggi_json",
+    "valida_input", "controlla_catena", "controlla_codificabile", "controlla_dimensione",
+    "rapporto_di",
+    "errore_interno", "successione_da_dati", "successione_in_dati",
 ]
 
 SCHEMA_ID = "gioco27.esperimento"
@@ -90,10 +108,17 @@ STRUMENTI: Dict[str, str] = {
     "successione": "successione",
 }
 
+#: ``byte_recupero`` = 32 MiB. Leggere un file da 32 MiB costruito apposta costa
+#: circa 950 MiB di memoria e 4 s, una sessione vera della stessa dimensione
+#: circa 640 MiB e 6 s; a 64 MiB il file ostile supera 1,6 GiB.
 LIMITI = {
-    "byte": 5 * 1024 * 1024, "titolo": 200, "nota": 20000, "espressione": 4096,
+    "byte": 5 * 1024 * 1024, "byte_recupero": 32 * 1024 * 1024,
+    "titolo": 200, "nota": 20000, "espressione": LIMITE_ESPRESSIONE,
     "procedure": 1000, "eventi": 2000, "fonti": 16, "voci": len(STRUMENTI),
 }
+
+#: Livelli di annidamento dei campi a contenuto libero (il programma ne usa 5).
+_ANNIDAMENTO = 16
 
 #: versione → funzione che porta un documento alla versione successiva.
 #: Gli schemi 1 e 2 sono letti direttamente, senza conversioni.
@@ -109,6 +134,19 @@ class Stato(str, Enum):
     INCOMPATIBLE_CONVENTION = "INCOMPATIBLE_CONVENTION"
     UNSUPPORTED_SCHEMA = "UNSUPPORTED_SCHEMA"
     CORRUPT = "CORRUPT"
+    INTERNAL_ERROR = "INTERNAL_ERROR"      # guasto del programma, non del documento
+
+
+#: codice → natura del problema; gli altri codici sono di «struttura».
+_CATEGORIE: Dict[str, str] = {
+    **dict.fromkeys(("troppo_grande", "oltre_limite_recupero", "sequenza_troppo_lunga",
+                     "annotazione_troppo_grande", "cronologia_troppo_lunga",
+                     "espressione_troppo_lunga"), "limite"),
+    **dict.fromkeys(("valore_non_valido", "seed_mancante", "risultato_diverso", "id_duplicati",
+                     "evento_non_reversibile", "evento_esterno_reversibile",
+                     "cronologia_interrotta", "stato_incoerente"), "coerenza"),
+    "file_non_leggibile": "file",
+}
 
 
 class EsperimentoNonValido(ValueError):
@@ -119,6 +157,10 @@ class EsperimentoNonValido(ValueError):
         self.codice = codice
         self.percorso = percorso
         self.dati = dati
+
+
+class DocumentoTroppoGrande(EsperimentoNonValido):
+    """Dimensione oltre il limite: `dati` ha ``byte`` e ``massimo``."""
 
 
 @dataclass(frozen=True)
@@ -135,10 +177,40 @@ class RapportoVerifica:
     codice: str                                    # dettaglio stabile
     diagnosi: Tuple[Discrepanza, ...] = ()
     documento: Optional[dict] = None               # valido (anche se MISMATCH)
+    dati: Dict[str, Any] = field(default_factory=dict)   # per la spiegazione
 
     @property
     def verificato(self) -> bool:
         return self.stato is Stato.VERIFIED
+
+    @property
+    def categoria(self) -> str:
+        """struttura | coerenza | formato | limite | file | interno (o «» se verificato)."""
+        if self.stato is Stato.VERIFIED:
+            return ""
+        if self.stato is Stato.INTERNAL_ERROR:
+            return "interno"
+        if self.stato in (Stato.INCOMPATIBLE_CONVENTION, Stato.UNSUPPORTED_SCHEMA):
+            return "formato"
+        return _CATEGORIE.get(self.codice, "struttura")
+
+    @property
+    def recuperabile(self) -> bool:
+        """Oltre il limite ordinario ma entro quello di recupero."""
+        return self.codice == "troppo_grande"
+
+
+def rapporto_di(e, stato=Stato.CORRUPT, voce="documento") -> RapportoVerifica:
+    """Il rapporto di un documento rifiutato con un errore previsto."""
+    dove = () if isinstance(e, DocumentoTroppoGrande) else (
+        Discrepanza(voce, getattr(e, "percorso", ""), None, None),)
+    return RapportoVerifica(stato, e.codice, dove, dati=dict(e.dati))
+
+
+def errore_interno() -> RapportoVerifica:
+    """Da chiamare in un `except`: il guasto va nel log, non a carico del documento."""
+    _log.exception("Errore interno durante la verifica di un esperimento")
+    return RapportoVerifica(Stato.INTERNAL_ERROR, "errore_interno")
 
 
 # ═════════════════════════ JSON canonico e digest ══════════════════════════
@@ -271,10 +343,35 @@ def _calcola_proprieta(inp, seed):
                 "dati": _jsonabile(dict(ce.dati))}}
 
 
-def _successione_da_input(inp, seed):
-    from .successione import Successione, procedure_casuali, IDENTITA
+def successione_da_dati(inp):
+    """La successione di un input, con il suo mazzo iniziale (None = ordinato)."""
+    from .successione import IDENTITA, Successione
     procedure = tuple(procedura_da_dati(d, f"input.procedure[{i}]")
                       for i, d in enumerate(inp["procedure"]))
+    mazzo = inp["mazzo_iniziale"]
+    return Successione(procedure, IDENTITA if mazzo is None else tuple(mazzo))
+
+
+def successione_in_dati(s, precedente=None) -> dict:
+    """L'input di una successione modificata a mano.
+
+    Il mazzo iniziale fa parte del significato e si conserva. Il generatore
+    descrive come sono nate le procedure: resta solo se sono ancora quelle
+    dell'input `precedente`.
+    """
+    from .successione import IDENTITA
+    procedure = [procedura_in_dati(p) for p in s.procedure]
+    invariate = precedente is not None and precedente["procedure"] == procedure
+    return {"procedure": procedure,
+            "mazzo_iniziale": None if tuple(s.mazzo_iniziale) == IDENTITA
+            else _lista(s.mazzo_iniziale),
+            "generatore": precedente["generatore"] if invariate else None}
+
+
+def _successione_da_input(inp, seed):
+    from .successione import procedure_casuali
+    s = successione_da_dati(inp)
+    procedure = s.procedure
     gen = inp["generatore"]
     if gen is not None:
         if seed is None:
@@ -283,8 +380,7 @@ def _successione_da_input(inp, seed):
         if attese != procedure:
             raise _Discorde("input.procedure", [procedura_in_dati(p) for p in procedure],
                             [procedura_in_dati(p) for p in attese])
-    mazzo = IDENTITA if inp["mazzo_iniziale"] is None else tuple(inp["mazzo_iniziale"])
-    return Successione(procedure, mazzo)
+    return s
 
 
 class _Discorde(Exception):
@@ -336,7 +432,10 @@ def crea_documento(stato_scientifico: Dict[str, dict], *, seed=None, titolo="", 
     """Documento completo dallo stato scientifico {strumento: input}.
 
     I risultati vengono SEMPRE calcolati qui: il chiamante non puo' passarne.
+    Gli input si controllano prima di calcolare.
     """
+    for strumento, inp in stato_scientifico.items():
+        valida_input(strumento, _jsonabile(inp), seed)
     voci = []
     for n, strumento in enumerate(sorted(stato_scientifico), 1):
         tipo = STRUMENTI[strumento]
@@ -363,6 +462,7 @@ def crea_documento(stato_scientifico: Dict[str, dict], *, seed=None, titolo="", 
         "cronologia": cronologia,
         "fonti": [dict(f) for f in fonti],
     }
+    controlla_codificabile(doc)
     doc["digest"] = {"scientifico": digest_scientifico(doc), "documento": ""}
     doc["digest"]["documento"] = digest_documento(doc)
     valida_documento(doc)
@@ -392,13 +492,21 @@ def _int(v, percorso, lo=None, hi=None, nullo=False):
         raise EsperimentoNonValido("valore_non_valido", percorso, valore=v)
 
 
-def _str(v, percorso, massimo, nullo=False, codice_lungo="valore_non_valido"):
+def _str(v, percorso, massimo=None, nullo=False, codice_lungo="valore_non_valido"):
     if v is None and nullo:
         return
     if not isinstance(v, str):
         raise EsperimentoNonValido("tipo_errato", percorso, atteso="stringa")
-    if len(v) > massimo:
+    if massimo is not None and len(v) > massimo:
         raise EsperimentoNonValido(codice_lungo, percorso, lunghezza=len(v), massimo=massimo)
+
+
+def _scelta(v, ammessi, percorso):
+    """Una stringa di un elenco chiuso; il tipo si controlla prima del valore."""
+    if not isinstance(v, str):
+        raise EsperimentoNonValido("tipo_errato", percorso, atteso="stringa")
+    if v not in ammessi:
+        raise EsperimentoNonValido("valore_non_valido", percorso, valore=v[:80])
 
 
 def _bool(v, percorso):
@@ -424,12 +532,71 @@ def _perm(v, percorso, nullo=False):
         raise EsperimentoNonValido("valore_non_valido", percorso, atteso="permutazione")
 
 
-def _valida_input(tipo, inp, p, seed):
+def _entro(x, livelli=_ANNIDAMENTO) -> bool:
+    """`x` ha al massimo `livelli` contenitori annidati (senza ricorsione)."""
+    strato = [x]
+    for _ in range(livelli + 1):
+        strato = [v for y in strato if isinstance(y, (dict, list))
+                  for v in (y.values() if isinstance(y, dict) else y)]
+        if not strato:
+            return True
+    return False
+
+
+def _percorso_guasto(obj, guasto) -> str:
+    """Dove sta il primo valore (o la prima chiave) che soddisfa `guasto`."""
+    pila = [("$", obj)]
+    while pila:
+        p, x = pila.pop()
+        if isinstance(x, dict):
+            for k, v in x.items():
+                if guasto(k):
+                    return p
+                pila.append((f"{p}.{k}", v))
+        elif isinstance(x, list):
+            pila.extend((f"{p}[{i}]", v) for i, v in enumerate(x))
+        elif guasto(x):
+            return p
+    return "$"
+
+
+def controlla_codificabile(obj) -> None:
+    """Il documento si deve poter riscrivere in UTF-8: serve gia' per le impronte."""
+    try:
+        json_canonico(obj)
+    except UnicodeEncodeError:
+        raise EsperimentoNonValido("testo_non_codificabile", _percorso_guasto(
+            obj, lambda x: isinstance(x, str) and any("\ud800" <= c <= "\udfff" for c in x)
+        )) from None
+    except ValueError:
+        raise EsperimentoNonValido("numero_non_valido", _percorso_guasto(
+            obj, lambda x: isinstance(x, float) and not math.isfinite(x))) from None
+    except RecursionError:
+        raise EsperimentoNonValido("json_invalido", "$", causa="annidamento") from None
+
+
+def valida_input(strumento, inp, seed=None) -> None:
+    """L'input di uno strumento e' accettabile? Lo stesso controllo del documento."""
+    _valida_input(STRUMENTI[strumento], inp, f"{strumento}.input", seed)
+    controlla_codificabile(inp)
+
+
+def _valida_input(tipo, inp, p, seed, storico=False):
+    """Tipi e valori di un input.
+
+    `storico`: uno stato della cronologia. Le versioni fino alla 4.1.8 vi
+    registravano espressioni di qualsiasi lunghezza: restano leggibili, perche'
+    il limite vale per lo stato corrente.
+    """
     if tipo == "procedura":
         procedura_da_dati(inp, p)
     elif tipo == "espressione":
         _chiavi(inp, {"testo"}, p)
-        _str(inp["testo"], f"{p}.testo", LIMITI["espressione"])
+        _str(inp["testo"], f"{p}.testo")
+        lunghezza = lunghezza_espressione(inp["testo"])
+        if lunghezza > LIMITI["espressione"] and not storico:
+            raise EsperimentoNonValido("espressione_troppo_lunga", f"{p}.testo",
+                                       lunghezza=lunghezza, massimo=LIMITI["espressione"])
     elif tipo == "trucco":
         _chiavi(inp, {"carta", "bersaglio", "disposizione_fissata", "modalita_pratica"}, p)
         _int(inp["carta"], f"{p}.carta", 0, 26)
@@ -444,13 +611,21 @@ def _valida_input(tipo, inp, p, seed):
         _chiavi(inp, {"proprieta", "dominio"}, p)
         _str(inp["proprieta"], f"{p}.proprieta", 64)
         _str(inp["dominio"], f"{p}.dominio", 32)
+        from . import laboratorio as lab
+        try:
+            domini = {d.value for d in lab.proprieta(inp["proprieta"]).domini}
+        except lab.ProprietaSconosciuta:
+            raise EsperimentoNonValido("valore_non_valido", f"{p}.proprieta",
+                                       valore=inp["proprieta"]) from None
+        _scelta(inp["dominio"], domini, f"{p}.dominio")
     elif tipo == "successione":
         _chiavi(inp, {"procedure", "mazzo_iniziale", "generatore"}, p)
         if not isinstance(inp["procedure"], list):
             raise EsperimentoNonValido("tipo_errato", f"{p}.procedure", atteso="lista")
         if len(inp["procedure"]) > LIMITI["procedure"]:
             raise EsperimentoNonValido("sequenza_troppo_lunga", f"{p}.procedure",
-                                       lunghezza=len(inp["procedure"]))
+                                       lunghezza=len(inp["procedure"]),
+                                       massimo=LIMITI["procedure"])
         for i, d in enumerate(inp["procedure"]):
             procedura_da_dati(d, f"{p}.procedure[{i}]")
         _perm(inp["mazzo_iniziale"], f"{p}.mazzo_iniziale", nullo=True)
@@ -458,7 +633,7 @@ def _valida_input(tipo, inp, p, seed):
         if gen is not None:
             _chiavi(gen, {"n"}, f"{p}.generatore")
             _int(gen["n"], f"{p}.generatore.n", 0, LIMITI["procedure"])
-            if seed is None:
+            if seed is None and not storico:
                 raise EsperimentoNonValido("seed_mancante", "seed")
 
 
@@ -472,6 +647,63 @@ def _valida_evento(e, p):
     for k in ("prima", "dopo", "dati"):
         if e[k] is not None and not isinstance(e[k], dict):
             raise EsperimentoNonValido("tipo_errato", f"{p}.{k}", atteso="oggetto")
+    if not _entro(e["dati"]):
+        raise EsperimentoNonValido("valore_non_valido", f"{p}.dati", atteso="annidamento")
+
+
+def _valida_stato(stato, p, seed) -> None:
+    """Uno stato a cui si puo' tornare: struttura e valori, senza ricalcolo."""
+    _chiavi(stato, {"scientifico", "annotazioni"}, p)
+    _chiavi(stato["annotazioni"], {"titolo", "nota"}, f"{p}.annotazioni")
+    for k in ("titolo", "nota"):
+        _str(stato["annotazioni"][k], f"{p}.annotazioni.{k}")
+    if not isinstance(stato["scientifico"], dict):
+        raise EsperimentoNonValido("tipo_errato", f"{p}.scientifico", atteso="oggetto")
+    for strumento, inp in stato["scientifico"].items():
+        if strumento not in STRUMENTI:
+            raise EsperimentoNonValido("valore_non_valido", f"{p}.scientifico", valore=strumento)
+        _valida_input(STRUMENTI[strumento], inp, f"{p}.scientifico.{strumento}", seed, storico=True)
+
+
+def _sequenza(cr):
+    """(percorso, evento) nell'ordine logico: applicati, poi annullati dal piu' recente."""
+    yield from ((f"$.cronologia.eventi[{i}]", e) for i, e in enumerate(cr["eventi"]))
+    for i in range(len(cr["annullati"]) - 1, -1, -1):
+        yield f"$.cronologia.annullati[{i}]", cr["annullati"][i]
+
+
+def controlla_catena(cr: dict, corrente: dict) -> None:
+    """Identificativi, reversibilita' e continuita' di una cronologia.
+
+    `corrente` e' lo stato di lavoro: deve essere l'arrivo degli eventi
+    applicati e la partenza di quelli annullati. Il primo stato e' libero, cosi'
+    una cronologia accorciata dal programma resta valida.
+    """
+    visti = set()
+    for nome in ("eventi", "annullati", "esterni"):
+        for i, e in enumerate(cr[nome]):
+            p = f"$.cronologia.{nome}[{i}]"
+            if e["id"] in visti:
+                raise EsperimentoNonValido("id_duplicati", f"{p}.id", id=e["id"])
+            visti.add(e["id"])
+            if nome != "esterni":
+                if not e["reversibile"] or e["prima"] is None or e["dopo"] is None:
+                    raise EsperimentoNonValido("evento_non_reversibile", p, id=e["id"])
+            elif e["reversibile"] or e["prima"] is not None or e["dopo"] is not None:
+                raise EsperimentoNonValido("evento_esterno_reversibile", p, id=e["id"])
+            elif e["dati"] is None:
+                raise EsperimentoNonValido("tipo_errato", f"{p}.dati", atteso="oggetto")
+    ora = json_canonico(corrente)
+    raggiunto = None                               # stato dopo l'ultimo evento visto
+    for n, (p, e) in enumerate(_sequenza(cr)):
+        prima = json_canonico(e["prima"])
+        if n == len(cr["eventi"]) and prima != ora:
+            raise EsperimentoNonValido("stato_incoerente", f"{p}.prima")
+        if raggiunto is not None and prima != raggiunto:
+            raise EsperimentoNonValido("cronologia_interrotta", f"{p}.prima")
+        raggiunto = json_canonico(e["dopo"])
+        if n == len(cr["eventi"]) - 1 and raggiunto != ora:
+            raise EsperimentoNonValido("stato_incoerente", f"{p}.dopo")
 
 
 def valida_documento(doc) -> dict:
@@ -505,8 +737,7 @@ def valida_documento(doc) -> dict:
         p = f"$.voci[{i}]"
         _chiavi(v, {"id", "strumento", "tipo", "revisione", "algoritmo", "input",
                     "risultato", "digest"}, p)
-        if v["strumento"] not in STRUMENTI:
-            raise EsperimentoNonValido("valore_non_valido", f"{p}.strumento")
+        _scelta(v["strumento"], STRUMENTI, f"{p}.strumento")
         if v["strumento"] in visti:
             raise EsperimentoNonValido("valore_non_valido", f"{p}.strumento", doppio=True)
         visti.add(v["strumento"])
@@ -518,6 +749,8 @@ def valida_documento(doc) -> dict:
         _hex(v["digest"], f"{p}.digest")
         if not isinstance(v["risultato"], dict):
             raise EsperimentoNonValido("tipo_errato", f"{p}.risultato", atteso="oggetto")
+        if not _entro(v["risultato"]):
+            raise EsperimentoNonValido("valore_non_valido", f"{p}.risultato", atteso="annidamento")
         _valida_input(v["tipo"], v["input"], f"{p}.input", doc["seed"])
     pres = doc["presentazione"]
     esteso = doc["schema_version"] == 2
@@ -561,7 +794,15 @@ def valida_documento(doc) -> dict:
             for i, e in enumerate(cr[nome]):
                 _valida_evento(e, f"$.cronologia.{nome}[{i}]")
         if totale > LIMITI["eventi"]:
-            raise EsperimentoNonValido("cronologia_troppo_lunga", "$.cronologia", eventi=totale)
+            raise EsperimentoNonValido("cronologia_troppo_lunga", "$.cronologia", eventi=totale,
+                                       lunghezza=totale, massimo=LIMITI["eventi"])
+        controlla_catena(cr, {"scientifico": {v["strumento"]: v["input"] for v in voci},
+                              "annotazioni": doc["annotazioni"]})
+        # Ogni «prima» oltre il primo e' uguale al «dopo» che lo precede.
+        for n, (p, e) in enumerate(_sequenza(cr)):
+            if n == 0:
+                _valida_stato(e["prima"], f"{p}.prima", doc["seed"])
+            _valida_stato(e["dopo"], f"{p}.dopo", doc["seed"])
     if not isinstance(doc["fonti"], list) or len(doc["fonti"]) > LIMITI["fonti"]:
         raise EsperimentoNonValido("tipo_errato", "$.fonti")
     for i, f in enumerate(doc["fonti"]):
@@ -581,6 +822,10 @@ def valida_documento(doc) -> dict:
 
 
 # ═════════════════════════════════ migrazioni ══════════════════════════════
+
+_CODICI_SCHEMA = ("schema_sconosciuto", "versione_mancante", "schema_futuro",
+                  "migrazione_assente")
+
 
 def migra(doc: dict) -> dict:
     """Porta il documento alla versione corrente, o solleva UNSUPPORTED."""
@@ -622,29 +867,47 @@ def _senza_duplicati(coppie):
     return d
 
 
-def leggi_json(testo) -> Any:
-    """JSON rigoroso: niente NaN/Infinity, niente chiavi duplicate."""
-    if isinstance(testo, (bytes, bytearray)):
-        if len(testo) > LIMITI["byte"]:
-            raise EsperimentoNonValido("troppo_grande", "$", byte=len(testo))
-        testo = testo.decode("utf-8")
-    if len(testo.encode("utf-8")) > LIMITI["byte"]:
-        raise EsperimentoNonValido("troppo_grande", "$")
+def controlla_dimensione(byte: int, recupero: bool = False) -> None:
+    """Solleva se un documento da leggere supera il limite richiesto.
+
+    «troppo_grande» si puo' ritentare con `recupero`; «oltre_limite_recupero» no.
+    """
+    if byte > LIMITI["byte_recupero"]:
+        raise DocumentoTroppoGrande("oltre_limite_recupero", "$", byte=byte,
+                                    massimo=LIMITI["byte_recupero"])
+    if byte > LIMITI["byte"] and not recupero:
+        raise DocumentoTroppoGrande("troppo_grande", "$", byte=byte, massimo=LIMITI["byte"])
+
+
+def leggi_json(testo, recupero: bool = False) -> Any:
+    """JSON rigoroso: niente NaN/Infinity, niente chiavi duplicate.
+
+    Un solo BOM iniziale e' tollerato: lo aggiungono alcuni editor di testo.
+    """
     try:
+        if isinstance(testo, (bytes, bytearray)):
+            controlla_dimensione(len(testo), recupero)
+            testo = testo.decode("utf-8-sig")
+        else:
+            controlla_dimensione(len(testo.encode("utf-8")), recupero)
+            testo = testo.removeprefix("\ufeff")
         return json.loads(testo, parse_constant=_rifiuta_costante,
                           object_pairs_hook=_senza_duplicati)
+    except EsperimentoNonValido:
+        raise
+    except UnicodeEncodeError:
+        raise EsperimentoNonValido("testo_non_codificabile", "$") from None
     except (ValueError, RecursionError) as e:
         raise EsperimentoNonValido("json_invalido", "$", causa=str(e)[:200]) from None
 
 
-def verifica_testo(testo) -> RapportoVerifica:
+def verifica_testo(testo, recupero: bool = False) -> RapportoVerifica:
     try:
-        obj = leggi_json(testo)
-    except UnicodeDecodeError:
-        return RapportoVerifica(Stato.CORRUPT, "json_invalido")
+        obj = leggi_json(testo, recupero)
     except EsperimentoNonValido as e:
-        return RapportoVerifica(Stato.CORRUPT, e.codice,
-                                (Discrepanza("documento", e.percorso, None, None),))
+        return rapporto_di(e)
+    except Exception:
+        return errore_interno()
     return verifica_documento(obj)
 
 
@@ -665,12 +928,20 @@ def _confronta_voce(v, seed):
 def verifica_documento(obj) -> RapportoVerifica:
     """Schema → convenzioni → struttura → digest → ricalcolo indipendente."""
     try:
+        return _verifica(obj)
+    except Exception:
+        return errore_interno()
+
+
+def _verifica(obj) -> RapportoVerifica:
+    try:
+        controlla_codificabile(obj)
         doc = migra(obj)
     except EsperimentoNonValido as e:
-        stato = Stato.CORRUPT if e.codice == "tipo_errato" else Stato.UNSUPPORTED_SCHEMA
-        return RapportoVerifica(stato, e.codice, (Discrepanza("documento", e.percorso, None, None),))
+        return rapporto_di(e, Stato.UNSUPPORTED_SCHEMA if e.codice in _CODICI_SCHEMA
+                           else Stato.CORRUPT)
     conv = doc.get("convenzioni")
-    if not isinstance(conv, dict) or not isinstance(conv.get("regole"), dict):
+    if not isinstance(conv, dict) or not isinstance(conv.get("regole"), dict) or not _entro(conv):
         return RapportoVerifica(Stato.CORRUPT, "campo_mancante",
                                 (Discrepanza("documento", "$.convenzioni", None, None),))
     diverse = [Discrepanza("documento", f"convenzioni.regole.{k}",
@@ -686,15 +957,13 @@ def verifica_documento(obj) -> RapportoVerifica:
     try:
         valida_documento(doc)
     except EsperimentoNonValido as e:
-        return RapportoVerifica(Stato.CORRUPT, e.codice,
-                                (Discrepanza("documento", e.percorso, None, None),))
+        return rapporto_di(e)
     diagnosi = []
     for v in doc["voci"]:
         try:
             diagnosi += _confronta_voce(v, doc["seed"])
         except EsperimentoNonValido as e:
-            return RapportoVerifica(Stato.CORRUPT, e.codice,
-                                    (Discrepanza(v["id"], e.percorso, None, None),))
+            return rapporto_di(e, voce=v["id"])
         dv = _digest_voce(v)
         if dv != v["digest"]:
             diagnosi.append(Discrepanza(v["id"], "digest", v["digest"], dv))
