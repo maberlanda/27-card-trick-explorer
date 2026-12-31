@@ -508,6 +508,17 @@ def _esegui(exe, env, *args, attesa=180):
         return r.returncode, f.read().decode("utf-8")
 
 
+def _moduli_esterni(moduli, cartella):
+    """Estensioni e DLL di Python caricate da fuori della cartella del pacchetto.
+
+    Entrambi i percorsi si risolvono: Windows puo' scrivere la stessa cartella in forma
+    abbreviata (RUNNER~1) o estesa, e il confronto del solo testo le crede diverse.
+    """
+    base = Path(cartella).resolve()
+    return [m for m in moduli if not Path(m).resolve().is_relative_to(base)
+            and (m.lower().endswith(".pyd") or re.search(r"\\python\d*\.dll$", m, re.I))]
+
+
 def verifica_zip(zip_, rapporto=None):
     """Estrae lo ZIP in una cartella nuova, lo controlla e lo avvia senza Python nel PATH."""
     zip_ = Path(zip_).resolve()
@@ -548,9 +559,7 @@ def verifica_zip(zip_, rapporto=None):
         _richiedi(collaudo["congelato"] and collaudo["programma"] == dati["versione"]
                   and collaudo["passi"] == ["finestra", "pdf", "excel", "multiprocesso", "sessione"],
                   f"Collaudo incompleto: {collaudo['passi']}")
-        base = str(cartella.resolve()).lower()
-        esterni = [m for m in collaudo["moduli"] if not m.lower().startswith(base)
-                   and (m.lower().endswith(".pyd") or re.search(r"\\python\d*\.dll$", m, re.I))]
+        esterni = _moduli_esterni(collaudo["moduli"], cartella)
         _richiedi(collaudo["moduli"] and not esterni, f"Moduli Python esterni al pacchetto: {esterni}")
         for c in dati["componenti"]:
             letta = collaudo["versioni"].get(c["componente"].lower())

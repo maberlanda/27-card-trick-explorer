@@ -84,6 +84,20 @@ def lingua():
 
 
 def _dimensiona(app, geometria):
+    """Chiede l'area interna `geometria` e restituisce quella ottenuta.
+
+    Windows limita la finestra allo schermo, titolo e bordi compresi: su uno
+    schermo 1920x1080 l'area interna si ferma a 1061. Se lo schermo non basta,
+    si alza quel limite. Uno piu' basso dello schermo l'ha messo il programma:
+    resta, e chi verifica la dimensione deve accorgersene.
+    """
+    if app.tk.call("tk", "windowingsystem") == "win32":
+        voluta = [int(lato) for lato in geometria.split("x")]
+        schermo = app.winfo_screenwidth(), app.winfo_screenheight()
+        bordi = 100                      # piu' di titolo e cornice
+        if (any(v + bordi > s for v, s in zip(voluta, schermo))
+                and all(m + bordi > s for m, s in zip(app.maxsize(), schermo))):
+            app.maxsize(*map(max, voluta, schermo))
     app.geometry(geometria)
     app.update()
     app.update_idletasks()
