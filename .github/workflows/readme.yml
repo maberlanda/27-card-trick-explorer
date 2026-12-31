@@ -1,0 +1,32 @@
+name: Documentazione della release stabile
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'README*.md'
+      - 'docs/release/NOTE_VERSIONE_*.md'
+      - 'tools/verifica_readme.py'
+      - '.github/workflows/readme.yml'
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  readme:
+    runs-on: ubuntu-latest
+    steps:
+      # Le note pubbliche possono essere corrette su main dopo il tag.
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Confronta i README con l’ultima release stabile di GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          python3 tools/verifica_readme.py "$tag"

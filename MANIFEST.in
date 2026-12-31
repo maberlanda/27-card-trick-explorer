@@ -1,6 +1,6 @@
 # Contenuto della sdist (compartimento K): tutto cio' che serve per
 # ricostruire, verificare e impacchettare il programma dal solo archivio.
-include README.md CONTRIBUTORS.md LICENSE pyproject.toml
+include README.md README_EN.md CONTRIBUTORS.md LICENSE pyproject.toml
 include requirements.txt requirements-dev.txt requirements-pacchetto.txt
 include gioco27.py avvia.bat controlla_requisiti.py conftest.py gioco27.spec
 include gioco27/assets/LICENSE-DejaVu.txt

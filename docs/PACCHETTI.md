@@ -110,3 +110,16 @@ durante i quali non si usano mouse e tastiera. Ogni campagna ha una cartella pro
    ricostruirli, dopo aver confrontato le impronte. Poi si pubblica.
 5. **Guida web** — la pubblicazione della release avvia `help-pages.yml`, che esporta la
    Guida dal codice dell'ultima release. Le bozze e le versioni preliminari non contano.
+
+## Documentazione dopo la pubblicazione
+
+Su `main` aggiornare insieme [README italiano](../README.md), [README inglese](../README_EN.md)
+e note bilingui. Indicare nei primi collegamenti il download Windows, la release, le
+note e le impronte della versione stabile. Tenere separati i riferimenti storici.
+Le note della release su GitHub devono usare collegamenti assoluti per raggiungere
+i documenti del repository.
+
+Il workflow `readme.yml` controlla la documentazione di `main` alla pubblicazione
+e dopo le modifiche ai README o alle note. Usa il tag della release stabile
+restituito da GitHub. Per verificare localmente una versione specifica eseguire
+`python tools/verifica_readme.py v4.1.9` sostituendo il tag se necessario.

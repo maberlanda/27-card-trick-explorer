@@ -1,6 +1,6 @@
 # 4.1.9 — Consolidamento della serie 4.1
 
-Versione in preparazione. [Ultima versione pubblicata](https://github.com/maberlanda/27-card-trick-explorer/releases/latest). · [English](#english)
+[Release 4.1.9 e pacchetti](https://github.com/maberlanda/27-card-trick-explorer/releases/tag/v4.1.9) · [Verifiche Linux e Windows](https://github.com/maberlanda/27-card-trick-explorer/actions/runs/52879118436) · [English](#english)
 
 Nessuna novità matematica: i risultati sono quelli della 4.1.8.
 
@@ -68,8 +68,9 @@ Nessuna novità matematica: i risultati sono quelli della 4.1.8.
 
 # English
 
-**4.1.9 — Consolidation of the 4.1 series.** Version in preparation.
-[Latest published version](https://github.com/maberlanda/27-card-trick-explorer/releases/latest).
+**4.1.9 — Consolidation of the 4.1 series.**
+
+[Release 4.1.9 and downloads](https://github.com/maberlanda/27-card-trick-explorer/releases/tag/v4.1.9) · [Linux and Windows checks](https://github.com/maberlanda/27-card-trick-explorer/actions/runs/52879118436) · [English README](../../README_EN.md)
 
 No mathematical changes: results are the same as in 4.1.8.
 
@@ -117,7 +118,7 @@ No mathematical changes: results are the same as in 4.1.8.
 - Redirected output is UTF-8 on every system: accents and Greek letters no longer stop the
   command.
 - The new code 8 marks an internal fault. `avvia.bat` followed by a command returns that
-  command's code. The [README](../../README.md#riga-di-comando) lists the codes (in Italian).
+  command's code. The [README](../../README_EN.md#command-line) lists the codes.
 
 ## Installation and packages
 

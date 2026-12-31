@@ -1,12 +1,17 @@
 # Gioco delle 27 carte
 
-[Scarica la versione 4.1.8 per Windows x64](https://github.com/maberlanda/27-card-trick-explorer/releases/download/v4.1.8/27-card-trick-explorer-4.1.8.zip) ·
-[Release e pacchetti Python](https://github.com/maberlanda/27-card-trick-explorer/releases/tag/v4.1.8) ·
-[Note della versione](docs/release/NOTE_VERSIONE_4.1.8.md)
+**Italiano** · [English](README_EN.md) · [Guida e Aiuto](https://maberlanda.github.io/27-card-trick-explorer/)
+
+[Scarica la versione 4.1.9 per Windows x64](https://github.com/maberlanda/27-card-trick-explorer/releases/download/v4.1.9/27-card-trick-explorer-4.1.9.zip) ·
+[Release e pacchetti Python](https://github.com/maberlanda/27-card-trick-explorer/releases/tag/v4.1.9) ·
+[Note della versione](docs/release/NOTE_VERSIONE_4.1.9.md) ·
+[Impronte SHA-256](https://github.com/maberlanda/27-card-trick-explorer/releases/download/v4.1.9/SHA256SUMS.txt)
 
 Estrai tutto lo ZIP e avvia `Gioco27/Gioco27.exe`. Python è incluso.
+Per cambiare lingua apri **⚙ Impostazioni → Lingua**, scegli **English**,
+premi **Salva** e riavvia il programma.
 
-**[4.1.9 in preparazione](docs/release/NOTE_VERSIONE_4.1.9.md)** — Una sessione troppo
+**[Dalla 4.1.9](docs/release/NOTE_VERSIONE_4.1.9.md)** — Una sessione troppo
 grande non sostituisce più il file precedente, e quelle già scritte si recuperano.
 La Pratica chiede i gesti senza suggerire la risposta. I testi sono più leggibili e
 `avvia.bat` propone di installare le librerie mancanti. Il pacchetto per Windows
@@ -20,7 +25,7 @@ dell'Explorer. La verifica delle decomposizioni avviene in background.
 **Dalla 4.1.7** — In **Cicli → Fibre → Matrici** premi **Inizia con #91**.
 Segui la carta 11 fino al posto 7 e osserva la cifra centrale delle altre otto carte.
 In sette passi ricostruisci il tabellone e confronti conteggi e somme.
-La [dispensa illustrata con la disposizione 175](docs/matematica/tabellone-fibre-kronecker.pdf)
+La [dispensa illustrata con la disposizione 175](https://github.com/maberlanda/27-card-trick-explorer/blob/v4.1.9/docs/matematica/tabellone-fibre-kronecker.pdf)
 sviluppa un secondo esempio.
 
 Programma didattico e di ricerca sul trucco delle 27 carte: simula il gioco
@@ -101,7 +106,7 @@ integrata** organizzata come percorso (scheda «Inizia qui»).
   Una formula errata conserva la diagnosi e invalida solo la T di Explorer.
   Con lo schema 1 la fonte si deduce dalla cronologia, talvolta ambigua.
   Lo schema 2 memorizza la fonte esplicita, i fattori calcolati di Anteprima
-  o l’assenza di T. Richiede la 4.1.8 (la 4.1.7 indica UNSUPPORTED_SCHEMA).
+  o l’assenza di T. Richiede almeno la 4.1.8 (la 4.1.7 indica UNSUPPORTED_SCHEMA).
   Un file occupa al massimo **5 MiB**. Una sessione più grande non sostituisce
   il file precedente: puoi crearne una copia senza cronologia, che conserva lo
   stato corrente e le annotazioni. Un documento più grande scritto da una
@@ -210,7 +215,7 @@ Confronta la simulazione fisica carta per carta con il modello matriciale
 (1 728 Procedure), le ancore della tavola del libro (#100, #82), le
 statistiche della Tavola date dal libro (App. B.9, § 7.1.5–7.1.6), la
 ricostruzione dagli Assi e la soluzione del trucco per tutte le 729 coppie
-carta/posizione. Disponibile anche dalla GUI con il pulsante «✔ Verifica».
+carta/posizione. Disponibile anche dalla GUI con «Diagnostica programma».
 I controlli non dipendono da `assert` (funzionano anche con `python -O`).
 
 ## Fonti matematiche esterne
@@ -308,8 +313,8 @@ le classi laterali di H in Γ e i prefissi in tre modalità. [Roadmap 4.x](docs/
 
 La Guida completa è integrata nel programma. La documentazione di progetto
 (audit, decisioni, chiusure dei compartimenti, note di versione) è in
-`docs/` — vedi `docs/README.md`; le note correnti sono in
-`docs/release/NOTE_VERSIONE_4.1.9.md`. Autore e assistenza al progetto sono
+`docs/` — vedi [l’indice](docs/README.md) e le
+[note della versione 4.1.9](docs/release/NOTE_VERSIONE_4.1.9.md). Autore e assistenza al progetto sono
 indicati in `CONTRIBUTORS.md`.
 
 ## Licenza

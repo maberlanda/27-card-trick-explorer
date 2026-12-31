@@ -1,15 +1,17 @@
 # Documentazione del progetto
 
 La documentazione **per l'utente** è la Guida integrata nel programma
-(scheda «Guida»; si parte dalla scheda «Inizia qui») e il [README del programma](../README.md).
+(scheda «Guida»; si parte dalla scheda «Inizia qui») e il README del programma in [italiano](../README.md) e in [inglese](../README_EN.md).
 Questa cartella raccoglie la documentazione di progetto e una dispensa matematica.
 
 ## Dal tabellone al prodotto di Kronecker
 
-La [dispensa in PDF](matematica/tabellone-fibre-kronecker.pdf) segue la disposizione
+La [dispensa in PDF](https://github.com/maberlanda/27-card-trick-explorer/blob/v4.1.9/docs/matematica/tabellone-fibre-kronecker.pdf) segue la disposizione
 175 e mostra come ricostruire il tabellone a partire dalle fibre digitali.
-Il [sorgente LaTeX](matematica/tabellone-fibre-kronecker.tex) è autonomo.
-Per generare il PDF compilarlo due volte con pdfLaTeX.
+Il [sorgente LaTeX](https://github.com/maberlanda/27-card-trick-explorer/blob/v4.1.9/docs/matematica/tabellone-fibre-kronecker.tex) è autonomo.
+Il PDF e il sorgente sono disponibili nel repository, anche per chi usa
+l’archivio sorgente della release, che non li include. Per generare il PDF
+compilare il sorgente due volte con pdfLaTeX.
 
 ## Riprendere lo sviluppo
 

@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 #: cio' che ha senso al primo livello (K0). Un file nuovo in radice va
 #: aggiunto qui con una ragione, o messo nella sua cartella.
 RADICE_AMMESSA = {
-    ".gitattributes", ".gitignore", "CONTRIBUTORS.md", "LICENSE", "README.md", "avvia.bat",
+    ".gitattributes", ".gitignore", "CONTRIBUTORS.md", "LICENSE", "README.md", "README_EN.md", "avvia.bat",
     "conftest.py", "controlla_requisiti.py", "docs", "gioco27", "gioco27.py", "tools",
     "pyproject.toml", "requirements-dev.txt", "requirements.txt", "tests",
     "gioco27.spec",        # K (N04): ricetta PyInstaller ufficiale, versionata
@@ -50,7 +50,7 @@ def test_radice_ordinata(tracciati):
 
 def test_documentazione_classificata(tracciati):
     assert not [p for p in tracciati if "/" not in p and p.endswith((".md", ".csv"))
-                and p not in {"CONTRIBUTORS.md", "README.md"}]
+                and p not in {"CONTRIBUTORS.md", "README.md", "README_EN.md"}]
     documenti = {p for p in tracciati if p.startswith("docs/")}
     corrente = ("docs/audits/", "docs/decisions/", "docs/release/", "docs/matematica/")
     archivio = ("docs/archive/audits/", "docs/archive/compartments/", "docs/archive/releases/")
@@ -82,7 +82,7 @@ def test_una_sola_classe_tooltip():
 def test_riferimenti_correnti_ai_documenti_esistono():
     """Ogni `docs/…` citato da codice, test, README o indice esiste."""
     sorgenti = list((ROOT / "gioco27").rglob("*.py")) + list((ROOT / "tests").glob("*.py"))
-    sorgenti += [ROOT / "README.md", ROOT / "docs" / "README.md"]
+    sorgenti += [ROOT / "README.md", ROOT / "README_EN.md", ROOT / "docs" / "README.md"]
     citati = set()
     for s in sorgenti:
         citati |= set(re.findall(r"docs/[A-Za-z0-9_./-]+\.(?:md|csv)", s.read_text(encoding="utf-8")))
@@ -94,7 +94,7 @@ def test_riferimenti_correnti_ai_documenti_esistono():
 
 def test_collegamenti_relativi_della_documentazione():
     mancanti = []
-    for doc in [ROOT / "README.md", *(ROOT / "docs").rglob("*.md")]:
+    for doc in [ROOT / "README.md", ROOT / "README_EN.md", *(ROOT / "docs").rglob("*.md")]:
         for destinazione in re.findall(r"\]\(([^)]+)\)", doc.read_text(encoding="utf-8")):
             percorso = destinazione.split("#", 1)[0]
             if percorso and "://" not in percorso and not (doc.parent / percorso).exists():

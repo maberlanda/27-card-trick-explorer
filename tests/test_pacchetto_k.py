@@ -154,7 +154,7 @@ def test_contenuto_della_sdist(artefatti):
     with tarfile.open(artefatti / SDIST) as t:
         nomi = [n.split("/", 1)[1] for n in t.getnames() if "/" in n]
     assert not [n for n in nomi if any(v in n for v in VIETATI if v != ".egg-info/")]
-    for atteso in ("pyproject.toml", "README.md", "CONTRIBUTORS.md", "LICENSE", "MANIFEST.in", "gioco27.spec",
+    for atteso in ("pyproject.toml", "README.md", "README_EN.md", "CONTRIBUTORS.md", "LICENSE", "MANIFEST.in", "gioco27.spec",
                    "gioco27.py", "avvia.bat", "controlla_requisiti.py", "conftest.py",
                    "requirements.txt", "requirements-dev.txt", "requirements-pacchetto.txt",
                    "tools/pacchetto.py", "tools/licenze/python-3.12-license.rst",
